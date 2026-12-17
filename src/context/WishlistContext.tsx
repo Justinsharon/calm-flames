@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useAuth } from './AuthContext';
-import { addFavourite, clearLocalWishlist, mergeLocalFavourites, readLocalWishlist, removeFavourite } from '../services/accountService';
+// Loaded on demand (it pulls in the Firestore SDK); favourites only matter once signed in.
+const account = () => import('../services/accountService');
 
 /**
  * Favourites live in the account (customers/{uid}/wishlist). Guests who tap a heart are sent to
@@ -40,6 +41,7 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setLoading(true);
     (async () => {
       try {
+        const { clearLocalWishlist, mergeLocalFavourites, readLocalWishlist } = await account();
         const local = readLocalWishlist();
         let pending: string | null = null;
         try {
@@ -71,11 +73,15 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
     if (wishlist.includes(id)) {
       setWishlist((w) => w.filter((x) => x !== id));
-      removeFavourite(user.uid, id).catch(() => setWishlist((w) => [...w, id]));
+      account()
+        .then((a) => a.removeFavourite(user.uid, id))
+        .catch(() => setWishlist((w) => [...w, id]));
       return 'removed';
     }
     setWishlist((w) => [...w, id]);
-    addFavourite(user.uid, id).catch(() => setWishlist((w) => w.filter((x) => x !== id)));
+    account()
+      .then((a) => a.addFavourite(user.uid, id))
+      .catch(() => setWishlist((w) => w.filter((x) => x !== id)));
     return 'added';
   };
 

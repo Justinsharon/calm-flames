@@ -4,9 +4,10 @@
  * dashboard appear on the storefront without a redeploy or reload.
  */
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { collection, onSnapshot, query, where } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { liveSubscription, loadFirebase, loadFirestore } from '../lib/firebaseLazy';
+import { useSnapshot } from '../lib/snapshotContext';
 import { productFromDoc } from '../lib/productMapping';
+import { sortProducts } from '../lib/catalogOrder';
 import { Product } from '../types';
 
 interface CatalogContextType {
@@ -19,21 +20,20 @@ interface CatalogContextType {
 
 const CatalogContext = createContext<CatalogContextType | undefined>(undefined);
 
-export function sortProducts(list: Product[]): Product[] {
-  return [...list].sort(
-    (a, b) => (a.sortOrder ?? Number.MAX_SAFE_INTEGER) - (b.sortOrder ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name)
-  );
-}
+export { sortProducts };
 
 export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Server-rendered pages start from the inlined snapshot (same data on server and client).
+  const snapshot = useSnapshot();
+  const [products, setProducts] = useState<Product[]>(() => (snapshot ? snapshot.products : []));
+  const [loading, setLoading] = useState(!snapshot);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  useEffect(() => liveSubscription(async () => {
+    const [{ db }, { collection, onSnapshot, query, where }] = await Promise.all([loadFirebase(), loadFirestore()]);
     // Rules only allow public reads of active products, so the query must filter on isActive.
     const q = query(collection(db, 'products'), where('isActive', '==', true));
-    const unsubscribe = onSnapshot(
+    return onSnapshot(
       q,
       (snapshot) => {
         const live = snapshot.docs
@@ -45,12 +45,12 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
       },
       (err) => {
         console.error('Could not load the product catalogue from Firestore:', err);
-        setError('We could not load the collection right now. Please refresh in a moment.');
+        // Keep a server snapshot on screen; only an empty page reports the error.
+        if (!snapshot) setError('We could not load the collection right now. Please refresh in a moment.');
         setLoading(false);
       }
     );
-    return () => unsubscribe();
-  }, []);
+  }), []);
 
   const value = useMemo<CatalogContextType>(() => {
     const byId = new Map(products.map((p) => [p.id, p]));

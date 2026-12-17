@@ -6,7 +6,9 @@ import { AuthProvider } from './context/AuthContext';
 import { CatalogProvider } from './context/CatalogContext';
 import { StoreSettingsProvider } from './context/StoreSettingsContext';
 import { TaxonomyProvider } from './context/TaxonomyContext';
-import { testFirestoreConnection } from './lib/firebase';
+import { whenLive } from './lib/firebaseLazy';
+import { SnapshotContext } from './lib/snapshotContext';
+import type { SiteSnapshot } from './lib/siteSnapshot';
 import { INFO_PAGE_SLUGS } from './lib/routes';
 import { StorefrontLayout } from './storefront/StorefrontLayout';
 
@@ -60,25 +62,37 @@ export function StorefrontRoutes() {
   );
 }
 
-export default function App() {
-  useEffect(() => {
-    testFirestoreConnection();
-  }, []);
+/** Data providers shared by the browser app and the server renderer (Phase 4H3). */
+export function AppProviders({ snapshot, children }: { snapshot: SiteSnapshot | null; children: React.ReactNode }) {
   return (
-    <BrowserRouter>
+    <SnapshotContext.Provider value={snapshot}>
       <AuthProvider>
         <CatalogProvider>
           <TaxonomyProvider>
             <StoreSettingsProvider>
               <CartProvider>
-                <WishlistProvider>
-                  <StorefrontRoutes />
-                </WishlistProvider>
+                <WishlistProvider>{children}</WishlistProvider>
               </CartProvider>
             </StoreSettingsProvider>
           </TaxonomyProvider>
         </CatalogProvider>
       </AuthProvider>
+    </SnapshotContext.Provider>
+  );
+}
+
+export default function App({ snapshot = null }: { snapshot?: SiteSnapshot | null }) {
+  useEffect(() => {
+    whenLive()
+      .then(() => import('./lib/firebase'))
+      .then((f) => f.testFirestoreConnection())
+      .catch(() => {});
+  }, []);
+  return (
+    <BrowserRouter>
+      <AppProviders snapshot={snapshot}>
+        <StorefrontRoutes />
+      </AppProviders>
     </BrowserRouter>
   );
 }

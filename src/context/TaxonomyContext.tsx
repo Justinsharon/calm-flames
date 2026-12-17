@@ -3,8 +3,8 @@
  * Public read per firestore.rules. Before the docs are seeded, built-in slug names are used.
  */
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { collection, onSnapshot } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { liveSubscription, loadFirebase, loadFirestore } from '../lib/firebaseLazy';
+import { useSnapshot } from '../lib/snapshotContext';
 import type { TaxonomyDoc, TaxonomyKind } from '../lib/taxonomy';
 import { resolveTaxonomy, type TaxonomyItem } from '../lib/storefront';
 
@@ -25,10 +25,12 @@ const empty = (): TaxonomyContextType => ({
 const TaxonomyContext = createContext<TaxonomyContextType>(empty());
 
 export const TaxonomyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [docs, setDocs] = useState<Record<TaxonomyKind, TaxonomyDoc[]>>({ collections: [], scentFamilies: [], occasions: [] });
-  const [loaded, setLoaded] = useState<Set<TaxonomyKind>>(new Set());
+  const snapshot = useSnapshot();
+  const [docs, setDocs] = useState<Record<TaxonomyKind, TaxonomyDoc[]>>(() => snapshot?.taxonomy ?? { collections: [], scentFamilies: [], occasions: [] });
+  const [loaded, setLoaded] = useState<Set<TaxonomyKind>>(() => new Set(snapshot ? ['collections', 'scentFamilies', 'occasions'] : []));
 
-  useEffect(() => {
+  useEffect(() => liveSubscription(async () => {
+    const [{ db }, { collection, onSnapshot }] = await Promise.all([loadFirebase(), loadFirestore()]);
     const kinds: TaxonomyKind[] = ['collections', 'scentFamilies', 'occasions'];
     const unsubs = kinds.map((kind) =>
       onSnapshot(
@@ -44,7 +46,7 @@ export const TaxonomyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       )
     );
     return () => unsubs.forEach((u) => u());
-  }, []);
+  }), []);
 
   const value = useMemo<TaxonomyContextType>(
     () => ({

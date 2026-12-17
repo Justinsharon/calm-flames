@@ -3,13 +3,13 @@ import { pageTitle, metaDescription } from '../../lib/routes';
 
 /** True when the visitor asked the OS for reduced motion. */
 export function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false
-  );
+  // Read after mount, so server-rendered and hydrated markup agree (CSS handles motion first).
+  const [reduced, setReduced] = useState(false);
   useEffect(() => {
     if (!window.matchMedia) return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const on = () => setReduced(mq.matches);
+    on();
     mq.addEventListener?.('change', on);
     return () => mq.removeEventListener?.('change', on);
   }, []);

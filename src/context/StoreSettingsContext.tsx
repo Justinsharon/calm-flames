@@ -4,8 +4,8 @@
  * cash-on-delivery option; no build-a-box config -> no build-a-box.
  */
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { doc, onSnapshot } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { liveSubscription, loadFirebase, loadFirestore } from '../lib/firebaseLazy';
+import { useSnapshot } from '../lib/snapshotContext';
 import {
   parseStoreSettings,
   getShippingConfig,
@@ -34,10 +34,12 @@ const StoreSettingsContext = createContext<StoreSettingsContextType>({
 });
 
 export const StoreSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [settings, setSettings] = useState<StoreSettings>({});
-  const [loading, setLoading] = useState(true);
+  const snapshot = useSnapshot();
+  const [settings, setSettings] = useState<StoreSettings>(() => snapshot?.settings ?? {});
+  const [loading, setLoading] = useState(!snapshot);
 
-  useEffect(() => {
+  useEffect(() => liveSubscription(async () => {
+    const [{ db }, { doc, onSnapshot }] = await Promise.all([loadFirebase(), loadFirestore()]);
     return onSnapshot(
       doc(db, 'settings', 'store'),
       (snap) => {
@@ -46,11 +48,11 @@ export const StoreSettingsProvider: React.FC<{ children: React.ReactNode }> = ({
       },
       (err) => {
         console.warn('Could not load store settings; shipping/COD features stay hidden:', err);
-        setSettings({});
+        if (!snapshot) setSettings({});
         setLoading(false);
       }
     );
-  }, []);
+  }), []);
 
   const value = useMemo(
     () => ({

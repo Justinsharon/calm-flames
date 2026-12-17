@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { type User, onAuthStateChanged, signInWithPopup, signOut as firebaseSignOut } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { auth, db, googleProvider } from '../lib/firebase';
+import type { User } from 'firebase/auth';
+import { liveSubscription, loadAuth, loadFirebase, loadFirestore } from '../lib/firebaseLazy';
 
 /**
  * Google sign-in only (Firebase Auth). Guests browse and buy without an account.
@@ -38,9 +37,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
+  // Phase 4H3: the Auth SDK loads after first paint; until then the visitor shows as signed out
+  // (the same as the server-rendered HTML), with `loading` true.
   useEffect(
     () =>
-      onAuthStateChanged(auth, async (u) => {
+      liveSubscription(async () => {
+      const [{ auth, db }, { onAuthStateChanged }, { doc, getDoc, setDoc }] = await Promise.all([loadFirebase(), loadAuth(), loadFirestore()]);
+      return onAuthStateChanged(auth, async (u) => {
         setUser(u);
         if (!u) {
           setProfile(null);
@@ -64,19 +67,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setProfile(base);
         }
         setLoading(false);
+      });
       }),
     []
   );
 
   const signInWithGoogle = async () => {
+    const [{ auth, googleProvider }, { signInWithPopup }] = await Promise.all([loadFirebase(), loadAuth()]);
     await signInWithPopup(auth, googleProvider);
     setIsAuthModalOpen(false);
   };
   const signOut = async () => {
+    const [{ auth }, { signOut: firebaseSignOut }] = await Promise.all([loadFirebase(), loadAuth()]);
     await firebaseSignOut(auth);
     setProfile(null);
   };
-  const getIdToken = async () => (auth.currentUser ? auth.currentUser.getIdToken() : null);
+  const getIdToken = async () => {
+    const { auth } = await loadFirebase();
+    return auth.currentUser ? auth.currentUser.getIdToken() : null;
+  };
 
   return (
     <AuthContext.Provider value={{ user, profile, isAdmin: profile?.role === 'admin', loading, isAuthModalOpen, setIsAuthModalOpen, signInWithGoogle, signOut, getIdToken }}>

@@ -19,6 +19,7 @@ import { VariantPicker, initialChoice, selectedVariant, productCallouts, stageIm
 import { splitTitle } from './CollectionPage';
 import { NotFoundPage } from './NotFoundPage';
 import { recordRecentlyViewed } from '../lib/recentlyViewed';
+import { imageSrcSet, isStorePhoto, sizedImage, STAGE_SIZES, STAGE_WIDTHS } from '../../lib/imageUrl';
 
 const CALLOUT_SPOTS: React.CSSProperties[] = [
   { right: '4%', top: '30%' },
@@ -42,7 +43,8 @@ export const ProductPage: React.FC = () => {
   const [added, setAdded] = useState(false);
   const p = findProductBySlug(products, slug);
   const [qty, setQty] = useState(1);
-  const [choice, setChoice] = useState<VariantChoice>({ size: '', option: null, fragrance: '' });
+  // Start from the product's first priced variant so the server-rendered page shows its price.
+  const [choice, setChoice] = useState<VariantChoice>(() => (p ? initialChoice(p) : { size: '', option: null, fragrance: '' }));
   useEffect(() => {
     setQty(1);
     setAdded(false);
@@ -91,7 +93,7 @@ export const ProductPage: React.FC = () => {
 
   return (
     <>
-      <Room image={gallery[0] || p.image} soft label={p.name}>
+      <Room image={gallery[0] || p.image} soft eager label={p.name}>
         <div className="wrap pdp-hero" style={{ paddingTop: 110, paddingBottom: 72 }}>
           <div className="pdp-stage-col">
             <nav aria-label="Breadcrumb">
@@ -103,7 +105,7 @@ export const ProductPage: React.FC = () => {
             <div className="stage">
               <span className="ghost" aria-hidden="true">{t.before || t.script}</span>
               <span className="glow" aria-hidden="true" />
-              {cut ? <img className="cut" src={cut} alt={[p.name, choice.option].filter(Boolean).join(', ')} width={520} height={520} decoding="async" fetchPriority="high" /> : <MatchAvatar size={120} />}
+              {cut ? <img className="cut" src={sizedImage(cut, 1080)} srcSet={imageSrcSet(cut, STAGE_WIDTHS)} sizes={isStorePhoto(cut) ? STAGE_SIZES : undefined} alt={[p.name, choice.option].filter(Boolean).join(', ')} width={520} height={520} decoding="async" fetchPriority="high" /> : <MatchAvatar size={120} />}
               <span className="contact" aria-hidden="true" />
               {callouts.map((c, i) => (
                 <span key={c.label} className={`callout ${i === 1 ? '' : 'left'} pdp-callout`} style={CALLOUT_SPOTS[i]} aria-hidden="true">
@@ -200,7 +202,7 @@ export const ProductPage: React.FC = () => {
           <div className="hud pdp-sizes">
             {sizeCards.map(({ size, v }, i) => (
               <button key={size} type="button" aria-pressed={choice.size === size} className="pdp-size" onClick={() => setChoice({ ...choice, size, option: v!.option })}>
-                {v!.image || cut ? <img src={v!.image || cut} alt="" loading="lazy" style={{ height: `${60 + (i / Math.max(1, sizeCards.length - 1)) * 40}%` }} /> : null}
+                {v!.image || cut ? <img src={sizedImage(v!.image || cut, 480)} alt="" loading="lazy" style={{ height: `${60 + (i / Math.max(1, sizeCards.length - 1)) * 40}%` }} /> : null}
                 <span className="serif" style={{ fontSize: 24 }}>{size}</span>
                 <span style={{ fontWeight: 700 }}>{v!.price !== null ? formatInr(v!.price) : 'Coming soon'}</span>
                 {v!.burnTime && <span className="micro" style={{ margin: 0 }}>{v!.burnTime}</span>}
@@ -221,7 +223,7 @@ export const ProductPage: React.FC = () => {
         {gallery.length > 0 && (
           <div className="masonry" aria-label="Photos">
             {gallery.map((src, i) => (
-              <img key={src} src={src} alt={`${p.name}, photo ${i + 1}`} loading="lazy" decoding="async" />
+              <img key={src} src={sizedImage(src, 1080)} srcSet={imageSrcSet(src, [640, 1080])} sizes={isStorePhoto(src) ? '(min-width: 900px) 30vw, 50vw' : undefined} alt={`${p.name}, photo ${i + 1}`} loading="lazy" decoding="async" />
             ))}
           </div>
         )}

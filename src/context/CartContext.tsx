@@ -1,11 +1,11 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useCatalog } from './CatalogContext';
 import { hasVerifiedPrice } from '../lib/productMapping';
 import { type ProductVariant, allowedFragrances } from '../lib/variants';
 import type { Product } from '../types';
 import { type CartLineInput, type BoxLineInput, lineKey, MAX_BOX_QTY, MAX_LINE_QTY } from '../lib/cartLines';
-import { auth, db } from '../lib/firebase';
-import { doc, getDocs, collection, setDoc, deleteDoc } from 'firebase/firestore';
+import { liveSubscription, loadFirebase, loadFirestore } from '../lib/firebaseLazy';
+import { useSnapshot } from '../lib/snapshotContext';
 
 /**
  * The cart holds product lines and gift-box lines (one line = one box with its candles).
@@ -104,14 +104,25 @@ function docIdFor(l: CartLineInput): string {
 }
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [inputs, setInputs] = useState<CartLineInput[]>(readStored);
-  const [giftMessage, setGiftMessageState] = useState<string>(() => {
+  // A server-rendered page has no cart in its HTML: start empty (so hydration matches), then read
+  // this device's cart before the first paint. Client-only pages read it straight away.
+  const hydrating = Boolean(useSnapshot());
+  const readGift = () => {
     try {
       return localStorage.getItem(GIFT_KEY) || '';
     } catch {
       return '';
     }
-  });
+  };
+  const [inputs, setInputs] = useState<CartLineInput[]>(() => (hydrating ? [] : readStored()));
+  const [giftMessage, setGiftMessageState] = useState<string>(() => (hydrating ? '' : readGift()));
+  const restored = useRef(!hydrating);
+  useLayoutEffect(() => {
+    if (restored.current) return;
+    restored.current = true;
+    setInputs(readStored());
+    setGiftMessageState(readGift());
+  }, []);
   const [couponCode, setCouponCode] = useState('');
   const [quote, setQuote] = useState<CartQuote | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
@@ -119,6 +130,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { getProductById, loading: catalogLoading, error: catalogError } = useCatalog();
 
   useEffect(() => {
+    if (!restored.current) return;
     try {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(inputs));
       localStorage.removeItem(LEGACY_STORAGE_KEY);
@@ -138,7 +150,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Signed-in customers: merge the saved cart once, then mirror changes (best effort).
   const syncedUid = useRef<string | null>(null);
-  useEffect(() => {
+  const fsRef = useRef<{ db: import('firebase/firestore').Firestore; fs: typeof import('firebase/firestore') } | null>(null);
+  useEffect(() => liveSubscription(async () => {
+    const [{ auth, db }, fs] = await Promise.all([loadFirebase(), loadFirestore()]);
+    fsRef.current = { db, fs };
+    const { doc, getDocs, collection, setDoc } = fs;
     return auth.onAuthStateChanged(async (user) => {
       syncedUid.current = null;
       if (!user) return;
@@ -161,12 +177,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         console.warn('Could not sync the saved cart:', e);
       }
     });
-  }, []);
+  }), []);
   const mirror = (l: CartLineInput, removed = false) => {
     const uid = syncedUid.current;
-    if (!uid) return;
-    const ref = doc(db, 'customers', uid, 'cart', docIdFor(l));
-    (removed ? deleteDoc(ref) : setDoc(ref, { line: l, updatedAt: new Date().toISOString() })).catch(() => {});
+    const f = fsRef.current;
+    if (!uid || !f) return;
+    const ref = f.fs.doc(f.db, 'customers', uid, 'cart', docIdFor(l));
+    (removed ? f.fs.deleteDoc(ref) : f.fs.setDoc(ref, { line: l, updatedAt: new Date().toISOString() })).catch(() => {});
   };
 
   // Live view of the stored lines; lines whose products are gone or unpriced are not shown.
