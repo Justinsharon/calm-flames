@@ -1,0 +1,323 @@
+{
+ "classic-pillar": {
+  "cutout": "tc_p1_1.png",
+  "gallery": [
+   "p1_1.jpeg",
+   "p1_3.jpeg"
+  ],
+  "optionImages": [
+   "tc_p1_1__ivory.png",
+   "tc_p1_1.png"
+  ]
+ },
+ "ribbed-pillar": {
+  "cutout": "tc_p1_5.png",
+  "gallery": [
+   "p1_5.jpeg",
+   "p1_2.jpeg"
+  ],
+  "optionImages": [
+   "tc_p1_5.png",
+   "tc_p1_5__burgundy.png"
+  ]
+ },
+ "spiral-pillar": {
+  "cutout": "tc_p2_2.png",
+  "gallery": [
+   "p2_3.jpeg",
+   "p2_1.jpeg",
+   "p2_2.jpeg"
+  ],
+  "optionImages": [
+   "tc_p2_2__ivory_lit.png",
+   "tc_p2_2__burgundy_lit.png"
+  ]
+ },
+ "geometric-pillar": {
+  "cutout": "tc_p3_1.png",
+  "gallery": [
+   "p3_1.jpeg",
+   "p3_2.jpeg",
+   "p3_3.jpeg",
+   "p3_4.jpeg"
+  ],
+  "optionImages": [
+   "tc_p3_1.png",
+   "tc_p3_1__burgundy.png"
+  ]
+ },
+ "single-teddy": {
+  "cutout": "tc_p12_2.png",
+  "gallery": [
+   "p12_1.jpeg",
+   "p12_2.jpeg",
+   "p12_3.jpeg",
+   "p12_4.jpeg"
+  ],
+  "optionImages": [
+   "tc_teddy_burg.png",
+   "tc_teddy_ivory.png"
+  ]
+ },
+ "carousel": {
+  "cutout": "tc_p13_2.png",
+  "gallery": [
+   "p13_2.jpeg",
+   "p13_1.jpeg",
+   "p13_3.jpeg",
+   "p13_4.jpeg",
+   "p13_5.jpeg"
+  ],
+  "optionImages": [
+   "tc_p13_2.png",
+   "tc_p13_2__blush.png",
+   "tc_p13_2__lilac.png"
+  ]
+ },
+ "classic-jar": {
+  "cutout": "tc_jr.png",
+  "gallery": [
+   "x034.jpg",
+   "x035.jpg",
+   "x036.jpg",
+   "x038.jpg"
+  ],
+  "optionImages": [
+   "tc_jr.png",
+   "r_jar_amber.png",
+   "r_jar_frosted.png"
+  ]
+ },
+ "flower-jar": {
+  "cutout": "tc_p5_2.png",
+  "gallery": [
+   "p5_2.jpeg",
+   "p5_1.jpeg"
+  ],
+  "optionImages": [
+   "tc_p5_2.png",
+   "r_fj_heart.png",
+   "tc_p5_2.png",
+   "tc_p5_2.png"
+  ]
+ },
+ "cinnamon-jar": {
+  "cutout": "tc_p6_3.png",
+  "gallery": [
+   "p6_1.jpeg",
+   "p6_2.jpeg",
+   "p6_3.jpeg"
+  ],
+  "optionImages": null
+ },
+ "teddy-jar": {
+  "cutout": "tc_p7_3.png",
+  "gallery": [
+   "p7_3.jpeg",
+   "p7_1.jpeg",
+   "p7_2.jpeg"
+  ],
+  "optionImages": [
+   "r_tj_blue.png",
+   "r_tj_pink.png",
+   "r_tj_white.png"
+  ]
+ },
+ "wooden-jar": {
+  "cutout": "tc_p8_3.png",
+  "gallery": [
+   "p8_3.jpeg",
+   "p8_1.jpeg",
+   "p8_2.jpeg",
+   "p8_4.jpeg",
+   "p8_5.jpeg"
+  ],
+  "optionImages": [
+   "r_wj_cinnamon.png",
+   "tc_p8_3.png",
+   "tc_p8_3.png"
+  ]
+ },
+ "cinnamon-coconut": {
+  "cutout": "tc_p9_1.png",
+  "gallery": [
+   "p9_1.jpeg",
+   null,
+   null
+  ],
+  "optionImages": null
+ },
+ "babys-breath-coconut": {
+  "cutout": "tc_p9_2.png",
+  "gallery": [
+   "p9_2.jpeg",
+   null,
+   null
+  ],
+  "optionImages": null
+ },
+ "rosebud-coconut": {
+  "cutout": "tc_p9_3.png",
+  "gallery": [
+   "p9_3.jpeg",
+   null,
+   null
+  ],
+  "optionImages": null
+ },
+ "petal-confetti-coconut": {
+  "cutout": "tc_p9_4.png",
+  "gallery": [
+   "p9_4.jpeg",
+   null,
+   null
+  ],
+  "optionImages": null
+ },
+ "rose-gold-coconut": {
+  "cutout": "tc_p9_5.png",
+  "gallery": [
+   "p9_5.jpeg",
+   null,
+   null,
+   null
+  ],
+  "optionImages": null
+ },
+ "rose-bloom-urli": {
+  "cutout": "tc_p10_1.png",
+  "gallery": [
+   "p10_1.jpeg",
+   null,
+   null
+  ],
+  "optionImages": null
+ },
+ "gold-leaf-urli": {
+  "cutout": "tc_gu.png",
+  "gallery": [
+   "x040.jpg",
+   "x041.jpg"
+  ],
+  "optionImages": null
+ },
+ "rose-petal-urli": {
+  "cutout": "tc_ru.png",
+  "gallery": [
+   "x042.jpg"
+  ],
+  "optionImages": null
+ },
+ "rose-flower": {
+  "cutout": "tc_hr.png",
+  "gallery": [
+   "x022.jpg",
+   "x023.jpg",
+   "x024.jpg"
+  ],
+  "optionImages": [
+   "r_c_hr__ivory.png",
+   "r_c_hr__lilac.png",
+   "r_c_hr__red.png",
+   "tc_hr.png",
+   "r_c_hr__burgundy.png"
+  ]
+ },
+ "daisy-flower": {
+  "cutout": "tc_p11_1.png",
+  "gallery": [
+   "p11_1.jpeg",
+   null,
+   null
+  ],
+  "optionImages": [
+   "tc_p11_1.png",
+   "r_c_p11_1__lilac.png",
+   "r_c_p11_1__red.png",
+   "r_c_p11_1__blush.png",
+   "r_c_p11_1__burgundy.png"
+  ]
+ },
+ "tulip-flower": {
+  "cutout": "tc_p11_2.png",
+  "gallery": [
+   "p11_2.jpeg",
+   "p11_4.jpeg",
+   null
+  ],
+  "optionImages": [
+   "r_c_p11_2__ivory.png",
+   "r_c_p11_2__lilac.png",
+   "r_c_p11_2__red.png",
+   "tc_p11_2.png",
+   "r_c_p11_2__burgundy.png"
+  ]
+ },
+ "sunflower-flower": {
+  "cutout": "tc_sf.png",
+  "gallery": [
+   "x030.jpg",
+   "x031.jpg",
+   "x032.jpg",
+   "x033.jpg"
+  ],
+  "optionImages": [
+   "r_c_sf__ivory.png",
+   "r_c_sf__lilac.png",
+   "r_c_sf__red.png",
+   "r_c_sf__blush.png",
+   "r_c_sf__burgundy.png"
+  ]
+ },
+ "lily-flower": {
+  "cutout": "tc_pe.png",
+  "gallery": [
+   "x025.jpg",
+   "x026.jpg",
+   "x029.jpg"
+  ],
+  "optionImages": [
+   "r_c_pe__ivory.png",
+   "r_c_pe__lilac.png",
+   "tc_pe.png",
+   "r_pe_blush_real.png",
+   "r_c_pe__burgundy.png"
+  ]
+ },
+ "lavender-peony-bouquet": {
+  "cutout": "tc_p14_1.png",
+  "gallery": [
+   "p14_1.jpeg",
+   null,
+   null
+  ],
+  "optionImages": null
+ },
+ "blush-rose-hatbox": {
+  "cutout": "tc_p14_2.png",
+  "gallery": [
+   "p14_2.jpeg",
+   null,
+   null
+  ],
+  "optionImages": null
+ },
+ "garden-basket-bouquet": {
+  "cutout": "tc_p14_3.png",
+  "gallery": [
+   "p14_3.jpeg",
+   null,
+   null
+  ],
+  "optionImages": null
+ },
+ "teddy-hatbox-bouquet": {
+  "cutout": "tc_p14_4.png",
+  "gallery": [
+   "p14_4.jpeg",
+   null,
+   null
+  ],
+  "optionImages": null
+ }
+}

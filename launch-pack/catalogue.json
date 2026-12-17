@@ -1,0 +1,2650 @@
+{
+ "products": [
+  {
+   "id": "classic-pillar",
+   "name": "Classic Pillar Candle",
+   "collection": "Pillar & Sculptural",
+   "short": "A clean, elegant soy pillar that adds a warm glow to everyday spaces and thoughtful gifting.",
+   "description": "Smooth-finish soy pillar in small, medium and large moulds, in ivory or cream. Choose a single fragrance or a blended scent.",
+   "fragrances": [
+    "Sandalwood",
+    "Vetiver",
+    "Vanilla",
+    "Oud",
+    "Frankincense",
+    "Summer Floral"
+   ],
+   "optionLabel": "Colour",
+   "options": [
+    "Ivory",
+    "Burgundy"
+   ],
+   "cutout": "tc_p1_1.png",
+   "optionImages": [
+    "tc_p1_1__ivory.png",
+    "tc_p1_1.png"
+   ],
+   "gallery": [
+    "p1_1.jpeg",
+    "p1_3.jpeg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R09",
+    "R12",
+    "R01"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "ribbed-pillar",
+   "name": "Ribbed / Fluted Pillar Candle",
+   "collection": "Pillar & Sculptural",
+   "short": "A sculptural ribbed pillar that doubles as a decorative accent for coffee tables, shelves and gifting.",
+   "description": "Ribbed mould in several heights and diameters, in ivory or burgundy. Soft floral, warm woody or sweet gourmand fragrances. Burn on a heat-resistant holder.",
+   "fragrances": [
+    "Sandalwood",
+    "Oud",
+    "Vanilla",
+    "Coffee",
+    "Mogra",
+    "Summer Floral"
+   ],
+   "optionLabel": "Colour",
+   "options": [
+    "Ivory",
+    "Burgundy"
+   ],
+   "cutout": "tc_p1_5.png",
+   "optionImages": [
+    "tc_p1_5.png",
+    "tc_p1_5__burgundy.png"
+   ],
+   "gallery": [
+    "p1_5.jpeg",
+    "p1_2.jpeg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R28",
+    "R02",
+    "R04"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "spiral-pillar",
+   "name": "Spiral / Twisted Pillar Candle",
+   "collection": "Pillar & Sculptural",
+   "short": "A contemporary twisted candle for minimalist décor, festive styling and curated gift boxes.",
+   "description": "Spiral mould in neutral and seasonal colours. Floral choices give a soft, elegant scent; vanilla adds warmth. Burn on a suitable tray.",
+   "fragrances": [
+    "Vanilla",
+    "Mogra",
+    "Rose",
+    "Oud",
+    "Unscented"
+   ],
+   "optionLabel": "Colour",
+   "options": [
+    "Ivory",
+    "Burgundy"
+   ],
+   "cutout": "tc_p2_2.png",
+   "optionImages": [
+    "tc_p2_2__ivory_lit.png",
+    "tc_p2_2__burgundy_lit.png"
+   ],
+   "gallery": [
+    "p2_3.jpeg",
+    "p2_1.jpeg",
+    "p2_2.jpeg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R13",
+    "R21",
+    "R08"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "geometric-pillar",
+   "name": "Geometric / Sculptural Pillar Candle",
+   "collection": "Pillar & Sculptural",
+   "short": "A modern sculptural candle with clean geometric lines that brings an artistic touch to home décor.",
+   "description": "Geometric moulds and shapes in several sizes. A décor-led candle.",
+   "fragrances": [
+    "Sandalwood",
+    "Oud",
+    "Frankincense",
+    "Vanilla",
+    "Unscented"
+   ],
+   "optionLabel": "Colour",
+   "options": [
+    "Ivory",
+    "Burgundy"
+   ],
+   "cutout": "tc_p3_1.png",
+   "optionImages": [
+    "tc_p3_1.png",
+    "tc_p3_1__burgundy.png"
+   ],
+   "gallery": [
+    "p3_1.jpeg",
+    "p3_2.jpeg",
+    "p3_3.jpeg",
+    "p3_4.jpeg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R09",
+    "R28",
+    "R11"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "single-teddy",
+   "name": "Single Teddy Bear Candle",
+   "collection": "Pillar & Sculptural",
+   "short": "Adorable teddy-shaped candles that bring a touch of warmth, charm and sweetness to any space.",
+   "description": "Adorable teddy-shaped candles infused with soothing fragrances, creating a cosy ambience while adding charm to your space. One candle, in multiple colours, billed individually.",
+   "fragrances": [
+    "Vanilla",
+    "Coffee",
+    "Rose",
+    "Mogra",
+    "Summer Floral",
+    "Unscented"
+   ],
+   "optionLabel": "Colour",
+   "options": [
+    "Burgundy",
+    "Ivory"
+   ],
+   "cutout": "tc_p12_2.png",
+   "optionImages": [
+    "tc_teddy_burg.png",
+    "tc_teddy_ivory.png"
+   ],
+   "gallery": [
+    "p12_1.jpeg",
+    "p12_2.jpeg",
+    "p12_3.jpeg",
+    "p12_4.jpeg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R05",
+    "R29",
+    "R25"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "carousel",
+   "name": "Carousel Candle",
+   "collection": "Pillar & Sculptural",
+   "short": "Whimsical carousel-inspired candles that add a playful yet elegant touch to your décor and gifting.",
+   "description": "Beautifully crafted carousel candles paired with delightful fragrances, bringing together a whimsical design and a calming sensory experience. One candle, in multiple colours, billed individually.",
+   "fragrances": [
+    "Vanilla",
+    "Coffee",
+    "Rose",
+    "Mogra",
+    "Summer Floral",
+    "Unscented"
+   ],
+   "optionLabel": "Colour",
+   "options": [
+    "Ivory",
+    "Blush",
+    "Lilac"
+   ],
+   "cutout": "tc_p13_2.png",
+   "optionImages": [
+    "tc_p13_2.png",
+    "tc_p13_2__blush.png",
+    "tc_p13_2__lilac.png"
+   ],
+   "gallery": [
+    "p13_2.jpeg",
+    "p13_1.jpeg",
+    "p13_3.jpeg",
+    "p13_4.jpeg",
+    "p13_5.jpeg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R29",
+    "R03",
+    "R10"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "classic-jar",
+   "name": "Classic Glass Jar Candle",
+   "collection": "Jar Candles",
+   "short": "A hand-poured soy candle in a reusable glass jar, from a 100 g bedside jar to a 250 g statement piece.",
+   "description": "Clear, amber or frosted glass, subject to stock, with lid and gift-box options. Choose a single note or one of the curated blends.",
+   "fragrances": [
+    "Mysore Sandalwood",
+    "Vetiver",
+    "Mogra",
+    "Green Cardamom",
+    "Frankincense",
+    "Vanilla",
+    "Oud",
+    "Coffee",
+    "Vanilla + Sandalwood",
+    "Coffee + Vanilla",
+    "Oud + Rose",
+    "Summer Floral"
+   ],
+   "optionLabel": "Glass",
+   "options": [
+    "Clear",
+    "Amber",
+    "Frosted"
+   ],
+   "cutout": "tc_jr.png",
+   "optionImages": [
+    "tc_jr.png",
+    "r_jar_amber.png",
+    "r_jar_frosted.png"
+   ],
+   "gallery": [
+    "x034.jpg",
+    "x035.jpg",
+    "x036.jpg",
+    "x038.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R07",
+    "R02",
+    "R15"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "flower-jar",
+   "name": "Flower Glass Jar Candle",
+   "collection": "Jar Candles",
+   "short": "A sculpted wax flower set on soy wax in a glass jar, for refined décor and gifting.",
+   "description": "150 g, 200 g and 250 g, with an optional black or wooden-style lid. Pairs well with woody, resinous and warm fragrances.",
+   "fragrances": [
+    "Sandalwood",
+    "Oud",
+    "Vanilla",
+    "Coffee",
+    "Frankincense",
+    "Summer Floral"
+   ],
+   "optionLabel": "Design",
+   "options": [
+    "Rose",
+    "Heart rose",
+    "Peony",
+    "Tulip"
+   ],
+   "cutout": "tc_p5_2.png",
+   "optionImages": [
+    "tc_p5_2.png",
+    "r_fj_heart.png",
+    "tc_p5_2.png",
+    "tc_p5_2.png"
+   ],
+   "gallery": [
+    "p5_2.jpeg",
+    "p5_1.jpeg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R24",
+    "R25",
+    "R26"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "cinnamon-jar",
+   "name": "Cinnamon Spice Glass Jar Candle",
+   "collection": "Jar Candles",
+   "short": "An autumn-spice jar candle topped with cinnamon, star anise and dried orange.",
+   "description": "150 g, 200 g and 250 g. A seasonal jar for bedrooms, dressing spaces and festive gifting.",
+   "fragrances": [
+    "Mogra",
+    "Rose",
+    "Summer Floral",
+    "Vanilla",
+    "Sandalwood"
+   ],
+   "optionLabel": null,
+   "options": [],
+   "cutout": "tc_p6_3.png",
+   "optionImages": null,
+   "gallery": [
+    "p6_1.jpeg",
+    "p6_2.jpeg",
+    "p6_3.jpeg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R18",
+    "R20",
+    "R19"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "teddy-jar",
+   "name": "Teddy Bear Candle in Jar",
+   "collection": "Jar Candles",
+   "short": "A playful teddy-bear candle in a giftable jar, for birthdays, celebrations and keepsakes.",
+   "description": "A decorative teddy-bear wax design inside a jar, with a message option.",
+   "fragrances": [
+    "Vanilla",
+    "Coffee",
+    "Rose",
+    "Mogra",
+    "Unscented"
+   ],
+   "optionLabel": "Colour",
+   "options": [
+    "Blue",
+    "Pink",
+    "White"
+   ],
+   "cutout": "tc_p7_3.png",
+   "optionImages": [
+    "r_tj_blue.png",
+    "r_tj_pink.png",
+    "r_tj_white.png"
+   ],
+   "gallery": [
+    "p7_3.jpeg",
+    "p7_1.jpeg",
+    "p7_2.jpeg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R05",
+    "R03",
+    "R06"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "wooden-jar",
+   "name": "Wooden Jar Candle",
+   "collection": "Jar Candles",
+   "short": "A premium soy candle in a wooden vessel, with a refined, earthy look.",
+   "description": "The wax sits in a tested candle-safe inner insert; the wooden exterior is decorative. Woody and warm fragrances suit the natural vessel.",
+   "fragrances": [],
+   "optionLabel": "Design",
+   "options": [
+    "Cinnamon spice",
+    "Flowers",
+    "Teddy bear"
+   ],
+   "cutout": "tc_p8_3.png",
+   "optionImages": [
+    "r_wj_cinnamon.png",
+    "tc_p8_3.png",
+    "tc_p8_3.png"
+   ],
+   "gallery": [
+    "p8_3.jpeg",
+    "p8_1.jpeg",
+    "p8_2.jpeg",
+    "p8_4.jpeg",
+    "p8_5.jpeg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R07",
+    "R12",
+    "R30"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "cinnamon-coconut",
+   "name": "Cinnamon Spice Coconut Candle",
+   "collection": "Coconut Shell",
+   "short": "Finished with cinnamon sticks, star anise and dried orange. Hand-poured soy wax in a real coconut shell; every shell is unique.",
+   "description": "Hand-poured soy wax sits in a tested candle-safe insert inside a real coconut shell, so each piece has its own shape and grain. Finished with cinnamon sticks, star anise and dried orange.",
+   "fragrances": [],
+   "optionLabel": null,
+   "options": [],
+   "cutout": "tc_p9_1.png",
+   "optionImages": null,
+   "gallery": [
+    "p9_1.jpeg",
+    "p9_1x.jpg",
+    "p9_1y.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R27",
+    "R18",
+    "R11"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "babys-breath-coconut",
+   "name": "Baby's Breath Coconut Candle",
+   "collection": "Coconut Shell",
+   "short": "Finished with a spray of dried baby's breath (gypsophila). Hand-poured soy wax in a real coconut shell; every shell is unique.",
+   "description": "Hand-poured soy wax sits in a tested candle-safe insert inside a real coconut shell, so each piece has its own shape and grain. Finished with a spray of dried baby's breath (gypsophila).",
+   "fragrances": [],
+   "optionLabel": null,
+   "options": [],
+   "cutout": "tc_p9_2.png",
+   "optionImages": null,
+   "gallery": [
+    "p9_2.jpeg",
+    "p9_2x.jpg",
+    "p9_2y.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R12",
+    "R21",
+    "R26"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "rosebud-coconut",
+   "name": "Rosebud Coconut Candle",
+   "collection": "Coconut Shell",
+   "short": "A petite bowl finished with dried rosebuds. Hand-poured soy wax in a real coconut shell; every shell is unique.",
+   "description": "Hand-poured soy wax sits in a tested candle-safe insert inside a real coconut shell, so each piece has its own shape and grain. A petite bowl finished with dried rosebuds.",
+   "fragrances": [],
+   "optionLabel": null,
+   "options": [],
+   "cutout": "tc_p9_3.png",
+   "optionImages": null,
+   "gallery": [
+    "p9_3.jpeg",
+    "p9_3x.jpg",
+    "p9_3y.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R24",
+    "R30",
+    "R01"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "petal-confetti-coconut",
+   "name": "Petal Confetti Coconut Candle",
+   "collection": "Coconut Shell",
+   "short": "Scattered with dried rose and flower petals. Hand-poured soy wax in a real coconut shell; every shell is unique.",
+   "description": "Hand-poured soy wax sits in a tested candle-safe insert inside a real coconut shell, so each piece has its own shape and grain. Scattered with dried rose and flower petals.",
+   "fragrances": [],
+   "optionLabel": null,
+   "options": [],
+   "cutout": "tc_p9_4.png",
+   "optionImages": null,
+   "gallery": [
+    "p9_4.jpeg",
+    "p9_4x.jpg",
+    "p9_4y.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R09",
+    "R15",
+    "R27"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "rose-gold-coconut",
+   "name": "Rose & Gold Leaf Coconut Candle",
+   "collection": "Coconut Shell",
+   "short": "Finished with dried rose heads, eucalyptus leaves and gold leaf. Hand-poured soy wax in a real coconut shell; every shell is unique.",
+   "description": "Hand-poured soy wax sits in a tested candle-safe insert inside a real coconut shell, so each piece has its own shape and grain. Finished with dried rose heads, eucalyptus leaves and gold leaf.",
+   "fragrances": [],
+   "optionLabel": null,
+   "options": [],
+   "cutout": "tc_p9_5.png",
+   "optionImages": null,
+   "gallery": [
+    "p9_5.jpeg",
+    "p9_5a.jpg",
+    "p9_5b.jpg",
+    "p9_5c.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R28",
+    "R25",
+    "R06"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "rose-bloom-urli",
+   "name": "Rose Bloom Urli Candle",
+   "collection": "Urli & Centrepieces",
+   "short": "Finished with moulded pink roses and pearl accents. Soy wax poured into a traditional scalloped urli. A centrepiece for festive tables, pooja corners and entryways.",
+   "description": "Soy wax poured into a traditional scalloped urli. A centrepiece for festive tables, pooja corners and entryways. Finished with moulded pink roses and pearl accents.",
+   "fragrances": [],
+   "optionLabel": null,
+   "options": [],
+   "cutout": "tc_p10_1.png",
+   "optionImages": null,
+   "gallery": [
+    "p10_1.jpeg",
+    "p10_1x.jpg",
+    "p10_1y.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R14",
+    "R23",
+    "R20"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "gold-leaf-urli",
+   "name": "Gold Leaf Urli Candle",
+   "collection": "Urli & Centrepieces",
+   "short": "Ivory wax flecked with gold leaf. Soy wax poured into a traditional scalloped urli. A centrepiece for festive tables, pooja corners and entryways.",
+   "description": "Soy wax poured into a traditional scalloped urli. A centrepiece for festive tables, pooja corners and entryways. Ivory wax flecked with gold leaf.",
+   "fragrances": [],
+   "optionLabel": null,
+   "options": [],
+   "cutout": "tc_gu.png",
+   "optionImages": null,
+   "gallery": [
+    "x040.jpg",
+    "x041.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R14",
+    "R16",
+    "R22"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "rose-petal-urli",
+   "name": "Rose Petal Urli Candle",
+   "collection": "Urli & Centrepieces",
+   "short": "Finished with a drift of dried rose petals. Soy wax poured into a traditional scalloped urli. A centrepiece for festive tables, pooja corners and entryways.",
+   "description": "Soy wax poured into a traditional scalloped urli. A centrepiece for festive tables, pooja corners and entryways. Finished with a drift of dried rose petals.",
+   "fragrances": [],
+   "optionLabel": null,
+   "options": [],
+   "cutout": "tc_ru.png",
+   "optionImages": null,
+   "gallery": [
+    "x042.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R24",
+    "R14",
+    "R04"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "rose-flower",
+   "name": "Heart Rose Flower Candle",
+   "collection": "Flower Candles",
+   "short": "A delicate rose-shaped candle, to gift on its own or add to a box.",
+   "description": "A delicate rose-shaped candle, to gift on its own or add to a box. Priced per flower. Buy one, or mix it with other flowers and candles in Build your own box.",
+   "fragrances": [
+    "Rose",
+    "Mogra",
+    "Summer Floral",
+    "Vanilla",
+    "Unscented"
+   ],
+   "optionLabel": "Colour",
+   "options": [
+    "Ivory",
+    "Lilac",
+    "Red",
+    "Blush",
+    "Burgundy"
+   ],
+   "cutout": "tc_hr.png",
+   "optionImages": [
+    "r_c_hr__ivory.png",
+    "r_c_hr__lilac.png",
+    "r_c_hr__red.png",
+    "tc_hr.png",
+    "r_c_hr__burgundy.png"
+   ],
+   "gallery": [
+    "x022.jpg",
+    "x023.jpg",
+    "x024.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R24",
+    "R14",
+    "R29"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "daisy-flower",
+   "name": "Daisy Flower Candle",
+   "collection": "Flower Candles",
+   "short": "A cheerful daisy-shaped candle for small gifts, table styling and mix-and-match boxes.",
+   "description": "A cheerful daisy-shaped candle for small gifts, table styling and mix-and-match boxes. Priced per flower. Buy one, or mix it with other flowers and candles in Build your own box.",
+   "fragrances": [
+    "Mogra",
+    "Summer Floral",
+    "Vanilla",
+    "Unscented"
+   ],
+   "optionLabel": "Colour",
+   "options": [
+    "Ivory",
+    "Lilac",
+    "Red",
+    "Blush",
+    "Burgundy"
+   ],
+   "cutout": "tc_p11_1.png",
+   "optionImages": [
+    "tc_p11_1.png",
+    "r_c_p11_1__lilac.png",
+    "r_c_p11_1__red.png",
+    "r_c_p11_1__blush.png",
+    "r_c_p11_1__burgundy.png"
+   ],
+   "gallery": [
+    "p11_1.jpeg",
+    "p11_1x.jpg",
+    "p11_1y.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R29",
+    "R14",
+    "R10"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "tulip-flower",
+   "name": "Tulip Flower Candle",
+   "collection": "Flower Candles",
+   "short": "A sculpted tulip candle that adds a refined floral touch to gifts and arrangements.",
+   "description": "A sculpted tulip candle that adds a refined floral touch to gifts and arrangements. Priced per flower. Buy one, or mix it with other flowers and candles in Build your own box.",
+   "fragrances": [
+    "Summer Floral",
+    "Mogra",
+    "Rose",
+    "Vanilla",
+    "Unscented"
+   ],
+   "optionLabel": "Colour",
+   "options": [
+    "Ivory",
+    "Lilac",
+    "Red",
+    "Blush",
+    "Burgundy"
+   ],
+   "cutout": "tc_p11_2.png",
+   "optionImages": [
+    "r_c_p11_2__ivory.png",
+    "r_c_p11_2__lilac.png",
+    "r_c_p11_2__red.png",
+    "tc_p11_2.png",
+    "r_c_p11_2__burgundy.png"
+   ],
+   "gallery": [
+    "p11_2.jpeg",
+    "p11_4.jpeg",
+    "p11_2x.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R14",
+    "R03",
+    "R13"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "sunflower-flower",
+   "name": "Sunflower Flower Candle",
+   "collection": "Flower Candles",
+   "short": "A bright sunflower-shaped candle for cheerful gifting.",
+   "description": "A bright sunflower-shaped candle for cheerful gifting. Priced per flower. Buy one, or mix it with other flowers and candles in Build your own box.",
+   "fragrances": [
+    "Summer Floral",
+    "Vanilla",
+    "Coffee",
+    "Unscented"
+   ],
+   "optionLabel": "Colour",
+   "options": [
+    "Ivory",
+    "Lilac",
+    "Red",
+    "Blush",
+    "Burgundy"
+   ],
+   "cutout": "tc_sf.png",
+   "optionImages": [
+    "r_c_sf__ivory.png",
+    "r_c_sf__lilac.png",
+    "r_c_sf__red.png",
+    "r_c_sf__blush.png",
+    "r_c_sf__burgundy.png"
+   ],
+   "gallery": [
+    "x030.jpg",
+    "x031.jpg",
+    "x032.jpg",
+    "x033.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R29",
+    "R10",
+    "R19"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "lily-flower",
+   "name": "Peony Flower Candle",
+   "collection": "Flower Candles",
+   "short": "An elegant sculpted flower candle for celebrations and keepsake gifting.",
+   "description": "An elegant sculpted flower candle for celebrations and keepsake gifting. Priced per flower. Buy one, or mix it with other flowers and candles in Build your own box.",
+   "fragrances": [
+    "Mogra",
+    "Summer Floral",
+    "Rose + Vanilla",
+    "Sandalwood"
+   ],
+   "optionLabel": "Colour",
+   "options": [
+    "Ivory",
+    "Lilac",
+    "Red",
+    "Blush",
+    "Burgundy"
+   ],
+   "cutout": "tc_pe.png",
+   "optionImages": [
+    "r_c_pe__ivory.png",
+    "r_c_pe__lilac.png",
+    "tc_pe.png",
+    "r_pe_blush_real.png",
+    "r_c_pe__burgundy.png"
+   ],
+   "gallery": [
+    "x025.jpg",
+    "x026.jpg",
+    "x029.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R14",
+    "R25",
+    "R24"
+   ],
+   "priceStatus": "active"
+  },
+  {
+   "id": "lavender-peony-bouquet",
+   "name": "Lavender Peony Bouquet",
+   "collection": "Candle Bouquets",
+   "short": "Peony and rose flower candles with dried lavender and baby's breath, hand-wrapped.",
+   "description": "Peony and rose flower candles with dried lavender and baby's breath, hand-wrapped. Choose one scent for the whole bouquet or mixed scents. Number of flowers and packaging to be confirmed.",
+   "fragrances": [
+    "One scent",
+    "Mixed scents"
+   ],
+   "optionLabel": "Message card",
+   "options": [
+    "No card",
+    "Add a message card"
+   ],
+   "cutout": "tc_p14_1.png",
+   "optionImages": null,
+   "gallery": [
+    "p14_1.jpeg",
+    "p14_1x.jpg",
+    "p14_1y.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R17",
+    "R03",
+    "R14"
+   ],
+   "priceStatus": "missing"
+  },
+  {
+   "id": "blush-rose-hatbox",
+   "name": "Blush Rose Hat Box",
+   "collection": "Candle Bouquets",
+   "short": "Blush rose flower candles arranged in a round keepsake box with a satin ribbon.",
+   "description": "Blush rose flower candles arranged in a round keepsake box with a satin ribbon. Choose one scent for the whole bouquet or mixed scents. Number of flowers and packaging to be confirmed.",
+   "fragrances": [
+    "One scent",
+    "Mixed scents"
+   ],
+   "optionLabel": "Message card",
+   "options": [
+    "No card",
+    "Add a message card"
+   ],
+   "cutout": "tc_p14_2.png",
+   "optionImages": null,
+   "gallery": [
+    "p14_2.jpeg",
+    "p14_2x.jpg",
+    "p14_2y.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R17",
+    "R10",
+    "R25"
+   ],
+   "priceStatus": "missing"
+  },
+  {
+   "id": "garden-basket-bouquet",
+   "name": "Garden Basket Bouquet",
+   "collection": "Candle Bouquets",
+   "short": "Daisy, peony and rose flower candles with baby's breath in a handled gift basket.",
+   "description": "Daisy, peony and rose flower candles with baby's breath in a handled gift basket. Choose one scent for the whole bouquet or mixed scents. Number of flowers and packaging to be confirmed.",
+   "fragrances": [
+    "One scent",
+    "Mixed scents"
+   ],
+   "optionLabel": "Message card",
+   "options": [
+    "No card",
+    "Add a message card"
+   ],
+   "cutout": "tc_p14_3.png",
+   "optionImages": null,
+   "gallery": [
+    "p14_3.jpeg",
+    "p14_3x.jpg",
+    "p14_3y.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R17",
+    "R20",
+    "R06"
+   ],
+   "priceStatus": "missing"
+  },
+  {
+   "id": "teddy-hatbox-bouquet",
+   "name": "Teddy Bear Hat Box Bouquet",
+   "collection": "Candle Bouquets",
+   "short": "A teddy bear candle among cream and blush flower candles, in a round hat box.",
+   "description": "A teddy bear candle among cream and blush flower candles, in a round hat box. Choose one scent for the whole bouquet or mixed scents. Number of flowers and packaging to be confirmed.",
+   "fragrances": [
+    "One scent",
+    "Mixed scents"
+   ],
+   "optionLabel": "Message card",
+   "options": [
+    "No card",
+    "Add a message card"
+   ],
+   "cutout": "tc_p14_4.png",
+   "optionImages": null,
+   "gallery": [
+    "p14_4.jpeg",
+    "p14_4x.jpg",
+    "p14_4y.jpg"
+   ],
+   "stock": 100,
+   "reviews": [
+    "R17",
+    "R05",
+    "R29"
+   ],
+   "priceStatus": "missing"
+  }
+ ],
+ "variants": [
+  {
+   "productId": "classic-pillar",
+   "variantId": "classic-pillar-small-ivory",
+   "size": "Small",
+   "option": "Ivory",
+   "price": 499,
+   "weight": "250 g",
+   "burnTime": "5–7 hrs",
+   "fragrances": null,
+   "image": "tc_p1_1__ivory.png"
+  },
+  {
+   "productId": "classic-pillar",
+   "variantId": "classic-pillar-small-burgundy",
+   "size": "Small",
+   "option": "Burgundy",
+   "price": 499,
+   "weight": "250 g",
+   "burnTime": "5–7 hrs",
+   "fragrances": null,
+   "image": "tc_p1_1.png"
+  },
+  {
+   "productId": "classic-pillar",
+   "variantId": "classic-pillar-medium-ivory",
+   "size": "Medium",
+   "option": "Ivory",
+   "price": 599,
+   "weight": "350 g",
+   "burnTime": "9–12 hrs",
+   "fragrances": null,
+   "image": "tc_p1_1__ivory.png"
+  },
+  {
+   "productId": "classic-pillar",
+   "variantId": "classic-pillar-medium-burgundy",
+   "size": "Medium",
+   "option": "Burgundy",
+   "price": 599,
+   "weight": "350 g",
+   "burnTime": "9–12 hrs",
+   "fragrances": null,
+   "image": "tc_p1_1.png"
+  },
+  {
+   "productId": "classic-pillar",
+   "variantId": "classic-pillar-large-ivory",
+   "size": "Large",
+   "option": "Ivory",
+   "price": 899,
+   "weight": "450 g",
+   "burnTime": "15–17 hrs",
+   "fragrances": null,
+   "image": "tc_p1_1__ivory.png"
+  },
+  {
+   "productId": "classic-pillar",
+   "variantId": "classic-pillar-large-burgundy",
+   "size": "Large",
+   "option": "Burgundy",
+   "price": 899,
+   "weight": "450 g",
+   "burnTime": "15–17 hrs",
+   "fragrances": null,
+   "image": "tc_p1_1.png"
+  },
+  {
+   "productId": "ribbed-pillar",
+   "variantId": "ribbed-pillar-small-ivory",
+   "size": "Small",
+   "option": "Ivory",
+   "price": 499,
+   "weight": "250 g",
+   "burnTime": "5–7 hrs",
+   "fragrances": null,
+   "image": "tc_p1_5.png"
+  },
+  {
+   "productId": "ribbed-pillar",
+   "variantId": "ribbed-pillar-small-burgundy",
+   "size": "Small",
+   "option": "Burgundy",
+   "price": 499,
+   "weight": "250 g",
+   "burnTime": "5–7 hrs",
+   "fragrances": null,
+   "image": "tc_p1_5__burgundy.png"
+  },
+  {
+   "productId": "ribbed-pillar",
+   "variantId": "ribbed-pillar-medium-ivory",
+   "size": "Medium",
+   "option": "Ivory",
+   "price": 599,
+   "weight": "350 g",
+   "burnTime": "9–12 hrs",
+   "fragrances": null,
+   "image": "tc_p1_5.png"
+  },
+  {
+   "productId": "ribbed-pillar",
+   "variantId": "ribbed-pillar-medium-burgundy",
+   "size": "Medium",
+   "option": "Burgundy",
+   "price": 599,
+   "weight": "350 g",
+   "burnTime": "9–12 hrs",
+   "fragrances": null,
+   "image": "tc_p1_5__burgundy.png"
+  },
+  {
+   "productId": "ribbed-pillar",
+   "variantId": "ribbed-pillar-large-ivory",
+   "size": "Large",
+   "option": "Ivory",
+   "price": 899,
+   "weight": "450 g",
+   "burnTime": "15–17 hrs",
+   "fragrances": null,
+   "image": "tc_p1_5.png"
+  },
+  {
+   "productId": "ribbed-pillar",
+   "variantId": "ribbed-pillar-large-burgundy",
+   "size": "Large",
+   "option": "Burgundy",
+   "price": 899,
+   "weight": "450 g",
+   "burnTime": "15–17 hrs",
+   "fragrances": null,
+   "image": "tc_p1_5__burgundy.png"
+  },
+  {
+   "productId": "spiral-pillar",
+   "variantId": "spiral-pillar-small-ivory",
+   "size": "Small",
+   "option": "Ivory",
+   "price": 499,
+   "weight": "250 g",
+   "burnTime": "5–7 hrs",
+   "fragrances": null,
+   "image": "tc_p2_2__ivory_lit.png"
+  },
+  {
+   "productId": "spiral-pillar",
+   "variantId": "spiral-pillar-small-burgundy",
+   "size": "Small",
+   "option": "Burgundy",
+   "price": 499,
+   "weight": "250 g",
+   "burnTime": "5–7 hrs",
+   "fragrances": null,
+   "image": "tc_p2_2__burgundy_lit.png"
+  },
+  {
+   "productId": "spiral-pillar",
+   "variantId": "spiral-pillar-medium-ivory",
+   "size": "Medium",
+   "option": "Ivory",
+   "price": 599,
+   "weight": "350 g",
+   "burnTime": "9–12 hrs",
+   "fragrances": null,
+   "image": "tc_p2_2__ivory_lit.png"
+  },
+  {
+   "productId": "spiral-pillar",
+   "variantId": "spiral-pillar-medium-burgundy",
+   "size": "Medium",
+   "option": "Burgundy",
+   "price": 599,
+   "weight": "350 g",
+   "burnTime": "9–12 hrs",
+   "fragrances": null,
+   "image": "tc_p2_2__burgundy_lit.png"
+  },
+  {
+   "productId": "spiral-pillar",
+   "variantId": "spiral-pillar-large-ivory",
+   "size": "Large",
+   "option": "Ivory",
+   "price": 899,
+   "weight": "450 g",
+   "burnTime": "15–17 hrs",
+   "fragrances": null,
+   "image": "tc_p2_2__ivory_lit.png"
+  },
+  {
+   "productId": "spiral-pillar",
+   "variantId": "spiral-pillar-large-burgundy",
+   "size": "Large",
+   "option": "Burgundy",
+   "price": 899,
+   "weight": "450 g",
+   "burnTime": "15–17 hrs",
+   "fragrances": null,
+   "image": "tc_p2_2__burgundy_lit.png"
+  },
+  {
+   "productId": "geometric-pillar",
+   "variantId": "geometric-pillar-small-ivory",
+   "size": "Small",
+   "option": "Ivory",
+   "price": 499,
+   "weight": "250 g",
+   "burnTime": "5–7 hrs",
+   "fragrances": null,
+   "image": "tc_p3_1.png"
+  },
+  {
+   "productId": "geometric-pillar",
+   "variantId": "geometric-pillar-small-burgundy",
+   "size": "Small",
+   "option": "Burgundy",
+   "price": 499,
+   "weight": "250 g",
+   "burnTime": "5–7 hrs",
+   "fragrances": null,
+   "image": "tc_p3_1__burgundy.png"
+  },
+  {
+   "productId": "geometric-pillar",
+   "variantId": "geometric-pillar-medium-ivory",
+   "size": "Medium",
+   "option": "Ivory",
+   "price": 599,
+   "weight": "350 g",
+   "burnTime": "9–12 hrs",
+   "fragrances": null,
+   "image": "tc_p3_1.png"
+  },
+  {
+   "productId": "geometric-pillar",
+   "variantId": "geometric-pillar-medium-burgundy",
+   "size": "Medium",
+   "option": "Burgundy",
+   "price": 599,
+   "weight": "350 g",
+   "burnTime": "9–12 hrs",
+   "fragrances": null,
+   "image": "tc_p3_1__burgundy.png"
+  },
+  {
+   "productId": "geometric-pillar",
+   "variantId": "geometric-pillar-large-ivory",
+   "size": "Large",
+   "option": "Ivory",
+   "price": 899,
+   "weight": "450 g",
+   "burnTime": "15–17 hrs",
+   "fragrances": null,
+   "image": "tc_p3_1.png"
+  },
+  {
+   "productId": "geometric-pillar",
+   "variantId": "geometric-pillar-large-burgundy",
+   "size": "Large",
+   "option": "Burgundy",
+   "price": 899,
+   "weight": "450 g",
+   "burnTime": "15–17 hrs",
+   "fragrances": null,
+   "image": "tc_p3_1__burgundy.png"
+  },
+  {
+   "productId": "single-teddy",
+   "variantId": "single-teddy-one-candle-burgundy",
+   "size": "One candle",
+   "option": "Burgundy",
+   "price": 199,
+   "weight": "100 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "tc_teddy_burg.png"
+  },
+  {
+   "productId": "single-teddy",
+   "variantId": "single-teddy-one-candle-ivory",
+   "size": "One candle",
+   "option": "Ivory",
+   "price": 199,
+   "weight": "100 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "tc_teddy_ivory.png"
+  },
+  {
+   "productId": "carousel",
+   "variantId": "carousel-one-candle-ivory",
+   "size": "One candle",
+   "option": "Ivory",
+   "price": 249,
+   "weight": "100 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "tc_p13_2.png"
+  },
+  {
+   "productId": "carousel",
+   "variantId": "carousel-one-candle-blush",
+   "size": "One candle",
+   "option": "Blush",
+   "price": 249,
+   "weight": "100 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "tc_p13_2__blush.png"
+  },
+  {
+   "productId": "carousel",
+   "variantId": "carousel-one-candle-lilac",
+   "size": "One candle",
+   "option": "Lilac",
+   "price": 249,
+   "weight": "100 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "tc_p13_2__lilac.png"
+  },
+  {
+   "productId": "classic-jar",
+   "variantId": "classic-jar-100-g-clear",
+   "size": "100 g",
+   "option": "Clear",
+   "price": 199,
+   "weight": "100 g",
+   "burnTime": "18–22 hrs",
+   "fragrances": null,
+   "image": "tc_jr.png"
+  },
+  {
+   "productId": "classic-jar",
+   "variantId": "classic-jar-100-g-amber",
+   "size": "100 g",
+   "option": "Amber",
+   "price": 199,
+   "weight": "100 g",
+   "burnTime": "18–22 hrs",
+   "fragrances": null,
+   "image": "r_jar_amber.png"
+  },
+  {
+   "productId": "classic-jar",
+   "variantId": "classic-jar-100-g-frosted",
+   "size": "100 g",
+   "option": "Frosted",
+   "price": 199,
+   "weight": "100 g",
+   "burnTime": "18–22 hrs",
+   "fragrances": null,
+   "image": "r_jar_frosted.png"
+  },
+  {
+   "productId": "classic-jar",
+   "variantId": "classic-jar-150-g-clear",
+   "size": "150 g",
+   "option": "Clear",
+   "price": 249,
+   "weight": "150 g",
+   "burnTime": "27–33 hrs",
+   "fragrances": null,
+   "image": "tc_jr.png"
+  },
+  {
+   "productId": "classic-jar",
+   "variantId": "classic-jar-150-g-amber",
+   "size": "150 g",
+   "option": "Amber",
+   "price": 249,
+   "weight": "150 g",
+   "burnTime": "27–33 hrs",
+   "fragrances": null,
+   "image": "r_jar_amber.png"
+  },
+  {
+   "productId": "classic-jar",
+   "variantId": "classic-jar-150-g-frosted",
+   "size": "150 g",
+   "option": "Frosted",
+   "price": 249,
+   "weight": "150 g",
+   "burnTime": "27–33 hrs",
+   "fragrances": null,
+   "image": "r_jar_frosted.png"
+  },
+  {
+   "productId": "classic-jar",
+   "variantId": "classic-jar-200-g-clear",
+   "size": "200 g",
+   "option": "Clear",
+   "price": 299,
+   "weight": "200 g",
+   "burnTime": "36–44 hrs",
+   "fragrances": null,
+   "image": "tc_jr.png"
+  },
+  {
+   "productId": "classic-jar",
+   "variantId": "classic-jar-200-g-amber",
+   "size": "200 g",
+   "option": "Amber",
+   "price": 299,
+   "weight": "200 g",
+   "burnTime": "36–44 hrs",
+   "fragrances": null,
+   "image": "r_jar_amber.png"
+  },
+  {
+   "productId": "classic-jar",
+   "variantId": "classic-jar-200-g-frosted",
+   "size": "200 g",
+   "option": "Frosted",
+   "price": 299,
+   "weight": "200 g",
+   "burnTime": "36–44 hrs",
+   "fragrances": null,
+   "image": "r_jar_frosted.png"
+  },
+  {
+   "productId": "classic-jar",
+   "variantId": "classic-jar-250-g-clear",
+   "size": "250 g",
+   "option": "Clear",
+   "price": 349,
+   "weight": "250 g",
+   "burnTime": "45–55 hrs",
+   "fragrances": null,
+   "image": "tc_jr.png"
+  },
+  {
+   "productId": "classic-jar",
+   "variantId": "classic-jar-250-g-amber",
+   "size": "250 g",
+   "option": "Amber",
+   "price": 349,
+   "weight": "250 g",
+   "burnTime": "45–55 hrs",
+   "fragrances": null,
+   "image": "r_jar_amber.png"
+  },
+  {
+   "productId": "classic-jar",
+   "variantId": "classic-jar-250-g-frosted",
+   "size": "250 g",
+   "option": "Frosted",
+   "price": 349,
+   "weight": "250 g",
+   "burnTime": "45–55 hrs",
+   "fragrances": null,
+   "image": "r_jar_frosted.png"
+  },
+  {
+   "productId": "flower-jar",
+   "variantId": "flower-jar-150-g-rose",
+   "size": "150 g",
+   "option": "Rose",
+   "price": 299,
+   "weight": "150 g",
+   "burnTime": "27–33 hrs",
+   "fragrances": null,
+   "image": "tc_p5_2.png"
+  },
+  {
+   "productId": "flower-jar",
+   "variantId": "flower-jar-150-g-heart-rose",
+   "size": "150 g",
+   "option": "Heart rose",
+   "price": 299,
+   "weight": "150 g",
+   "burnTime": "27–33 hrs",
+   "fragrances": null,
+   "image": "r_fj_heart.png"
+  },
+  {
+   "productId": "flower-jar",
+   "variantId": "flower-jar-150-g-peony",
+   "size": "150 g",
+   "option": "Peony",
+   "price": 299,
+   "weight": "150 g",
+   "burnTime": "27–33 hrs",
+   "fragrances": null,
+   "image": "tc_p5_2.png"
+  },
+  {
+   "productId": "flower-jar",
+   "variantId": "flower-jar-150-g-tulip",
+   "size": "150 g",
+   "option": "Tulip",
+   "price": 299,
+   "weight": "150 g",
+   "burnTime": "27–33 hrs",
+   "fragrances": null,
+   "image": "tc_p5_2.png"
+  },
+  {
+   "productId": "flower-jar",
+   "variantId": "flower-jar-200-g-rose",
+   "size": "200 g",
+   "option": "Rose",
+   "price": 349,
+   "weight": "200 g",
+   "burnTime": "36–44 hrs",
+   "fragrances": null,
+   "image": "tc_p5_2.png"
+  },
+  {
+   "productId": "flower-jar",
+   "variantId": "flower-jar-200-g-heart-rose",
+   "size": "200 g",
+   "option": "Heart rose",
+   "price": 349,
+   "weight": "200 g",
+   "burnTime": "36–44 hrs",
+   "fragrances": null,
+   "image": "r_fj_heart.png"
+  },
+  {
+   "productId": "flower-jar",
+   "variantId": "flower-jar-200-g-peony",
+   "size": "200 g",
+   "option": "Peony",
+   "price": 349,
+   "weight": "200 g",
+   "burnTime": "36–44 hrs",
+   "fragrances": null,
+   "image": "tc_p5_2.png"
+  },
+  {
+   "productId": "flower-jar",
+   "variantId": "flower-jar-200-g-tulip",
+   "size": "200 g",
+   "option": "Tulip",
+   "price": 349,
+   "weight": "200 g",
+   "burnTime": "36–44 hrs",
+   "fragrances": null,
+   "image": "tc_p5_2.png"
+  },
+  {
+   "productId": "flower-jar",
+   "variantId": "flower-jar-250-g-rose",
+   "size": "250 g",
+   "option": "Rose",
+   "price": 399,
+   "weight": "250 g",
+   "burnTime": "45–55 hrs",
+   "fragrances": null,
+   "image": "tc_p5_2.png"
+  },
+  {
+   "productId": "flower-jar",
+   "variantId": "flower-jar-250-g-heart-rose",
+   "size": "250 g",
+   "option": "Heart rose",
+   "price": 399,
+   "weight": "250 g",
+   "burnTime": "45–55 hrs",
+   "fragrances": null,
+   "image": "r_fj_heart.png"
+  },
+  {
+   "productId": "flower-jar",
+   "variantId": "flower-jar-250-g-peony",
+   "size": "250 g",
+   "option": "Peony",
+   "price": 399,
+   "weight": "250 g",
+   "burnTime": "45–55 hrs",
+   "fragrances": null,
+   "image": "tc_p5_2.png"
+  },
+  {
+   "productId": "flower-jar",
+   "variantId": "flower-jar-250-g-tulip",
+   "size": "250 g",
+   "option": "Tulip",
+   "price": 399,
+   "weight": "250 g",
+   "burnTime": "45–55 hrs",
+   "fragrances": null,
+   "image": "tc_p5_2.png"
+  },
+  {
+   "productId": "cinnamon-jar",
+   "variantId": "cinnamon-jar-150-g",
+   "size": "150 g",
+   "option": null,
+   "price": 299,
+   "weight": "150 g",
+   "burnTime": "27–33 hrs",
+   "fragrances": null,
+   "image": "tc_p6_3.png"
+  },
+  {
+   "productId": "cinnamon-jar",
+   "variantId": "cinnamon-jar-200-g",
+   "size": "200 g",
+   "option": null,
+   "price": 349,
+   "weight": "200 g",
+   "burnTime": "36–44 hrs",
+   "fragrances": null,
+   "image": "tc_p6_3.png"
+  },
+  {
+   "productId": "cinnamon-jar",
+   "variantId": "cinnamon-jar-250-g",
+   "size": "250 g",
+   "option": null,
+   "price": 399,
+   "weight": "250 g",
+   "burnTime": "45–55 hrs",
+   "fragrances": null,
+   "image": "tc_p6_3.png"
+  },
+  {
+   "productId": "teddy-jar",
+   "variantId": "teddy-jar-150-g-blue",
+   "size": "150 g",
+   "option": "Blue",
+   "price": 299,
+   "weight": "150 g",
+   "burnTime": "20–35 hrs",
+   "fragrances": null,
+   "image": "r_tj_blue.png"
+  },
+  {
+   "productId": "teddy-jar",
+   "variantId": "teddy-jar-150-g-pink",
+   "size": "150 g",
+   "option": "Pink",
+   "price": 299,
+   "weight": "150 g",
+   "burnTime": "20–35 hrs",
+   "fragrances": null,
+   "image": "r_tj_pink.png"
+  },
+  {
+   "productId": "teddy-jar",
+   "variantId": "teddy-jar-150-g-white",
+   "size": "150 g",
+   "option": "White",
+   "price": 299,
+   "weight": "150 g",
+   "burnTime": "20–35 hrs",
+   "fragrances": null,
+   "image": "r_tj_white.png"
+  },
+  {
+   "productId": "teddy-jar",
+   "variantId": "teddy-jar-200-g-blue",
+   "size": "200 g",
+   "option": "Blue",
+   "price": 349,
+   "weight": "200 g",
+   "burnTime": "20–35 hrs",
+   "fragrances": null,
+   "image": "r_tj_blue.png"
+  },
+  {
+   "productId": "teddy-jar",
+   "variantId": "teddy-jar-200-g-pink",
+   "size": "200 g",
+   "option": "Pink",
+   "price": 349,
+   "weight": "200 g",
+   "burnTime": "20–35 hrs",
+   "fragrances": null,
+   "image": "r_tj_pink.png"
+  },
+  {
+   "productId": "teddy-jar",
+   "variantId": "teddy-jar-200-g-white",
+   "size": "200 g",
+   "option": "White",
+   "price": 349,
+   "weight": "200 g",
+   "burnTime": "20–35 hrs",
+   "fragrances": null,
+   "image": "r_tj_white.png"
+  },
+  {
+   "productId": "wooden-jar",
+   "variantId": "wooden-jar-150-g-cinnamon-spice",
+   "size": "150 g",
+   "option": "Cinnamon spice",
+   "price": 499,
+   "weight": "150 g",
+   "burnTime": "27–33 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Vetiver",
+    "Oud",
+    "Vanilla",
+    "Coffee"
+   ],
+   "image": "r_wj_cinnamon.png"
+  },
+  {
+   "productId": "wooden-jar",
+   "variantId": "wooden-jar-150-g-flowers",
+   "size": "150 g",
+   "option": "Flowers",
+   "price": 549,
+   "weight": "150 g",
+   "burnTime": "27–33 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Vetiver",
+    "Oud",
+    "Vanilla",
+    "Coffee"
+   ],
+   "image": "tc_p8_3.png"
+  },
+  {
+   "productId": "wooden-jar",
+   "variantId": "wooden-jar-150-g-teddy-bear",
+   "size": "150 g",
+   "option": "Teddy bear",
+   "price": 549,
+   "weight": "150 g",
+   "burnTime": "27–33 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Vetiver",
+    "Oud",
+    "Vanilla",
+    "Coffee"
+   ],
+   "image": "tc_p8_3.png"
+  },
+  {
+   "productId": "wooden-jar",
+   "variantId": "wooden-jar-200-g-cinnamon-spice",
+   "size": "200 g",
+   "option": "Cinnamon spice",
+   "price": 549,
+   "weight": "200 g",
+   "burnTime": "36–44 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Oud",
+    "Frankincense",
+    "Vanilla",
+    "Coffee"
+   ],
+   "image": "r_wj_cinnamon.png"
+  },
+  {
+   "productId": "wooden-jar",
+   "variantId": "wooden-jar-200-g-flowers",
+   "size": "200 g",
+   "option": "Flowers",
+   "price": 599,
+   "weight": "200 g",
+   "burnTime": "36–44 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Oud",
+    "Frankincense",
+    "Vanilla",
+    "Coffee"
+   ],
+   "image": "tc_p8_3.png"
+  },
+  {
+   "productId": "wooden-jar",
+   "variantId": "wooden-jar-200-g-teddy-bear",
+   "size": "200 g",
+   "option": "Teddy bear",
+   "price": 599,
+   "weight": "200 g",
+   "burnTime": "36–44 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Oud",
+    "Frankincense",
+    "Vanilla",
+    "Coffee"
+   ],
+   "image": "tc_p8_3.png"
+  },
+  {
+   "productId": "cinnamon-coconut",
+   "variantId": "cinnamon-coconut-100-g",
+   "size": "100 g",
+   "option": null,
+   "price": 299,
+   "weight": "100 g",
+   "burnTime": "18–22 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Vetiver",
+    "Frankincense",
+    "Vanilla",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_1.png"
+  },
+  {
+   "productId": "cinnamon-coconut",
+   "variantId": "cinnamon-coconut-150-g",
+   "size": "150 g",
+   "option": null,
+   "price": 349,
+   "weight": "150 g",
+   "burnTime": "27–33 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Vetiver",
+    "Mogra",
+    "Oud",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_1.png"
+  },
+  {
+   "productId": "cinnamon-coconut",
+   "variantId": "cinnamon-coconut-200-g",
+   "size": "200 g",
+   "option": null,
+   "price": 399,
+   "weight": "200 g",
+   "burnTime": "36–44 hrs",
+   "fragrances": [
+    "Sandalwood + Vanilla",
+    "Oud + Rose",
+    "Coffee + Vanilla",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_1.png"
+  },
+  {
+   "productId": "cinnamon-coconut",
+   "variantId": "cinnamon-coconut-250-g",
+   "size": "250 g",
+   "option": null,
+   "price": 449,
+   "weight": "250 g",
+   "burnTime": "45–55 hrs",
+   "fragrances": [
+    "Oud + Sandalwood",
+    "Mogra + Vanilla",
+    "Coffee + Oud + Vanilla",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_1.png"
+  },
+  {
+   "productId": "babys-breath-coconut",
+   "variantId": "babys-breath-coconut-100-g",
+   "size": "100 g",
+   "option": null,
+   "price": 299,
+   "weight": "100 g",
+   "burnTime": "18–22 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Vetiver",
+    "Frankincense",
+    "Vanilla",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_2.png"
+  },
+  {
+   "productId": "babys-breath-coconut",
+   "variantId": "babys-breath-coconut-150-g",
+   "size": "150 g",
+   "option": null,
+   "price": 349,
+   "weight": "150 g",
+   "burnTime": "27–33 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Vetiver",
+    "Mogra",
+    "Oud",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_2.png"
+  },
+  {
+   "productId": "babys-breath-coconut",
+   "variantId": "babys-breath-coconut-200-g",
+   "size": "200 g",
+   "option": null,
+   "price": 399,
+   "weight": "200 g",
+   "burnTime": "36–44 hrs",
+   "fragrances": [
+    "Sandalwood + Vanilla",
+    "Oud + Rose",
+    "Coffee + Vanilla",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_2.png"
+  },
+  {
+   "productId": "babys-breath-coconut",
+   "variantId": "babys-breath-coconut-250-g",
+   "size": "250 g",
+   "option": null,
+   "price": 449,
+   "weight": "250 g",
+   "burnTime": "45–55 hrs",
+   "fragrances": [
+    "Oud + Sandalwood",
+    "Mogra + Vanilla",
+    "Coffee + Oud + Vanilla",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_2.png"
+  },
+  {
+   "productId": "rosebud-coconut",
+   "variantId": "rosebud-coconut-100-g",
+   "size": "100 g",
+   "option": null,
+   "price": 299,
+   "weight": "100 g",
+   "burnTime": "18–22 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Vetiver",
+    "Frankincense",
+    "Vanilla",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_3.png"
+  },
+  {
+   "productId": "rosebud-coconut",
+   "variantId": "rosebud-coconut-150-g",
+   "size": "150 g",
+   "option": null,
+   "price": 349,
+   "weight": "150 g",
+   "burnTime": "27–33 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Vetiver",
+    "Mogra",
+    "Oud",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_3.png"
+  },
+  {
+   "productId": "rosebud-coconut",
+   "variantId": "rosebud-coconut-200-g",
+   "size": "200 g",
+   "option": null,
+   "price": 399,
+   "weight": "200 g",
+   "burnTime": "36–44 hrs",
+   "fragrances": [
+    "Sandalwood + Vanilla",
+    "Oud + Rose",
+    "Coffee + Vanilla",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_3.png"
+  },
+  {
+   "productId": "rosebud-coconut",
+   "variantId": "rosebud-coconut-250-g",
+   "size": "250 g",
+   "option": null,
+   "price": 449,
+   "weight": "250 g",
+   "burnTime": "45–55 hrs",
+   "fragrances": [
+    "Oud + Sandalwood",
+    "Mogra + Vanilla",
+    "Coffee + Oud + Vanilla",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_3.png"
+  },
+  {
+   "productId": "petal-confetti-coconut",
+   "variantId": "petal-confetti-coconut-100-g",
+   "size": "100 g",
+   "option": null,
+   "price": 299,
+   "weight": "100 g",
+   "burnTime": "18–22 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Vetiver",
+    "Frankincense",
+    "Vanilla",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_4.png"
+  },
+  {
+   "productId": "petal-confetti-coconut",
+   "variantId": "petal-confetti-coconut-150-g",
+   "size": "150 g",
+   "option": null,
+   "price": 349,
+   "weight": "150 g",
+   "burnTime": "27–33 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Vetiver",
+    "Mogra",
+    "Oud",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_4.png"
+  },
+  {
+   "productId": "petal-confetti-coconut",
+   "variantId": "petal-confetti-coconut-200-g",
+   "size": "200 g",
+   "option": null,
+   "price": 399,
+   "weight": "200 g",
+   "burnTime": "36–44 hrs",
+   "fragrances": [
+    "Sandalwood + Vanilla",
+    "Oud + Rose",
+    "Coffee + Vanilla",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_4.png"
+  },
+  {
+   "productId": "petal-confetti-coconut",
+   "variantId": "petal-confetti-coconut-250-g",
+   "size": "250 g",
+   "option": null,
+   "price": 449,
+   "weight": "250 g",
+   "burnTime": "45–55 hrs",
+   "fragrances": [
+    "Oud + Sandalwood",
+    "Mogra + Vanilla",
+    "Coffee + Oud + Vanilla",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_4.png"
+  },
+  {
+   "productId": "rose-gold-coconut",
+   "variantId": "rose-gold-coconut-100-g",
+   "size": "100 g",
+   "option": null,
+   "price": 299,
+   "weight": "100 g",
+   "burnTime": "18–22 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Vetiver",
+    "Frankincense",
+    "Vanilla",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_5.png"
+  },
+  {
+   "productId": "rose-gold-coconut",
+   "variantId": "rose-gold-coconut-150-g",
+   "size": "150 g",
+   "option": null,
+   "price": 349,
+   "weight": "150 g",
+   "burnTime": "27–33 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Vetiver",
+    "Mogra",
+    "Oud",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_5.png"
+  },
+  {
+   "productId": "rose-gold-coconut",
+   "variantId": "rose-gold-coconut-200-g",
+   "size": "200 g",
+   "option": null,
+   "price": 399,
+   "weight": "200 g",
+   "burnTime": "36–44 hrs",
+   "fragrances": [
+    "Sandalwood + Vanilla",
+    "Oud + Rose",
+    "Coffee + Vanilla",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_5.png"
+  },
+  {
+   "productId": "rose-gold-coconut",
+   "variantId": "rose-gold-coconut-250-g",
+   "size": "250 g",
+   "option": null,
+   "price": 449,
+   "weight": "250 g",
+   "burnTime": "45–55 hrs",
+   "fragrances": [
+    "Oud + Sandalwood",
+    "Mogra + Vanilla",
+    "Coffee + Oud + Vanilla",
+    "Summer Floral"
+   ],
+   "image": "tc_p9_5.png"
+  },
+  {
+   "productId": "rose-bloom-urli",
+   "variantId": "rose-bloom-urli-3-5-inch",
+   "size": "3.5 inch",
+   "option": null,
+   "price": 399,
+   "weight": "Sold by size",
+   "burnTime": "2–4 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Mogra",
+    "Rose",
+    "Frankincense",
+    "Oud"
+   ],
+   "image": "tc_p10_1.png"
+  },
+  {
+   "productId": "rose-bloom-urli",
+   "variantId": "rose-bloom-urli-4-inch",
+   "size": "4 inch",
+   "option": null,
+   "price": 449,
+   "weight": "Sold by size",
+   "burnTime": "6–7 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Vetiver",
+    "Mogra",
+    "Vanilla",
+    "Rose"
+   ],
+   "image": "tc_p10_1.png"
+  },
+  {
+   "productId": "rose-bloom-urli",
+   "variantId": "rose-bloom-urli-5-inch",
+   "size": "5 inch",
+   "option": null,
+   "price": 559,
+   "weight": "Sold by size",
+   "burnTime": "10–12 hrs",
+   "fragrances": [
+    "Oud + Rose",
+    "Mogra + Sandalwood",
+    "Frankincense + Vetiver"
+   ],
+   "image": "tc_p10_1.png"
+  },
+  {
+   "productId": "rose-bloom-urli",
+   "variantId": "rose-bloom-urli-7-inch",
+   "size": "7 inch",
+   "option": null,
+   "price": 799,
+   "weight": "Sold by size",
+   "burnTime": "18–22 hrs",
+   "fragrances": [
+    "Oud + Sandalwood",
+    "Mogra + Frankincense",
+    "Rose + Oud"
+   ],
+   "image": "tc_p10_1.png"
+  },
+  {
+   "productId": "rose-bloom-urli",
+   "variantId": "rose-bloom-urli-10-inch",
+   "size": "10 inch",
+   "option": null,
+   "price": 1499,
+   "weight": "Sold by size",
+   "burnTime": "27–33 hrs",
+   "fragrances": [
+    "Oud + Sandalwood",
+    "Frankincense + Vetiver",
+    "Mogra + Oud"
+   ],
+   "image": "tc_p10_1.png"
+  },
+  {
+   "productId": "gold-leaf-urli",
+   "variantId": "gold-leaf-urli-3-5-inch",
+   "size": "3.5 inch",
+   "option": null,
+   "price": 399,
+   "weight": "Sold by size",
+   "burnTime": "2–4 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Mogra",
+    "Rose",
+    "Frankincense",
+    "Oud"
+   ],
+   "image": "tc_gu.png"
+  },
+  {
+   "productId": "gold-leaf-urli",
+   "variantId": "gold-leaf-urli-4-inch",
+   "size": "4 inch",
+   "option": null,
+   "price": 449,
+   "weight": "Sold by size",
+   "burnTime": "6–7 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Vetiver",
+    "Mogra",
+    "Vanilla",
+    "Rose"
+   ],
+   "image": "tc_gu.png"
+  },
+  {
+   "productId": "gold-leaf-urli",
+   "variantId": "gold-leaf-urli-5-inch",
+   "size": "5 inch",
+   "option": null,
+   "price": 559,
+   "weight": "Sold by size",
+   "burnTime": "10–12 hrs",
+   "fragrances": [
+    "Oud + Rose",
+    "Mogra + Sandalwood",
+    "Frankincense + Vetiver"
+   ],
+   "image": "tc_gu.png"
+  },
+  {
+   "productId": "gold-leaf-urli",
+   "variantId": "gold-leaf-urli-7-inch",
+   "size": "7 inch",
+   "option": null,
+   "price": 799,
+   "weight": "Sold by size",
+   "burnTime": "18–22 hrs",
+   "fragrances": [
+    "Oud + Sandalwood",
+    "Mogra + Frankincense",
+    "Rose + Oud"
+   ],
+   "image": "tc_gu.png"
+  },
+  {
+   "productId": "gold-leaf-urli",
+   "variantId": "gold-leaf-urli-10-inch",
+   "size": "10 inch",
+   "option": null,
+   "price": 1499,
+   "weight": "Sold by size",
+   "burnTime": "27–33 hrs",
+   "fragrances": [
+    "Oud + Sandalwood",
+    "Frankincense + Vetiver",
+    "Mogra + Oud"
+   ],
+   "image": "tc_gu.png"
+  },
+  {
+   "productId": "rose-petal-urli",
+   "variantId": "rose-petal-urli-3-5-inch",
+   "size": "3.5 inch",
+   "option": null,
+   "price": 399,
+   "weight": "Sold by size",
+   "burnTime": "2–4 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Mogra",
+    "Rose",
+    "Frankincense",
+    "Oud"
+   ],
+   "image": "tc_ru.png"
+  },
+  {
+   "productId": "rose-petal-urli",
+   "variantId": "rose-petal-urli-4-inch",
+   "size": "4 inch",
+   "option": null,
+   "price": 449,
+   "weight": "Sold by size",
+   "burnTime": "6–7 hrs",
+   "fragrances": [
+    "Sandalwood",
+    "Vetiver",
+    "Mogra",
+    "Vanilla",
+    "Rose"
+   ],
+   "image": "tc_ru.png"
+  },
+  {
+   "productId": "rose-petal-urli",
+   "variantId": "rose-petal-urli-5-inch",
+   "size": "5 inch",
+   "option": null,
+   "price": 559,
+   "weight": "Sold by size",
+   "burnTime": "10–12 hrs",
+   "fragrances": [
+    "Oud + Rose",
+    "Mogra + Sandalwood",
+    "Frankincense + Vetiver"
+   ],
+   "image": "tc_ru.png"
+  },
+  {
+   "productId": "rose-petal-urli",
+   "variantId": "rose-petal-urli-7-inch",
+   "size": "7 inch",
+   "option": null,
+   "price": 799,
+   "weight": "Sold by size",
+   "burnTime": "18–22 hrs",
+   "fragrances": [
+    "Oud + Sandalwood",
+    "Mogra + Frankincense",
+    "Rose + Oud"
+   ],
+   "image": "tc_ru.png"
+  },
+  {
+   "productId": "rose-petal-urli",
+   "variantId": "rose-petal-urli-10-inch",
+   "size": "10 inch",
+   "option": null,
+   "price": 1499,
+   "weight": "Sold by size",
+   "burnTime": "27–33 hrs",
+   "fragrances": [
+    "Oud + Sandalwood",
+    "Frankincense + Vetiver",
+    "Mogra + Oud"
+   ],
+   "image": "tc_ru.png"
+  },
+  {
+   "productId": "rose-flower",
+   "variantId": "rose-flower-one-flower-ivory",
+   "size": "One flower",
+   "option": "Ivory",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "r_c_hr__ivory.png"
+  },
+  {
+   "productId": "rose-flower",
+   "variantId": "rose-flower-one-flower-lilac",
+   "size": "One flower",
+   "option": "Lilac",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "r_c_hr__lilac.png"
+  },
+  {
+   "productId": "rose-flower",
+   "variantId": "rose-flower-one-flower-red",
+   "size": "One flower",
+   "option": "Red",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "r_c_hr__red.png"
+  },
+  {
+   "productId": "rose-flower",
+   "variantId": "rose-flower-one-flower-blush",
+   "size": "One flower",
+   "option": "Blush",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "tc_hr.png"
+  },
+  {
+   "productId": "rose-flower",
+   "variantId": "rose-flower-one-flower-burgundy",
+   "size": "One flower",
+   "option": "Burgundy",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "r_c_hr__burgundy.png"
+  },
+  {
+   "productId": "daisy-flower",
+   "variantId": "daisy-flower-one-flower-ivory",
+   "size": "One flower",
+   "option": "Ivory",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "tc_p11_1.png"
+  },
+  {
+   "productId": "daisy-flower",
+   "variantId": "daisy-flower-one-flower-lilac",
+   "size": "One flower",
+   "option": "Lilac",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "r_c_p11_1__lilac.png"
+  },
+  {
+   "productId": "daisy-flower",
+   "variantId": "daisy-flower-one-flower-red",
+   "size": "One flower",
+   "option": "Red",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "r_c_p11_1__red.png"
+  },
+  {
+   "productId": "daisy-flower",
+   "variantId": "daisy-flower-one-flower-blush",
+   "size": "One flower",
+   "option": "Blush",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "r_c_p11_1__blush.png"
+  },
+  {
+   "productId": "daisy-flower",
+   "variantId": "daisy-flower-one-flower-burgundy",
+   "size": "One flower",
+   "option": "Burgundy",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "r_c_p11_1__burgundy.png"
+  },
+  {
+   "productId": "tulip-flower",
+   "variantId": "tulip-flower-one-flower-ivory",
+   "size": "One flower",
+   "option": "Ivory",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "r_c_p11_2__ivory.png"
+  },
+  {
+   "productId": "tulip-flower",
+   "variantId": "tulip-flower-one-flower-lilac",
+   "size": "One flower",
+   "option": "Lilac",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "r_c_p11_2__lilac.png"
+  },
+  {
+   "productId": "tulip-flower",
+   "variantId": "tulip-flower-one-flower-red",
+   "size": "One flower",
+   "option": "Red",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "r_c_p11_2__red.png"
+  },
+  {
+   "productId": "tulip-flower",
+   "variantId": "tulip-flower-one-flower-blush",
+   "size": "One flower",
+   "option": "Blush",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "tc_p11_2.png"
+  },
+  {
+   "productId": "tulip-flower",
+   "variantId": "tulip-flower-one-flower-burgundy",
+   "size": "One flower",
+   "option": "Burgundy",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "r_c_p11_2__burgundy.png"
+  },
+  {
+   "productId": "sunflower-flower",
+   "variantId": "sunflower-flower-one-flower-ivory",
+   "size": "One flower",
+   "option": "Ivory",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "r_c_sf__ivory.png"
+  },
+  {
+   "productId": "sunflower-flower",
+   "variantId": "sunflower-flower-one-flower-lilac",
+   "size": "One flower",
+   "option": "Lilac",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "r_c_sf__lilac.png"
+  },
+  {
+   "productId": "sunflower-flower",
+   "variantId": "sunflower-flower-one-flower-red",
+   "size": "One flower",
+   "option": "Red",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "r_c_sf__red.png"
+  },
+  {
+   "productId": "sunflower-flower",
+   "variantId": "sunflower-flower-one-flower-blush",
+   "size": "One flower",
+   "option": "Blush",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "r_c_sf__blush.png"
+  },
+  {
+   "productId": "sunflower-flower",
+   "variantId": "sunflower-flower-one-flower-burgundy",
+   "size": "One flower",
+   "option": "Burgundy",
+   "price": 149,
+   "weight": "60 g",
+   "burnTime": "2–4 hrs",
+   "fragrances": null,
+   "image": "r_c_sf__burgundy.png"
+  },
+  {
+   "productId": "lily-flower",
+   "variantId": "lily-flower-one-flower-ivory",
+   "size": "One flower",
+   "option": "Ivory",
+   "price": 199,
+   "weight": "140 g",
+   "burnTime": "2–5 hrs",
+   "fragrances": null,
+   "image": "r_c_pe__ivory.png"
+  },
+  {
+   "productId": "lily-flower",
+   "variantId": "lily-flower-one-flower-lilac",
+   "size": "One flower",
+   "option": "Lilac",
+   "price": 199,
+   "weight": "140 g",
+   "burnTime": "2–5 hrs",
+   "fragrances": null,
+   "image": "r_c_pe__lilac.png"
+  },
+  {
+   "productId": "lily-flower",
+   "variantId": "lily-flower-one-flower-red",
+   "size": "One flower",
+   "option": "Red",
+   "price": 199,
+   "weight": "140 g",
+   "burnTime": "2–5 hrs",
+   "fragrances": null,
+   "image": "tc_pe.png"
+  },
+  {
+   "productId": "lily-flower",
+   "variantId": "lily-flower-one-flower-blush",
+   "size": "One flower",
+   "option": "Blush",
+   "price": 199,
+   "weight": "140 g",
+   "burnTime": "2–5 hrs",
+   "fragrances": null,
+   "image": "r_pe_blush_real.png"
+  },
+  {
+   "productId": "lily-flower",
+   "variantId": "lily-flower-one-flower-burgundy",
+   "size": "One flower",
+   "option": "Burgundy",
+   "price": 199,
+   "weight": "140 g",
+   "burnTime": "2–5 hrs",
+   "fragrances": null,
+   "image": "r_c_pe__burgundy.png"
+  },
+  {
+   "productId": "lavender-peony-bouquet",
+   "variantId": "lavender-peony-bouquet-one-size-no-card",
+   "size": "One size",
+   "option": "No card",
+   "price": null,
+   "weight": null,
+   "burnTime": null,
+   "fragrances": null,
+   "image": "tc_p14_1.png"
+  },
+  {
+   "productId": "lavender-peony-bouquet",
+   "variantId": "lavender-peony-bouquet-one-size-add-a-message-card",
+   "size": "One size",
+   "option": "Add a message card",
+   "price": null,
+   "weight": null,
+   "burnTime": null,
+   "fragrances": null,
+   "image": "tc_p14_1.png"
+  },
+  {
+   "productId": "blush-rose-hatbox",
+   "variantId": "blush-rose-hatbox-one-size-no-card",
+   "size": "One size",
+   "option": "No card",
+   "price": null,
+   "weight": null,
+   "burnTime": null,
+   "fragrances": null,
+   "image": "tc_p14_2.png"
+  },
+  {
+   "productId": "blush-rose-hatbox",
+   "variantId": "blush-rose-hatbox-one-size-add-a-message-card",
+   "size": "One size",
+   "option": "Add a message card",
+   "price": null,
+   "weight": null,
+   "burnTime": null,
+   "fragrances": null,
+   "image": "tc_p14_2.png"
+  },
+  {
+   "productId": "garden-basket-bouquet",
+   "variantId": "garden-basket-bouquet-one-size-no-card",
+   "size": "One size",
+   "option": "No card",
+   "price": null,
+   "weight": null,
+   "burnTime": null,
+   "fragrances": null,
+   "image": "tc_p14_3.png"
+  },
+  {
+   "productId": "garden-basket-bouquet",
+   "variantId": "garden-basket-bouquet-one-size-add-a-message-card",
+   "size": "One size",
+   "option": "Add a message card",
+   "price": null,
+   "weight": null,
+   "burnTime": null,
+   "fragrances": null,
+   "image": "tc_p14_3.png"
+  },
+  {
+   "productId": "teddy-hatbox-bouquet",
+   "variantId": "teddy-hatbox-bouquet-one-size-no-card",
+   "size": "One size",
+   "option": "No card",
+   "price": null,
+   "weight": null,
+   "burnTime": null,
+   "fragrances": null,
+   "image": "tc_p14_4.png"
+  },
+  {
+   "productId": "teddy-hatbox-bouquet",
+   "variantId": "teddy-hatbox-bouquet-one-size-add-a-message-card",
+   "size": "One size",
+   "option": "Add a message card",
+   "price": null,
+   "weight": null,
+   "burnTime": null,
+   "fragrances": null,
+   "image": "tc_p14_4.png"
+  }
+ ]
+}

@@ -1,0 +1,446 @@
+[
+ {
+  "id": "R01",
+  "name": "Aarohi M",
+  "city": "Bengaluru",
+  "text": "My new favourite evening ritual. Light a candle, make some chai and forget about the world for a bit.",
+  "prod": "Scented candle – general",
+  "title": "Evening ritual",
+  "productIds": [
+   "classic-pillar",
+   "rosebud-coconut"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R02",
+  "name": "Rhea",
+  "city": "Gurugram",
+  "text": "Absolutely loved the fragrance! So subtle and calming.",
+  "prod": "Jasmine scented candle",
+  "title": "A subtle, calming fragrance",
+  "productIds": [
+   "ribbed-pillar",
+   "classic-jar"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R03",
+  "name": "Ishita",
+  "city": "Mumbai",
+  "text": "The packaging was SO pretty. Didn't even feel like wrapping the gift separately.",
+  "prod": "Gift candle set",
+  "title": "Packaging made it special",
+  "productIds": [
+   "carousel",
+   "teddy-jar",
+   "tulip-flower",
+   "lavender-peony-bouquet"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R04",
+  "name": "Naina P",
+  "city": "Pune",
+  "text": "I light this every night before bed now. Such a small thing but makes my evenings feel so much better.",
+  "prod": "Scented candle – general",
+  "title": "My bedtime routine",
+  "productIds": [
+   "ribbed-pillar",
+   "rose-petal-urli"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R05",
+  "name": "Meera R",
+  "city": "Delhi",
+  "text": "The teddy bear candle is too cute. Almost don't want to burn it!",
+  "prod": "Teddy bear candle",
+  "title": "Too cute to burn",
+  "productIds": [
+   "single-teddy",
+   "teddy-jar",
+   "teddy-hatbox-bouquet"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R06",
+  "name": "Ananya D",
+  "city": "Hyderabad",
+  "text": "Bought one for myself and ended up ordering three more for gifting. Love them!",
+  "prod": "Scented candle – assorted",
+  "title": "Ordered more for gifting",
+  "productIds": [
+   "teddy-jar",
+   "rose-gold-coconut",
+   "garden-basket-bouquet"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R07",
+  "name": "Kavya",
+  "city": "Chennai",
+  "text": "The sandalwood fragrance reminds me of home. Absolutely beautiful.",
+  "prod": "Sandalwood scented candle",
+  "title": "Reminds me of home",
+  "productIds": [
+   "classic-jar",
+   "wooden-jar"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R08",
+  "name": "Sana",
+  "city": "Jaipur",
+  "text": "My Sunday self-care routine is incomplete without this now.",
+  "prod": "Scented candle – general",
+  "title": "My Sunday self-care ritual",
+  "productIds": [
+   "spiral-pillar"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R09",
+  "name": "Diya",
+  "city": "Bengaluru",
+  "text": "Such a pretty addition to my room. The fragrance is lovely too.",
+  "prod": "Decorative scented candle",
+  "title": "A pretty addition to my room",
+  "productIds": [
+   "classic-pillar",
+   "geometric-pillar",
+   "petal-confetti-coconut"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R10",
+  "name": "Simran",
+  "city": "Gurugram",
+  "text": "Gifted these to my friends and everyone wanted to know where I got them from!",
+  "prod": "Gift candle set",
+  "title": "Everyone asked where I got them",
+  "productIds": [
+   "carousel",
+   "daisy-flower",
+   "sunflower-flower",
+   "blush-rose-hatbox"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R11",
+  "name": "Priya",
+  "city": "Mumbai",
+  "text": "I never understood the whole candle ritual until now. It's my favourite way to unwind after work.",
+  "prod": "Scented candle – general",
+  "title": "A new way to unwind",
+  "productIds": [
+   "geometric-pillar",
+   "cinnamon-coconut"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R12",
+  "name": "Mira",
+  "city": "Kochi",
+  "text": "Beautifully made and even better in person. Definitely ordering again.",
+  "prod": "Handcrafted candle",
+  "title": "Even better in person",
+  "productIds": [
+   "classic-pillar",
+   "wooden-jar",
+   "babys-breath-coconut"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R13",
+  "name": "Aditi",
+  "city": "Pune",
+  "text": "The jasmine one is my favourite! Makes my room smell so lovely.",
+  "prod": "Jasmine scented candle",
+  "title": "My favourite fragrance",
+  "productIds": [
+   "spiral-pillar",
+   "tulip-flower"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R14",
+  "name": "Shreya",
+  "city": "Delhi",
+  "text": "Ordered these for a wedding and they turned out so elegant. Everyone loved them.",
+  "prod": "Wedding favour candles",
+  "title": "Lovely wedding favours",
+  "productIds": [
+   "rose-bloom-urli",
+   "gold-leaf-urli",
+   "rose-petal-urli",
+   "rose-flower",
+   "daisy-flower",
+   "tulip-flower",
+   "lily-flower",
+   "lavender-peony-bouquet"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R15",
+  "name": "Tara",
+  "city": "Bengaluru",
+  "text": "Candle on, phone away, some music playing. My kind of therapy after a long day.",
+  "prod": "Scented candle – general",
+  "title": "My kind of therapy",
+  "productIds": [
+   "classic-jar",
+   "petal-confetti-coconut"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R16",
+  "name": "Neha",
+  "city": "Hyderabad",
+  "text": "Really liked how helpful the team was. The entire ordering experience was smooth.",
+  "prod": "Custom candle order",
+  "title": "A smooth ordering experience",
+  "productIds": [
+   "gold-leaf-urli"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R17",
+  "name": "Manya",
+  "city": "Gurugram",
+  "text": "The candle bouquet is such a unique concept. So different from regular gifts!",
+  "prod": "Candle bouquet",
+  "title": "Such a unique gift",
+  "productIds": [
+   "lavender-peony-bouquet",
+   "blush-rose-hatbox",
+   "garden-basket-bouquet",
+   "teddy-hatbox-bouquet"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R18",
+  "name": "Zoya",
+  "city": "Mumbai",
+  "text": "Love how the fragrances aren't too strong. Just the right amount.",
+  "prod": "Scented candle – general",
+  "title": "Just the right amount of fragrance",
+  "productIds": [
+   "cinnamon-jar",
+   "cinnamon-coconut"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R19",
+  "name": "Ritika",
+  "city": "Jaipur",
+  "text": "I now light one whenever I sit down to read. It's become a habit I genuinely look forward to.",
+  "prod": "Scented candle – general",
+  "title": "Part of my reading routine",
+  "productIds": [
+   "cinnamon-jar",
+   "sunflower-flower"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R20",
+  "name": "Pooja",
+  "city": "Chennai",
+  "text": "Got these for my mom and she loved them. Now she wants a new fragrance every time!",
+  "prod": "Scented candle – assorted",
+  "title": "Mom loved them",
+  "productIds": [
+   "cinnamon-jar",
+   "rose-bloom-urli",
+   "garden-basket-bouquet"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R21",
+  "name": "Sakshi",
+  "city": "Pune",
+  "text": "The attention to detail is lovely. You can tell these aren't just mass-produced candles.",
+  "prod": "Handcrafted candle",
+  "title": "Thoughtful little details",
+  "productIds": [
+   "spiral-pillar",
+   "babys-breath-coconut"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R22",
+  "name": "Anushka",
+  "city": "Delhi",
+  "text": "My little 15-minute reset every evening. Can't recommend enough.",
+  "prod": "Scented candle – general",
+  "title": "A 15-minute reset",
+  "productIds": [
+   "gold-leaf-urli"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R23",
+  "name": "Roshni",
+  "city": "Bengaluru",
+  "text": "Ordered customised candles for a family event. They turned out exactly how I imagined.",
+  "prod": "Custom candle order",
+  "title": "Just how I imagined",
+  "productIds": [
+   "rose-bloom-urli"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R24",
+  "name": "Ira",
+  "city": "Kochi",
+  "text": "The rose fragrance is SO good. Very fresh and comforting.",
+  "prod": "Rose scented candle",
+  "title": "Fresh and comforting",
+  "productIds": [
+   "flower-jar",
+   "rosebud-coconut",
+   "rose-petal-urli",
+   "rose-flower",
+   "lily-flower"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R25",
+  "name": "Devika Z",
+  "city": "Gurugram",
+  "text": "Honestly, one of the prettiest gifts I've bought in a while.",
+  "prod": "Gift candle",
+  "title": "A pretty gift",
+  "productIds": [
+   "single-teddy",
+   "flower-jar",
+   "rose-gold-coconut",
+   "lily-flower",
+   "blush-rose-hatbox"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R26",
+  "name": "Ayesha N",
+  "city": "Mumbai",
+  "text": "I light mine during my skincare routine and it's become my favourite part of the day.",
+  "prod": "Scented candle – general",
+  "title": "Part of my skincare routine",
+  "productIds": [
+   "flower-jar",
+   "babys-breath-coconut"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R27",
+  "name": "Lavanya P",
+  "city": "Hyderabad",
+  "text": "Such a lovely small business. Great products and really sweet people behind it.",
+  "prod": "Scented candle – general",
+  "title": "A lovely small business",
+  "productIds": [
+   "cinnamon-coconut",
+   "petal-confetti-coconut"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R28",
+  "name": "Sonia K",
+  "city": "Delhi",
+  "text": "The candles look beautiful even when they're not lit. Love the aesthetic!",
+  "prod": "Decorative candle",
+  "title": "Looks lovely on display",
+  "productIds": [
+   "ribbed-pillar",
+   "geometric-pillar",
+   "rose-gold-coconut"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R29",
+  "name": "Myra D",
+  "city": "Pune",
+  "text": "Bought these as return gifts and they were a hit. Will definitely be ordering again.",
+  "prod": "Return gift candles",
+  "title": "A hit as return gifts",
+  "productIds": [
+   "single-teddy",
+   "carousel",
+   "rose-flower",
+   "daisy-flower",
+   "sunflower-flower",
+   "teddy-hatbox-bouquet"
+  ],
+  "permission": true,
+  "status": "approved"
+ },
+ {
+  "id": "R30",
+  "name": "Nidhi S",
+  "city": "Bengaluru",
+  "text": "It's not just about the fragrance anymore. It's become my little reminder to slow down and enjoy the moment.",
+  "prod": "Scented candle – general",
+  "title": "A reminder to slow down",
+  "productIds": [
+   "wooden-jar",
+   "rosebud-coconut"
+  ],
+  "permission": true,
+  "status": "approved"
+ }
+]
