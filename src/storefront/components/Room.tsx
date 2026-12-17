@@ -59,6 +59,23 @@ export function useToast(ms = 2000) {
   return { show, node, message: msg };
 }
 
+/** What a heart click does: signed out → remember + open sign-in; else toggle and say so. */
+export function heartClick(
+  signedIn: boolean,
+  productId: string,
+  deps: { remember: (id: string) => void; openSignIn: () => void; toggle: (id: string) => unknown }
+): { toast?: string; float: boolean } {
+  if (!signedIn) {
+    deps.remember(productId);
+    deps.openSignIn();
+    return { float: false };
+  }
+  const r = deps.toggle(productId);
+  if (r === 'added') return { toast: 'Saved to favourites', float: true };
+  if (r === 'removed') return { toast: 'Removed from favourites', float: false };
+  return { float: false };
+}
+
 /**
  * Heart next to the collection name: fills with a pop, a second heart floats away, and a toast
  * says "Saved to favourites" / "Removed from favourites" for 2 s. Signed out → the Google
@@ -71,18 +88,13 @@ export const HeartButton: React.FC<{ productId: string; productName: string }> =
   const [floats, setFloats] = useState<number[]>([]);
   const saved = isInWishlist(productId);
   const onClick = () => {
-    if (!user) {
-      rememberPendingFavourite(productId);
-      setIsAuthModalOpen(true);
-      return;
-    }
-    const r = toggleWishlist(productId);
-    if (r === 'added') {
+    const out = heartClick(!!user, productId, { remember: rememberPendingFavourite, openSignIn: () => setIsAuthModalOpen(true), toggle: toggleWishlist });
+    if (out.float) {
       const id = Date.now();
       setFloats((f) => [...f, id]);
       setTimeout(() => setFloats((f) => f.filter((x) => x !== id)), 1000);
-      toast.show('Saved to favourites');
-    } else if (r === 'removed') toast.show('Removed from favourites');
+    }
+    if (out.toast) toast.show(out.toast);
   };
   return (
     <>
