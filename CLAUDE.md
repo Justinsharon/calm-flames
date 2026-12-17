@@ -104,6 +104,17 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
   `settings/store` (the importer only prints them). Backgrounds: originals in `scripts/backdrops/originals/`,
   `npm run build:backdrops` writes AVIF/WebP/JPEG to `src/assets/backdrops/` + `src/storefront/lib/backdrops.generated.ts`;
   `<Picture>` renders them; the server preloads only the first-screen background.
+- **Phase 4H3 — Server rendering (on `phase-4h3-ssr`):** `/`, `/shop`, `/collections/:slug`, `/products/:slug`, `/scent`,
+  `/gifting`, `/journal(/:slug)`, `/info` and the 404 page are rendered on the server (`src/entry-server.tsx`, React
+  `renderToPipeableStream`; `src/server/ssr.ts`) and hydrated (`hydrateRoot` in `src/main.tsx`); cart, checkout, account,
+  sign-in, admin and build-a-box stay client-only. The server reads active products, taxonomy, `settings/store` and published
+  pages with firebase-admin into a 60 s cache (`getSiteSnapshot`; admin writes call `POST /api/admin/storefront-cache/invalidate`)
+  and inlines it as `window.__TCF_DATA__`; the contexts start from it, then attach realtime listeners. The Firebase client SDK
+  and the app's scripts load after first paint (`src/lib/firebaseLazy.ts`, `bootScript`). CSS is inlined; fonts are
+  self-hosted (`src/fonts.ts`, `@fontsource`, swap; Pinyon Script + Cormorant 400 preloaded). Store photos are served
+  resized via `GET /img?u=&w=` (`src/server/imageResize.ts`, sharp, store bucket only, falls back to the original);
+  `src/lib/imageUrl.ts` builds the URLs. `npm run build` also writes `dist-ssr/` (copied into the Docker image).
+  Dev mode (`npm run dev`) stays a client-rendered SPA.
 - **Phase 4 — Go live:** owner enters prices/photos/settings in Firebase; owner sets Razorpay env vars +
   webhook; test payment; enable checkout; deploy to Cloud Run; point thecalmflames.com.
 - **Later:** UI polish.
@@ -111,7 +122,7 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
 ## Commands
 - Install: `npm install`
 - Dev: `npm run dev` (port 3000) · Typecheck: `npm run lint` · Tests: `npm test`
-- Build: `npm run build` (Vite storefront → `dist/`, bundled server → `dist-server/server.js`) · Prod: `npm start`
+- Build: `npm run build` (Vite storefront → `dist/`, server renderer → `dist-ssr/`, bundled server → `dist-server/server.js`) · Prod: `npm start`
 - Container: `Dockerfile` (Node 22, listens on `$PORT`); deploy steps in `docs/deploy.md`
 - Emulator tests: `npm run test:emulator` (Firestore + Storage emulators; needs Java)
 - Catalogue migration (one-time; photos restored from git, see doc): `npm run migrate:catalog -- --images <dir> [--dry-run]` · Admin: `npm run grant-admin -- <email>`

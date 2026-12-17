@@ -19,6 +19,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/dist-server ./dist-server
+COPY --from=build /app/dist-ssr ./dist-ssr
 USER node
 # Cloud Run sets PORT (default 8080); the server reads process.env.PORT.
 ENV PORT=8080

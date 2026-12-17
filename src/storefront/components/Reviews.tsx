@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { type ProductReview, getApprovedReviews, reviewEligibility, submitReview } from '../../services/reviewsService';
+import type { ProductReview } from '../../services/reviewsService';
+import { whenLive } from '../../lib/firebaseLazy';
+
+// The Firestore SDK loads after first paint (Phase 4H3).
+const reviewsApi = () => whenLive().then(() => import('../../services/reviewsService'));
 import { Button } from './ui';
 
 /** Product pages show 3 reviews; more expand in place (never a link to the all-reviews list). */
@@ -31,10 +35,10 @@ export const ProductReviews: React.FC<{ productId: string }> = ({ productId }) =
   const [all, setAll] = useState(false);
 
   useEffect(() => {
-    getApprovedReviews(productId).then(setReviews).catch(() => setReviews([]));
+    reviewsApi().then((s) => s.getApprovedReviews(productId)).then(setReviews).catch(() => setReviews([]));
   }, [productId]);
   useEffect(() => {
-    if (user) reviewEligibility(user.uid, productId).then(setEligible).catch(() => setEligible('not-buyer'));
+    if (user) reviewsApi().then((s) => s.reviewEligibility(user.uid, productId)).then(setEligible).catch(() => setEligible('not-buyer'));
     else setEligible('not-buyer');
   }, [user, productId]);
 
@@ -78,7 +82,7 @@ export const ProductReviews: React.FC<{ productId: string }> = ({ productId }) =
               e.preventDefault();
               setState('busy');
               try {
-                await submitReview({ uid: user.uid, productId, authorName: (profile?.fullName || '').split(/\s+/)[0] || 'Customer', rating, body });
+                await (await reviewsApi()).submitReview({ uid: user.uid, productId, authorName: (profile?.fullName || '').split(/\s+/)[0] || 'Customer', rating, body });
                 setState('sent');
               } catch {
                 setState('error');

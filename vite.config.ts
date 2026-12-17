@@ -3,12 +3,16 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
+export default defineConfig(({ isSsrBuild }) => {
   return {
     plugins: [react(), tailwindcss()],
     // Phase 4H2: the server reads dist/.vite/manifest.json to preload the first screen's
     // bundled backdrop (hashed file names) on routes that open on one.
-    build: { manifest: true },
+    // Phase 4H3: plus fonts and page chunks. The SSR build (dist-ssr) needs none.
+    build: { manifest: !isSsrBuild, copyPublicDir: !isSsrBuild },
+    // The server renderer bundles its dependencies (React, react-router…) so the production
+    // image installs nothing extra for it.
+    ssr: { noExternal: true },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

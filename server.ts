@@ -29,7 +29,10 @@ import { expireStaleReservations, resolveMaxAgeMinutes } from './src/server/rese
 import { expireAbandonedOrders, resolveOrderMaxAgeMinutes } from './src/server/orderExpiry';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import fs from 'fs';
-import { resolveMeta, injectMeta, backdropSrcsets } from './src/server/seo';
+import { backdropSrcsets } from './src/server/seo';
+import { createImageHandler } from './src/server/imageResize';
+import { createStorefrontHandler, invalidateSiteSnapshot, preloadFonts, routeChunks, type RenderFn, type ShellAssets } from './src/server/ssr';
+import { pathToFileURL } from 'node:url';
 import { redirectWwwToApex, noindexOutsidePublicHost, requestHost, isPublicHost, publicOrigin, robotsTxt, sitemapXml, sitemapEntries } from './src/server/siteIndex';
 import { getAdminApp } from './src/server/firestoreAdmin';
 import { getAdminDb, doc, getDoc, runTransaction } from './src/server/firestoreAdmin';
@@ -66,6 +69,9 @@ export const limits = {
 // Only the public host (PUBLIC_SITE_URL) may be indexed; staging and *.run.app never are.
 app.use(redirectWwwToApex);
 app.use(noindexOutsidePublicHost);
+
+// Phase 4H3: resized store photos (only the store's own Storage bucket; see src/server/imageResize.ts).
+app.get('/img', rateLimit({ name: 'img', windowMs: 60_000, max: 600 }), createImageHandler());
 
 app.get('/robots.txt', (req: Request, res: Response) => {
   res.type('text/plain').setHeader('Cache-Control', 'public, max-age=3600');
@@ -2204,6 +2210,28 @@ function logFeatureStatus() {
   }
 }
 
+// Phase 4H3: admin product/page/settings writes go straight to Firestore from the dashboard, which
+// then calls this so server-rendered pages stop using the cached snapshot (60 s otherwise).
+app.post('/api/admin/storefront-cache/invalidate', async (req: Request, res: Response) => {
+  const authz = String(req.headers.authorization || '');
+  if (!authz.startsWith('Bearer ')) return res.status(401).json({ error: 'Authentication required.' });
+  let uid: string;
+  try {
+    uid = (await getAdminAuth(getAdminApp()).verifyIdToken(authz.slice(7))).uid;
+  } catch {
+    return res.status(401).json({ error: 'Invalid or expired sign-in token.' });
+  }
+  try {
+    const profile = await getAdminDb().collection('customers').doc(uid).get();
+    if (profile.data()?.role !== 'admin') return res.status(403).json({ error: 'Admin role required.' });
+    invalidateSiteSnapshot();
+    return res.json({ ok: true });
+  } catch (e) {
+    console.error('Storefront cache invalidation error:', e);
+    return res.status(503).json({ error: 'Could not refresh the storefront cache.' });
+  }
+});
+
 // Unknown API paths are JSON 404s, never the storefront.
 app.all('/api/*', (_req: Request, res: Response) => {
   res.status(404).json({ error: 'Not found.' });
@@ -2216,24 +2244,37 @@ async function startServer() {
     // source (tsx server.ts) and from the bundled server (dist-server/server.js) in the container.
     const staticDir = process.env.STATIC_DIR || path.resolve(process.cwd(), 'dist');
     const template = fs.readFileSync(path.resolve(staticDir, 'index.html'), 'utf8');
-    // Phase 4H2: hashed backdrop files for the first-screen preload (missing manifest = no preload).
-    let backdrops = new Map<string, string>();
+    // Phase 4H2/4H3: hashed backdrops (first-screen preload), fonts and page chunks from the
+    // Vite manifest. A missing manifest only turns those hints off.
+    const assets: ShellAssets = {};
     try {
-      backdrops = backdropSrcsets(JSON.parse(fs.readFileSync(path.resolve(staticDir, '.vite', 'manifest.json'), 'utf8')));
+      const manifest = JSON.parse(fs.readFileSync(path.resolve(staticDir, '.vite', 'manifest.json'), 'utf8'));
+      assets.backdrops = backdropSrcsets(manifest);
+      assets.fonts = preloadFonts(manifest);
+      assets.routeChunks = routeChunks(manifest);
     } catch {
-      console.warn('No Vite manifest: backdrop preloads are off.');
+      console.warn('No Vite manifest: backdrop, font and page-chunk preloads are off.');
+    }
+    // Critical CSS: the storefront's one stylesheet is inlined so the first paint needs no extra request.
+    assets.css = [...template.matchAll(/<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/g)].map((m) => ({
+      href: m[1],
+      text: fs.readFileSync(path.resolve(staticDir, '.' + m[1]), 'utf8')
+    }));
+    // Server renderer built by `vite build --ssr` (dist-ssr/entry-server.js).
+    const ssrEntry = process.env.SSR_ENTRY || path.resolve(process.cwd(), 'dist-ssr', 'entry-server.js');
+    let render: RenderFn;
+    try {
+      render = (await import(pathToFileURL(ssrEntry).href)).render;
+    } catch (e) {
+      console.error(`Server renderer missing (${ssrEntry}); pages render in the browser only.`, e);
+      render = () => Promise.reject(new Error('No server renderer'));
     }
     // Gzip text responses; Vite's hashed /assets/* never change, so they cache for a year.
     app.use(compression());
     app.use('/assets', express.static(path.resolve(staticDir, 'assets'), { index: false, maxAge: '1y', immutable: true }));
     app.use(express.static(staticDir, { index: false, maxAge: '1h' }));
-    // Every non-API GET gets the SPA, with that URL's title/description (404 status if unknown).
-    app.get('*', async (req, res) => {
-      const meta = await resolveMeta(req.path);
-      const origin = publicOrigin();
-      res.status(meta.status).setHeader('Cache-Control', 'no-cache');
-      res.type('html').send(injectMeta(template, meta, { backdrops, canonicalUrl: origin ? origin + (req.path === '/' ? '/' : req.path.replace(/\/+$/, '')) : undefined }));
-    });
+    // Every non-API GET: server-rendered public pages, the client shell for the rest (404 status if unknown).
+    app.get('*', createStorefrontHandler({ template, render, assets, publicOrigin }));
   } else {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
