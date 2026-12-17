@@ -15,11 +15,61 @@ import {
 } from '../lib/storeSettings';
 import { type Coupon, couponDiscount } from '../lib/coupons';
 import { type CartLineInput, MAX_BOX_QTY, MAX_LINE_QTY, MAX_LINES, MAX_MESSAGE } from '../lib/cartLines';
+import { type ProductVariant, allowedFragrances } from '../lib/variants';
+
+const variantLabel = (p: Product, v: ProductVariant) => `${p.name} (${[v.size, v.option].filter(Boolean).join(', ')})`;
+
+/**
+ * Phase 4G: price one product from its variant in Firestore. Products with variants need a
+ * valid, priced variantId, and a fragrance from the variant's (or product's) list when it has one.
+ * The client's price, if any, is never read.
+ */
+/** Box candles: a priced variant is required for products with variants; no fragrance choice. */
+function resolveVariantNoFragrance(p: Product, variantId: unknown) {
+  const variants = p.variants || [];
+  if (typeof variantId !== 'string' || !variantId) return fail(`Choose a size${p.optionLabel ? ` and ${p.optionLabel.toLowerCase()}` : ''} for ${p.name}.`);
+  const v = variants.find((x) => x.id === variantId);
+  if (!v) return fail(`That option of ${p.name} is not available.`);
+  if (v.price === null || !(v.price > 0)) return fail(`${variantLabel(p, v)} does not have a price yet and cannot be ordered.`);
+  return { ok: true as const, unitPrice: v.price, variant: v, fragrance: null };
+}
+
+export function resolveVariant(
+  p: Product,
+  variantId: unknown,
+  fragrance: unknown
+): { ok: true; unitPrice: number; variant?: ProductVariant; fragrance: string | null } | QuoteError {
+  const variants = p.variants || [];
+  if (variants.length === 0) {
+    if (variantId !== undefined && variantId !== null && variantId !== '') return fail(`That option of ${p.name} is not available.`);
+    if (fragrance !== undefined && fragrance !== null && fragrance !== '') return fail(`${p.name} has no fragrance choice.`);
+    return { ok: true, unitPrice: p.price, fragrance: null };
+  }
+  if (typeof variantId !== 'string' || !variantId) return fail(`Choose a size${p.optionLabel ? ` and ${p.optionLabel.toLowerCase()}` : ''} for ${p.name}.`);
+  const v = variants.find((x) => x.id === variantId);
+  if (!v) return fail(`That option of ${p.name} is not available.`);
+  if (v.price === null || !(v.price > 0)) return fail(`${variantLabel(p, v)} does not have a price yet and cannot be ordered.`);
+  const allowed = allowedFragrances(p, v);
+  const f = typeof fragrance === 'string' ? fragrance.trim() : '';
+  if (allowed.length > 0) {
+    if (!f) return fail(`Choose a fragrance for ${variantLabel(p, v)}.`);
+    if (!allowed.includes(f)) return fail(`That fragrance is not available for ${variantLabel(p, v)}.`);
+  } else if (f || (fragrance !== undefined && fragrance !== null && fragrance !== '')) {
+    return fail(`${variantLabel(p, v)} has no fragrance choice.`);
+  }
+  return { ok: true, unitPrice: v.price, variant: v, fragrance: f || null };
+}
 
 export interface PricedProductLine {
   kind: 'product';
   productId: string;
   productName: string;
+  /** Phase 4G: the variant priced (absent for products without variants). */
+  variantId?: string;
+  size?: string;
+  option?: string | null;
+  optionLabel?: string | null;
+  fragrance?: string | null;
   quantity: number;
   unitPrice: number;
   totalPrice: number;
@@ -29,7 +79,7 @@ export interface PricedBoxLine {
   kind: 'box';
   boxSize: number;
   boxPrice: number;
-  contents: { productId: string; productName: string; unitPrice: number }[];
+  contents: { productId: string; productName: string; unitPrice: number; variantId?: string; size?: string; option?: string | null }[];
   ribbon: string;
   addOns: { name: string; price: number }[];
   message: string;
@@ -110,12 +160,18 @@ export function priceCart(
         return fail(`A box of ${size.count} needs exactly ${size.count} candles.`);
       }
       const contents: PricedBoxLine['contents'] = [];
-      for (const id of l.productIds) {
+      if (l.variantIds !== undefined && (!Array.isArray(l.variantIds) || l.variantIds.length !== l.productIds.length)) {
+        return fail('Invalid gift box contents.');
+      }
+      for (const [i, id] of (l.productIds as unknown[]).entries()) {
         const p = typeof id === 'string' ? catalog.get(id.trim()) : undefined;
         const bad = checkSellable(p, id, opts.checkStock);
         if (bad) return bad;
         if (p!.boxEligible !== true) return fail(`${p!.name} cannot go in a gift box.`);
-        contents.push({ productId: p!.id, productName: p!.name, unitPrice: p!.price });
+        // Box candles have no fragrance choice; with variants, the size/option is required.
+        const r = (p!.variants || []).length ? resolveVariantNoFragrance(p!, l.variantIds?.[i]) : resolveVariant(p!, undefined, undefined);
+        if (!r.ok) return r;
+        contents.push({ productId: p!.id, productName: p!.name, unitPrice: r.unitPrice, ...(r.variant ? { variantId: r.variant.id, size: r.variant.size, option: r.variant.option } : {}) });
         want(p!.id, l.quantity);
       }
       let ribbon = '';
@@ -147,10 +203,22 @@ export function priceCart(
     const bad = checkSellable(p, l.productId, opts.checkStock);
     if (bad) return bad;
     if (!isQty(l.quantity, MAX_LINE_QTY)) return fail(`Invalid quantity for ${p!.name}. Permitted range is 1 to ${MAX_LINE_QTY}.`);
-    const totalPrice = p!.price * l.quantity;
+    const r = resolveVariant(p!, l.variantId, l.fragrance);
+    if (!r.ok) return r;
+    const totalPrice = r.unitPrice * l.quantity;
     subtotal += totalPrice;
     want(p!.id, l.quantity);
-    lines.push({ kind: 'product', productId: p!.id, productName: p!.name, quantity: l.quantity, unitPrice: p!.price, totalPrice, priceStatus: p!.priceStatus });
+    lines.push({
+      kind: 'product',
+      productId: p!.id,
+      productName: p!.name,
+      quantity: l.quantity,
+      unitPrice: r.unitPrice,
+      totalPrice,
+      priceStatus: p!.priceStatus,
+      ...(r.variant ? { variantId: r.variant.id, size: r.variant.size, option: r.variant.option, optionLabel: p!.optionLabel ?? null } : {}),
+      ...(r.fragrance ? { fragrance: r.fragrance } : {})
+    });
   }
 
   if (opts.checkStock) {

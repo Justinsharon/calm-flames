@@ -5,6 +5,7 @@
  */
 import crypto from 'crypto';
 import { getAdminDb } from './firestoreAdmin';
+import { variantDetail } from '../lib/lineDetail';
 
 export const newViewToken = () => crypto.randomBytes(24).toString('base64url');
 export const hashViewToken = (t: string) => crypto.createHash('sha256').update(t).digest('hex');
@@ -31,8 +32,8 @@ export function orderSummaryForViewer(o: any) {
     pincode: o.customer?.pincode || '',
     lines: lines.map((l: any) =>
       l.kind === 'box'
-        ? { kind: 'box', name: `Gift box of ${l.boxSize}`, detail: [l.contents?.map((c: any) => c.productName).join(', '), l.ribbon && `${l.ribbon} ribbon`].filter(Boolean).join(' · '), quantity: l.quantity, total: l.totalPrice }
-        : { kind: 'product', productId: l.productId, name: l.productName || l.productId, quantity: l.quantity, total: l.totalPrice }
+        ? { kind: 'box', name: `Gift box of ${l.boxSize}`, detail: [l.contents?.map((c: any) => [c.productName, variantDetail(c)].filter(Boolean).join(' ')).join(', '), l.ribbon && `${l.ribbon} ribbon`].filter(Boolean).join(' · '), quantity: l.quantity, total: l.totalPrice }
+        : { kind: 'product', productId: l.productId, name: l.productName || l.productId, detail: variantDetail(l) || undefined, quantity: l.quantity, total: l.totalPrice }
     ),
     subtotal: o.subtotal || 0,
     discount: o.discount || 0,

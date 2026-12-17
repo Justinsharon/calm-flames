@@ -53,6 +53,7 @@ import { TaxonomyEditor } from './TaxonomyEditor';
 import { StoreSettingsEditor } from './StoreSettingsEditor';
 import { PagesEditor } from './PagesEditor';
 import { CouponsEditor } from './CouponsEditor';
+import { variantDetail } from '../../lib/lineDetail';
 import { SupportEditor } from './SupportEditor';
 import { validateProductDetails } from '../../lib/adminValidation';
 import { Product, OrderRecord } from '../../types';
@@ -608,6 +609,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                       <div key={idx} className="flex justify-between gap-4 text-xs text-[#65412E]">
                         <span>
                           {l.quantity} &times; {l.kind === 'box' ? `Gift box of ${l.boxSize}` : l.productName || l.productId}
+                          {l.kind !== 'box' && variantDetail(l) && <span className="block text-[10px] text-[#79716B]">{variantDetail(l)}</span>}
                           {l.kind === 'box' && (
                             <span className="block text-[10px] text-[#79716B]">
                               {[(l.contents || []).map((c: any) => c.productName).join(', '), l.ribbon && `${l.ribbon} ribbon`, ...(l.addOns || []).map((a: any) => a.name)].filter(Boolean).join(' · ')}

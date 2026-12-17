@@ -5,6 +5,7 @@
  * (`confirmationEmail` on the order is claimed in a transaction before sending).
  */
 import { getAdminDb } from './firestoreAdmin';
+import { variantDetail } from '../lib/lineDetail';
 
 export interface MailMessage {
   to: string;
@@ -44,8 +45,8 @@ export function confirmationEmail(o: any): MailMessage {
   const first = String(o.customer?.fullName || '').trim().split(/\s+/)[0] || 'there';
   const lines: string[] = (Array.isArray(o.lines) ? o.lines : o.items || []).map((l: any) =>
     l.kind === 'box'
-      ? `Gift box of ${l.boxSize} (${(l.contents || []).map((c: any) => c.productName).join(', ')}) × ${l.quantity} — ${inr(l.totalPrice)}`
-      : `${l.productName || l.productId} × ${l.quantity}${l.totalPrice ? ` — ${inr(l.totalPrice)}` : ''}`
+      ? `Gift box of ${l.boxSize} (${(l.contents || []).map((c: any) => [c.productName, variantDetail(c)].filter(Boolean).join(' ')).join(', ')}) × ${l.quantity} — ${inr(l.totalPrice)}`
+      : `${l.productName || l.productId}${variantDetail(l) ? ` (${variantDetail(l)})` : ''} × ${l.quantity}${l.totalPrice ? ` — ${inr(l.totalPrice)}` : ''}`
   );
   const pay = o.paymentMethod === 'cod' ? 'Cash on delivery' : 'Paid online';
   const totals = [
@@ -122,7 +123,7 @@ export function orderAlertEmail(o: any, to: string): MailMessage {
   const lines: string[] = (Array.isArray(o.lines) ? o.lines : o.items || []).map((l: any) =>
     l.kind === 'box'
       ? `- Gift box of ${l.boxSize} (${(l.contents || []).map((x: any) => x.productName).join(', ')}${l.ribbon ? `, ${l.ribbon} ribbon` : ''}) × ${l.quantity}`
-      : `- ${l.productName || l.productId} × ${l.quantity}`
+      : `- ${l.productName || l.productId}${variantDetail(l) ? ` (${variantDetail(l)})` : ''} × ${l.quantity}`
   );
   const text = [
     `New order ${o.orderNumber}: ${inr(o.total)} (${pay})`,

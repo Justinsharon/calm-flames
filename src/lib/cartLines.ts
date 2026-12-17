@@ -6,6 +6,10 @@
 export interface ProductLineInput {
   kind?: 'product';
   productId: string;
+  /** Required when the product has variants (size × option). */
+  variantId?: string;
+  /** Required when the chosen variant offers fragrances; must be one of them. */
+  fragrance?: string;
   quantity: number;
 }
 export interface BoxLineInput {
@@ -14,6 +18,8 @@ export interface BoxLineInput {
   boxSize: number;
   /** One entry per slot (a candle may repeat). */
   productIds: string[];
+  /** Same length as productIds: the variant of each candle (for products with variants). */
+  variantIds?: (string | null)[];
   ribbon?: string;
   addOns?: string[];
   message?: string;
@@ -30,8 +36,9 @@ export const isBoxLine = (l: CartLineInput): l is BoxLineInput => (l as BoxLineI
 
 /** Stable key for a line (same box contents = same line). */
 export function lineKey(l: CartLineInput): string {
-  if (!isBoxLine(l)) return `p:${l.productId}`;
-  return `b:${l.boxSize}:${[...l.productIds].sort().join(',')}:${l.ribbon || ''}:${[...(l.addOns || [])].sort().join(',')}:${l.message || ''}`;
+  if (!isBoxLine(l)) return `p:${l.productId}${l.variantId ? `:${l.variantId}` : ''}${l.fragrance ? `:${l.fragrance}` : ''}`;
+  const items = l.productIds.map((id, i) => `${id}${l.variantIds?.[i] ? `/${l.variantIds[i]}` : ''}`);
+  return `b:${l.boxSize}:${items.sort().join(',')}:${l.ribbon || ''}:${[...(l.addOns || [])].sort().join(',')}:${l.message || ''}`;
 }
 
 /** Canonical form for idempotency fingerprints. */
@@ -42,13 +49,13 @@ export function normalizeLines(lines: CartLineInput[]): unknown[] {
         ? {
             kind: 'box',
             boxSize: l.boxSize,
-            productIds: [...l.productIds].map(String).sort(),
+            productIds: l.productIds.map((id, i) => `${id}${l.variantIds?.[i] ? `/${l.variantIds[i]}` : ''}`).sort(),
             ribbon: l.ribbon || '',
             addOns: [...(l.addOns || [])].sort(),
             message: (l.message || '').trim(),
             quantity: l.quantity
           }
-        : { productId: String(l.productId).trim(), quantity: Number(l.quantity) }
+        : { productId: String(l.productId).trim(), variantId: l.variantId || '', fragrance: l.fragrance || '', quantity: Number(l.quantity) }
     )
     .sort((a: any, b: any) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
 }
