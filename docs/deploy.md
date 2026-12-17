@@ -358,3 +358,5 @@ exports after 30 days).
 - Nothing in this file turns real checkout on except the explicit command in 6.4.
 - The image is built from the `Dockerfile` (Node 22, `npm ci`, `npm run build`, production
   dependencies only, runs as the non-root `node` user). No secrets are baked into it.
+- Phase 4H3: the image also carries `dist-ssr/` (the server renderer for public pages) and `sharp` (resized store
+  photos at `/img`). The page cache refreshes within 60 s of an admin edit, or at once when the admin dashboard saves.
