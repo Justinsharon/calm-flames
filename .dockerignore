@@ -22,3 +22,5 @@ scripts
 !scripts/check-server-deps.mjs
 Dockerfile
 .dockerignore
+# Owner source assets (photos are served from Firebase Storage, never from the image)
+launch-pack

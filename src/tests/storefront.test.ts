@@ -120,7 +120,7 @@ describe('storefront data mapping', () => {
 
   it('taxonomy: docs override names; empty groups are dropped; images fall back to products', () => {
     const cols = resolveTaxonomy('collections', [{ slug: 'jar-candles', name: 'Glass Jars', sortOrder: 9, headerImage: 'h.jpg' }]);
-    expect(cols).toHaveLength(5);
+    expect(cols).toHaveLength(6);
     expect(cols[cols.length - 1]).toMatchObject({ slug: 'jar-candles', name: 'Glass Jars', headerImage: 'h.jpg' });
     expect(cols[0].name).toBe('Pillar & Sculptural');
     const live = withProducts(cols, products, inCollection);

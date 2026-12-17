@@ -130,6 +130,13 @@ export interface Product {
   occasions?: import('../lib/taxonomy').OccasionSlug[];
   boxEligible?: boolean;
   mrp?: number;
+  // ---- Phase 4G: sizes × options (see src/lib/variants.ts) ----
+  optionLabel?: import('../lib/variants').OptionLabel;
+  options?: string[];
+  fragrances?: string[];
+  cutoutImage?: string;
+  optionImages?: Record<string, string>;
+  variants?: import('../lib/variants').ProductVariant[];
 }
 
 export interface BrandCategoryItem {

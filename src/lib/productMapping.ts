@@ -3,6 +3,7 @@
  * type. Shared by the browser, the server and the migration script so all three agree on what
  * "priced", "active" and "buyable" mean.
  */
+import { parseVariants, lowestVariantPrice, parseOptionLabel, parseStringList, parseOptionImages } from './variants';
 import type { Product, BrandCategoryKey, MoodKey } from '../types';
 import {
   COLLECTION_SLUGS,
@@ -100,7 +101,10 @@ export function isActiveProduct(p: { isActive?: unknown; isHistorical?: unknown 
 
 /** Convert a Firestore product document into the storefront `Product` shape. */
 export function productFromDoc(id: string, d: Record<string, any>): Product {
-  const price = typeof d.price === 'number' && Number.isFinite(d.price) ? d.price : 0;
+  // Phase 4G: with variants, the card price is ALWAYS the lowest priced variant (never trusted
+  // from the doc's own price field) and no priced variant = price missing.
+  const variants = parseVariants(d.variants);
+  const price = variants.length > 0 ? lowestVariantPrice(variants) : typeof d.price === 'number' && Number.isFinite(d.price) ? d.price : 0;
 
   // Photos: new `images[]` wins; otherwise the Phase 3 imageUrl / galleryImageUrls.
   const images: string[] = Array.isArray(d.images) ? d.images.filter((u: unknown) => typeof u === 'string' && u) : [];
@@ -140,7 +144,7 @@ export function productFromDoc(id: string, d: Record<string, any>): Product {
     tagline: d.tagline,
     price,
     originalPrice: d.originalPrice ?? d.compareAtPrice ?? (mrp !== undefined && mrp > price ? mrp : undefined),
-    priceStatus: hasVerifiedPrice({ price, priceStatus: d.priceStatus }) ? 'active' : 'missing',
+    priceStatus: (variants.length > 0 ? price > 0 : hasVerifiedPrice({ price, priceStatus: d.priceStatus })) ? 'active' : 'missing',
     primaryCategory: d.primaryCategory,
     subcategory: d.subcategory,
     collections: d.collections,
@@ -184,7 +188,14 @@ export function productFromDoc(id: string, d: Record<string, any>): Product {
     images: gallery,
     occasions,
     boxEligible: d.boxEligible === true,
-    mrp
+    mrp,
+    // Phase 4G
+    optionLabel: parseOptionLabel(d.optionLabel),
+    options: parseStringList(d.options),
+    fragrances: parseStringList(d.fragrances),
+    cutoutImage: typeof d.cutoutImage === 'string' && d.cutoutImage ? d.cutoutImage : undefined,
+    optionImages: parseOptionImages(d.optionImages),
+    variants
   };
 }
 
