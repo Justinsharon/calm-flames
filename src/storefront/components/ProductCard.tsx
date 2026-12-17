@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import type { Product } from '../../types';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
-import { canAddToCart, quickAddChoice, priceLabel, productBadge, productSubtitle } from '../../lib/storefront';
+import { canAddToCart, quickAddChoice, priceLabel, productSizes, productBadge, productSubtitle } from '../../lib/storefront';
 import { paths } from '../../lib/routes';
 import { HeartIcon, MatchAvatar } from './ui';
 
@@ -50,6 +50,13 @@ export const ProductCard: React.FC<{ product: Product; familyName?: string }> = 
         {p.name}
       </Link>
       {subtitle && <span style={{ fontSize: 13, color: 'var(--color-muted)' }}>{subtitle}</span>}
+      {productSizes(p).length > 1 && (
+        <span aria-label={`Sizes: ${productSizes(p).join(', ')}`}>
+          {productSizes(p).map((s) => (
+            <span key={s} className="mini-chip" aria-hidden="true">{s}</span>
+          ))}
+        </span>
+      )}
       <span style={{ fontWeight: 700, letterSpacing: '.02em', color: canAddToCart(p) ? undefined : 'var(--color-muted)' }}>
         {p.inventoryStatus === 'out_of_stock' ? `${priceLabel(p)} · Out of stock` : priceLabel(p)}
       </span>

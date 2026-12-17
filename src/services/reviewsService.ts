@@ -52,6 +52,12 @@ export async function getApprovedReviews(productId: string, db: Firestore = appD
   return [...byId.values()].sort((a, b) => (b.createdAt > a.createdAt ? 1 : -1));
 }
 
+/** All approved reviews (Journal "Customer reviews" and the home page), newest first. */
+export async function getAllApprovedReviews(db: Firestore = appDb as Firestore): Promise<ProductReview[]> {
+  const snap = await getDocs(query(collection(db, 'reviews'), where('status', '==', 'approved')));
+  return snap.docs.map((d) => fromDoc(d.id, d.data())).sort((a, b) => (b.createdAt > a.createdAt ? 1 : -1) || a.id.localeCompare(b.id));
+}
+
 /** Can this signed-in customer review the product (bought it, not reviewed yet)? */
 export async function reviewEligibility(uid: string, productId: string, db: Firestore = appDb as Firestore): Promise<'can' | 'reviewed' | 'not-buyer'> {
   const bought = await getDoc(doc(db, 'customers', uid, 'purchases', productId)).catch(() => null);

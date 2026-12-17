@@ -1,3 +1,7 @@
+import { useApprovedReviews } from '../hooks/useReviews';
+import { ReviewCard } from '../components/ReviewCard';
+import { Portal } from '../components/Room';
+import { canAddToCart } from '../../lib/storefront';
 import React, { useState } from 'react';
 import { Link } from 'react-router';
 import { useCatalog } from '../../context/CatalogContext';
@@ -36,11 +40,15 @@ export const HomePage: React.FC = () => {
   const liveCollections = withProducts(collections, products, inCollection);
   const liveFamilies = withProducts(scentFamilies, products, inScentFamily);
   const liveOccasions = withProducts(occasions, products, forOccasion);
-  const bestsellers = withTag(products, 'bestseller').slice(0, 8);
+  const tagged = withTag(products, 'bestseller');
+  // "Four to begin with": the owner's bestseller tags, else the first four priced designs.
+  const bestsellers = (tagged.length ? tagged : products.filter((p) => canAddToCart(p))).slice(0, 4);
+  const { reviews } = useApprovedReviews();
+  const portalCollection = liveCollections[2] || liveCollections[0];
   const botanicals = commonNotes(products, 8);
   const boxProducts = products.filter((p) => p.boxEligible && p.image).slice(0, 3);
   const familyNames = Object.fromEntries(scentFamilies.map((f) => [f.slug, f.name]));
-  const shopLink = liveCollections[0] ? paths.collection(liveCollections[0].slug) : paths.scent();
+  const shopLink = paths.shop();
   const tiltStyle = { transform: `translate3d(${(tilt.pos.x * 14).toFixed(1)}px,0,0) rotateY(${(tilt.pos.x * 3).toFixed(2)}deg) rotateX(${(tilt.pos.y * -2).toFixed(2)}deg)`, transition: 'transform 1s var(--ease-soft)' };
 
   const trust = [
@@ -129,7 +137,7 @@ export const HomePage: React.FC = () => {
       {/* Bestsellers */}
       {bestsellers.length > 0 && (
         <section className="wrap" style={{ paddingTop: liveCollections.length ? 0 : 120, paddingBottom: 110 }}>
-          <SectionHead eyebrow="Loved by our customers" script="Bestsellers" action={<Link to={shopLink} className="lnk">View all candles →</Link>} />
+          <SectionHead eyebrow="01 — Start here" before="Four to" script="begin with" action={<Link to={shopLink} className="lnk">See all {products.filter((p) => p.isActive !== false && !p.isHistorical).length} candles →</Link>} />
           <ProductGrid products={bestsellers} familyNames={familyNames} />
         </section>
       )}
@@ -176,17 +184,17 @@ export const HomePage: React.FC = () => {
         </section>
       )}
 
-      {/* Gifting */}
-      {liveOccasions.length > 0 && (
-        <section className="wrap" style={{ paddingTop: 110, paddingBottom: 20 }}>
-          <SectionHead center eyebrow="Gifting" before="For every" script="celebration" />
-          <div className="p3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 20 }}>
-            {liveOccasions.map((o) => (
-              <OccasionTile key={o.slug} to={paths.gifting(o.slug)} name={o.name} image={tileImage(o, forOccasion(products, o.slug))} />
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Gifting: the occasion mapping is not ready for launch (owner decision) */}
+      <section className="wrap" style={{ paddingTop: 110, paddingBottom: 20 }} aria-label="Gifts for every occasion">
+        <SectionHead eyebrow="Gifting" before="Gifts for every" script="occasion" action={<Link to={paths.info('corporate')} className="lnk">Corporate orders →</Link>} />
+        <div className="hud" style={{ padding: 'clamp(24px, 4vw, 40px)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 20 }}>
+          <p className="serif" style={{ margin: 0, fontSize: 28 }}>
+            Coming <span className="script" style={{ color: 'var(--color-rose)' }}>soon</span>
+          </p>
+          <p style={{ margin: 0, color: 'var(--color-muted)', maxWidth: 520 }}>Gift ideas by occasion are on their way. Meanwhile, every candle can be gift-wrapped with a note.</p>
+          <ButtonLink to={paths.gifting()} variant="out">Explore gifting</ButtonLink>
+        </div>
+      </section>
 
       {/* Our story */}
       <section className="wrap" style={{ paddingTop: 110, paddingBottom: 60, perspective: 1000 }}>
@@ -205,7 +213,17 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Reviews: intentionally not rendered until a real, approved review source exists. */}
+      {/* Reviews: approved only; hidden while there are none */}
+      {reviews.length > 0 && (
+        <section className="wrap" style={{ paddingTop: 60, paddingBottom: 60 }} aria-label="Customer reviews">
+          <SectionHead eyebrow="Customer reviews" before="Loved in" script="their words" action={<Link to={`${paths.journal()}#reviews`} className="lnk">Read all reviews →</Link>} />
+          <ul style={{ margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
+            {reviews.slice(0, 6).map((r) => (
+              <ReviewCard key={r.id} review={r} />
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* Journal */}
       {stories.length > 0 && (
@@ -227,6 +245,16 @@ export const HomePage: React.FC = () => {
       )}
 
       <JoinTheRitual />
+      {portalCollection && (
+        <Portal
+          to={paths.collection(portalCollection.slug)}
+          image={tileImage(portalCollection, inCollection(products, portalCollection.slug))}
+          eyebrow={`Continue · ${portalCollection.name}`}
+          before={portalCollection.name.split(' ').slice(0, -1).join(' ') || portalCollection.name}
+          script={portalCollection.name.split(' ').length > 1 ? portalCollection.name.split(' ').slice(-1)[0] : ''}
+          text={portalCollection.description}
+        />
+      )}
     </>
   );
 };

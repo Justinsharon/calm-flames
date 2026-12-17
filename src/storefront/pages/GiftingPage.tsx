@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { GiftGuide } from '../components/GiftGuide';
+import { Link } from 'react-router';
+import giftingBackdrop from '../../assets/backdrops/x026.jpg';
 import { useParams } from 'react-router';
 import { useCatalog } from '../../context/CatalogContext';
 import { useTaxonomy } from '../../context/TaxonomyContext';
@@ -29,7 +31,7 @@ export const GiftingPage: React.FC = () => {
     ? tileImage(selected, occasionProducts)
     : live[0]
     ? tileImage(live[0], forOccasion(products, live[0].slug))
-    : ready.find((p) => p.image)?.image;
+    : ready.find((p) => p.image)?.image || giftingBackdrop;
 
   return (
     <>
@@ -60,27 +62,26 @@ export const GiftingPage: React.FC = () => {
         </section>
       ) : (
         <>
-          {live.length > 0 && (
-            <section className="wrap" style={{ paddingTop: 80, paddingBottom: 100 }}>
-              <SectionHead center eyebrow="Gifting" before="Shop by" script="occasion" />
-              <div className="p3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 20 }}>
-                {live.map((o) => <OccasionTile key={o.slug} to={paths.gifting(o.slug)} name={o.name} image={tileImage(o, forOccasion(products, o.slug))} />)}
-              </div>
-            </section>
-          )}
+          {/* "For every occasion" mapping is not ready for launch (owner decision): Coming soon. */}
+          <section className="wrap" style={{ paddingTop: 80, paddingBottom: 100 }} aria-label="Gifts for every occasion">
+            <SectionHead eyebrow="Gifting" before="Gifts for every" script="occasion" />
+            <div className="hud" style={{ padding: 'clamp(24px, 4vw, 44px)', display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center', justifyContent: 'space-between' }}>
+              <p className="serif" style={{ margin: 0, fontSize: 30 }}>
+                Coming <span className="script" style={{ color: 'var(--color-rose)' }}>soon</span>
+              </p>
+              <p style={{ margin: 0, color: 'var(--color-muted)', maxWidth: 560 }}>Gift ideas by occasion are on their way. For corporate gifting, send us an enquiry.</p>
+              <Link to={paths.info('corporate')} className="btn btn-out">Corporate gifting enquiry</Link>
+            </div>
+          </section>
           {ready.length > 0 && (
-            <section style={{ background: 'var(--color-ink-2)', marginTop: live.length ? 0 : 80 }}>
+            <section style={{ background: 'var(--color-ink-2)', marginTop: 0 }}>
               <div className="wrap" style={{ paddingTop: 100, paddingBottom: 110 }}>
                 <SectionHead eyebrow="Wrapped and ready to send" before="Ready" script="hampers" />
                 <ProductGrid products={ready} familyNames={familyNames} />
               </div>
             </section>
           )}
-          {live.length === 0 && ready.length === 0 && (
-            <section className="wrap" style={{ paddingTop: 80, paddingBottom: 110 }}>
-              <EmptyNote>Our gift edit is being prepared. Please check back soon.</EmptyNote>
-            </section>
-          )}
+
         </>
       )}
       <GiftGuide open={guideOpen} setOpen={setGuideOpen} />

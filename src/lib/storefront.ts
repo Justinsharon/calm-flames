@@ -148,6 +148,7 @@ export interface ProductFilters {
   price?: string; // bucket id from priceBuckets()
   scentFamily?: string;
   size?: string;
+  fragrance?: string;
   inStock?: boolean;
   sort?: SortKey;
 }
@@ -180,9 +181,19 @@ export function priceBuckets(products: Product[]): PriceBucket[] {
   return buckets;
 }
 
+/** Sizes offered (variant sizes, else the legacy sizeCm), in natural order. */
 export function sizeOptions(products: Product[]): string[] {
-  return [...new Set(products.map((p) => p.sizeCm).filter((s): s is string => Boolean(s)))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  const all = products.flatMap((p) => ((p.variants || []).length ? p.variants!.map((v) => v.size) : p.sizeCm ? [p.sizeCm] : []));
+  return [...new Set(all.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
 }
+
+/** Every fragrance offered by these products (product lists and variant overrides). */
+export function fragranceOptions(products: Product[]): string[] {
+  const all = products.flatMap((p) => [...(p.fragrances || []), ...(p.variants || []).flatMap((v) => v.fragrances || [])]);
+  return [...new Set(all)].sort((a, b) => a.localeCompare(b));
+}
+
+export const productSizes = (p: Product): string[] => ((p.variants || []).length ? [...new Set(p.variants!.map((v) => v.size))] : p.sizeCm ? [p.sizeCm] : []);
 
 export function filterAndSort(products: Product[], f: ProductFilters, buckets: PriceBucket[] = priceBuckets(products)): Product[] {
   let list = products;
@@ -191,7 +202,8 @@ export function filterAndSort(products: Product[], f: ProductFilters, buckets: P
     if (b) list = list.filter((p) => hasVerifiedPrice(p) && p.price >= b.min && p.price <= b.max);
   }
   if (f.scentFamily) list = list.filter((p) => p.scentFamilySlug === f.scentFamily);
-  if (f.size) list = list.filter((p) => p.sizeCm === f.size);
+  if (f.size) list = list.filter((p) => productSizes(p).includes(f.size!));
+  if (f.fragrance) list = list.filter((p) => fragranceOptions([p]).includes(f.fragrance!));
   if (f.inStock) list = list.filter((p) => p.inStock === true && p.inventoryStatus === 'in_stock');
   const byOrder = (a: Product, b: Product) =>
     (a.sortOrder ?? Number.MAX_SAFE_INTEGER) - (b.sortOrder ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name);
