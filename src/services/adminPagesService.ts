@@ -5,6 +5,7 @@ import { db as appDb, storage as appStorage } from '../lib/firebase';
 import { pageFromDoc, validatePage, type SitePage } from '../lib/pages';
 import { stripUndefined } from '../lib/productMapping';
 import { validatePhoto } from '../lib/adminValidation';
+import { afterWrite } from './storefrontCache';
 
 const defaults = () => ({ db: appDb as Firestore, storage: appStorage as FirebaseStorage });
 
@@ -16,7 +17,7 @@ export function subscribeAllPages(onChange: (pages: SitePage[]) => void, onError
   );
 }
 
-export async function savePage(p: SitePage, { db } = defaults()): Promise<void> {
+async function savePageWrite(p: SitePage, { db } = defaults()): Promise<void> {
   const err = validatePage(p);
   if (err) throw new Error(err);
   const now = new Date().toISOString();
@@ -41,7 +42,7 @@ export async function savePage(p: SitePage, { db } = defaults()): Promise<void> 
   );
 }
 
-export async function deletePage(slug: string, { db } = defaults()): Promise<void> {
+async function deletePageWrite(slug: string, { db } = defaults()): Promise<void> {
   await deleteDoc(doc(db, 'pages', slug));
 }
 
@@ -52,3 +53,7 @@ export async function uploadPageImage(slug: string, file: Blob & { name: string;
   await uploadBytes(r, file, { contentType: file.type, cacheControl: 'public, max-age=31536000' });
   return getDownloadURL(r);
 }
+
+// Phase 4H3: each write refreshes the server-rendered storefront snapshot.
+export const savePage = afterWrite(savePageWrite);
+export const deletePage = afterWrite(deletePageWrite);

@@ -9,6 +9,7 @@ import { productJsonLd } from './siteIndex';
 import { productFromDoc, isActiveProduct } from '../lib/productMapping';
 import { pageFromDoc } from '../lib/pages';
 import { TAXONOMY_SEED_NAMES, isOneOf, COLLECTION_SLUGS, SCENT_FAMILY_SLUGS, OCCASION_SLUGS, type TaxonomyKind } from '../lib/taxonomy';
+import { imageSrcSet, sizedImage, SOFT_BACKDROP_WIDTH, STAGE_SIZES, STAGE_WIDTHS } from '../lib/imageUrl';
 
 export interface PageMeta {
   status: number;
@@ -17,6 +18,8 @@ export interface PageMeta {
   image?: string;
   /** LCP image to preload (product stage cut-out for the first priced variant). */
   preload?: string;
+  /** Phase 4H3: the page's first-screen backdrop photo (product pages), preloaded too. */
+  preloadBackdrop?: string;
   /** Phase 4H2: bundled backdrop that opens this page (its AVIF srcset is preloaded). */
   backdrop?: BackdropName;
   /** Set on product pages (for JSON-LD). */
@@ -63,8 +66,15 @@ export function injectMeta(template: string, meta: PageMeta, opts: { canonicalUr
   if (meta.image && /^https?:\/\//.test(meta.image)) {
     html = html.replace('</head>', `    <meta property="og:image" content="${escapeHtml(meta.image)}" />\n  </head>`);
   }
+  if (meta.preloadBackdrop && meta.preloadBackdrop !== meta.preload && /^https?:\/\//.test(meta.preloadBackdrop) && meta.status === 200) {
+    // Same URL the page's soft (blurred) backdrop uses: a small resized copy for store photos.
+    html = html.replace('</head>', `    <link rel="preload" as="image" href="${escapeHtml(sizedImage(meta.preloadBackdrop, SOFT_BACKDROP_WIDTH))}" fetchpriority="high" />\n  </head>`);
+  }
   if (meta.preload && /^https?:\/\//.test(meta.preload) && meta.status === 200) {
-    html = html.replace('</head>', `    <link rel="preload" as="image" href="${escapeHtml(meta.preload)}" fetchpriority="high" />\n  </head>`);
+    const set = imageSrcSet(meta.preload, STAGE_WIDTHS);
+    const hints = set ? ` imagesrcset="${escapeHtml(set)}" imagesizes="${STAGE_SIZES}"` : '';
+    const href = set ? sizedImage(meta.preload, STAGE_WIDTHS[STAGE_WIDTHS.length - 1]) : meta.preload;
+    html = html.replace('</head>', `    <link rel="preload" as="image" href="${escapeHtml(href)}"${hints} fetchpriority="high" />\n  </head>`);
   }
   const set = meta.backdrop && meta.status === 200 ? opts.backdrops?.get(meta.backdrop) : undefined;
   if (set) {
@@ -126,7 +136,7 @@ export async function resolveMeta(pathname: string): Promise<PageMeta> {
         if (!snap) return notFound;
         const p = productFromDoc(snap.id, snap.data()!);
         if (!isActiveProduct(p)) return notFound;
-        return { status: 200, title: pageTitle(p.name), description: metaDescription(p.shortDescription || p.description || p.tagline), image: p.image || undefined, preload: productStageImage(p), product: p };
+        return { status: 200, title: pageTitle(p.name), description: metaDescription(p.shortDescription || p.description || p.tagline), image: p.image || undefined, preload: productStageImage(p), preloadBackdrop: (p.galleryImages || []).filter(Boolean)[0] || p.image || undefined, product: p };
       }
       case 'collection':
         return taxonomyMeta('collections', m.params.slug, COLLECTION_SLUGS, ' collection');

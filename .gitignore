@@ -12,3 +12,4 @@ coverage/
 firebase-debug.log
 firestore-debug.log
 dist-server/
+dist-ssr/

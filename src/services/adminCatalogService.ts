@@ -20,6 +20,7 @@ import { PRODUCT_BADGE_TAGS, TAXONOMY_SLUGS, type TaxonomyDoc, type TaxonomyKind
 import { parseStoreSettings, validateStoreSettings, type StoreSettings } from '../lib/storeSettings';
 import { productFromDoc } from '../lib/productMapping';
 import { Product } from '../types';
+import { afterWrite } from './storefrontCache';
 
 export {
   MAX_PHOTO_BYTES,
@@ -50,7 +51,7 @@ export function subscribeAllProducts(
   );
 }
 
-export async function updateProductCommercials(
+async function updateProductCommercialsWrite(
   productId: string,
   u: CommercialUpdate,
   { db } = defaultDeps()
@@ -74,7 +75,7 @@ export async function updateProductCommercials(
  * quantity = available + reserved. The product doc's stock mirror is updated in the same
  * transaction so the storefront shows the change immediately.
  */
-export async function setProductStock(
+async function setProductStockWrite(
   productId: string,
   available: number,
   { db } = defaultDeps()
@@ -109,7 +110,7 @@ export async function setProductStock(
  * Upload a new main photo to Storage and point the product at it. Each upload gets a new object
  * path, so the old photo (possibly shared with other products) is never overwritten or deleted.
  */
-export async function uploadProductPhoto(
+async function uploadProductPhotoWrite(
   product: Product,
   file: Blob & { name: string; type: string; size: number },
   { db, storage } = defaultDeps()
@@ -148,7 +149,7 @@ async function uploadOne(storage: FirebaseStorage, productId: string, file: Phot
  * (imageUrl, galleryImageUrls) in sync so older code paths show the same main photo.
  * Removing a URL from the list never deletes the Storage object (it may be shared).
  */
-export async function setProductImages(productId: string, images: string[], { db } = defaultDeps()): Promise<void> {
+async function setProductImagesWrite(productId: string, images: string[], { db } = defaultDeps()): Promise<void> {
   const clean = images.filter((u) => typeof u === 'string' && u.trim());
   if (clean.length > 12) throw new Error('A product can have at most 12 photos.');
   await updateDoc(doc(db, 'products', productId), {
@@ -160,7 +161,7 @@ export async function setProductImages(productId: string, images: string[], { db
 }
 
 /** Upload several photos and append them, in order, after the existing ones. */
-export async function addProductPhotos(
+async function addProductPhotosWrite(
   productId: string,
   current: string[],
   files: PhotoFile[],
@@ -178,7 +179,7 @@ export async function addProductPhotos(
 }
 
 /** Write the Phase 4a detail fields. `null` clears a field; non-badge legacy tags are kept. */
-export async function updateProductDetails(
+async function updateProductDetailsWrite(
   productId: string,
   u: ProductDetailsUpdate,
   existingTags: string[] = [],
@@ -227,7 +228,7 @@ export function subscribeTaxonomy(
   );
 }
 
-export async function saveTaxonomyDoc(
+async function saveTaxonomyDocWrite(
   kind: TaxonomyKind,
   slug: string,
   t: { name: string; description: string; headerImage: string; sortOrder: number },
@@ -246,7 +247,7 @@ export async function saveTaxonomyDoc(
   });
 }
 
-export async function uploadTaxonomyHeader(
+async function uploadTaxonomyHeaderWrite(
   kind: TaxonomyKind,
   slug: string,
   file: PhotoFile,
@@ -261,7 +262,7 @@ export async function uploadTaxonomyHeader(
 
 // ---- settings/store ----
 /** Replaces the whole doc: a field left out is unset (and its feature hides itself). */
-export async function saveStoreSettings(s: StoreSettings, { db } = defaultDeps()): Promise<void> {
+async function saveStoreSettingsWrite(s: StoreSettings, { db } = defaultDeps()): Promise<void> {
   const err = validateStoreSettings(s);
   if (err) throw new Error(err);
   const clean = parseStoreSettings(s);
@@ -281,7 +282,7 @@ export interface VariantsUpdate {
  * Save a product's options, fragrances and variant table. The card price is recomputed here
  * (lowest priced variant; none priced = 'missing'), so it can never disagree with the variants.
  */
-export async function saveProductVariants(productId: string, u: VariantsUpdate, { db } = defaultDeps()): Promise<{ price: number; priceStatus: 'active' | 'missing' }> {
+async function saveProductVariantsWrite(productId: string, u: VariantsUpdate, { db } = defaultDeps()): Promise<{ price: number; priceStatus: 'active' | 'missing' }> {
   const options = [...new Set(u.options.map((o) => o.trim()).filter(Boolean))];
   const err = validateVariants(u.variants, options);
   if (err) throw new Error(err);
@@ -302,6 +303,19 @@ export async function saveProductVariants(productId: string, u: VariantsUpdate, 
 }
 
 /** Upload one option's image (e.g. the Ivory colour); returns its URL for the variant table. */
-export async function uploadOptionImage(productId: string, file: PhotoFile, { storage } = defaultDeps()): Promise<string> {
+async function uploadOptionImageWrite(productId: string, file: PhotoFile, { storage } = defaultDeps()): Promise<string> {
   return uploadOne(storage, productId, file);
 }
+
+// Phase 4H3: each write refreshes the server-rendered storefront snapshot.
+export const updateProductCommercials = afterWrite(updateProductCommercialsWrite);
+export const setProductStock = afterWrite(setProductStockWrite);
+export const uploadProductPhoto = afterWrite(uploadProductPhotoWrite);
+export const setProductImages = afterWrite(setProductImagesWrite);
+export const addProductPhotos = afterWrite(addProductPhotosWrite);
+export const updateProductDetails = afterWrite(updateProductDetailsWrite);
+export const saveTaxonomyDoc = afterWrite(saveTaxonomyDocWrite);
+export const uploadTaxonomyHeader = afterWrite(uploadTaxonomyHeaderWrite);
+export const saveStoreSettings = afterWrite(saveStoreSettingsWrite);
+export const saveProductVariants = afterWrite(saveProductVariantsWrite);
+export const uploadOptionImage = afterWrite(uploadOptionImageWrite);
