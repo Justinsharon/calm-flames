@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home · 2027</title>
+<link rel="icon" type="image/png" href="/_blob/0ee88455892aeae1284b7bc91820f1df">
+<script src="./support.js"></script>
+<script src="/_blob/03e691e94eff5153ae950a7e5d9d9ae6"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&amp;family=Nunito:wght@400;600;700&amp;family=Pinyon+Script&amp;display=swap" rel="stylesheet">
+<style>
+
+html,body{margin:0;padding:0;background:#1E0B0F}
+*{box-sizing:border-box}
+a{color:inherit}
+.w{width:min(1280px,calc(100% - 160px));margin:0 auto;position:relative}
+.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400}
+.script{font-family:'Pinyon Script',cursive;color:#EBC9BF;font-weight:400}
+.micro{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#C9A396}
+.num{font-variant-numeric:lining-nums tabular-nums}
+h1,h2,h3{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;color:#F4EDE7}
+.h1{font-size:clamp(3.4rem,6.4vw,96px);line-height:.94;letter-spacing:-.02em}
+.h2{font-size:clamp(2.6rem,4.6vw,68px);line-height:1;letter-spacing:-.015em}
+.h3{font-size:30px;line-height:1.1}
+.lede{font-size:18px;line-height:1.6;color:#F3E6E1;max-width:520px;margin:0}
+.muted{color:#E0C9C3}
+/* stage */
+.room{position:relative;overflow:hidden;background:#1E0B0F}
+.light{position:absolute;inset:-6% -4%;width:108%;height:112%;object-fit:cover;mix-blend-mode:screen;opacity:.62;pointer-events:none;animation:drift 40s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(-2%,1.5%,0) rotate(.6deg)}}
+.glow{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,196,140,.30),rgba(255,170,110,.10) 45%,rgba(30,11,15,0));animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
+.ghost{position:absolute;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;line-height:.8;color:rgba(235,201,191,.035);-webkit-text-stroke:1px rgba(235,201,191,.11);white-space:nowrap;pointer-events:none;letter-spacing:-.03em;user-select:none}
+.floaty{animation:floaty 6s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translate3d(0,-8px,0)}50%{transform:translate3d(0,8px,0)}}
+.cshadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.65),rgba(0,0,0,0));animation:cshadow 6s ease-in-out infinite;pointer-events:none}
+@keyframes cshadow{0%,100%{transform:scale(.88);opacity:.75}50%{transform:scale(1.04);opacity:1}}
+.cut{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
+.swap{animation:swapin .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes swapin{from{opacity:0;transform:translate3d(0,24px,0) scale(.96)}to{opacity:1;transform:none}}
+/* immersive photo layers */
+.bg{position:absolute;inset:-40px;overflow:hidden;pointer-events:none}
+.bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.bg .tint{position:absolute;inset:0;background:#5C1622;mix-blend-mode:color;opacity:.8}
+.bg .vig{position:absolute;inset:0;background:radial-gradient(ellipse 62% 75% at 50% 50%,rgba(30,11,15,0) 0%,rgba(30,11,15,.55) 62%,#1E0B0F 100%)}
+.drift{animation:drift2 26s ease-in-out infinite alternate}
+@keyframes drift2{from{transform:scale(1.12)}to{transform:scale(1.2) translate3d(-2%,-1.5%,0)}}
+.dive{animation:dive 1.9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes dive{from{transform:scale(1.45);filter:blur(18px);opacity:0}to{transform:none;filter:none;opacity:1}}
+.mask-both{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 20%,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 20%,#000 80%,transparent 100%)}
+.mask-bot{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 70%,transparent 100%)}
+.xf{transition:opacity 1.4s ease}
+.word{display:inline-block;opacity:0;animation:rise 1.1s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes rise{from{opacity:0;transform:translateY(60%) scaleY(1.15)}to{opacity:1;transform:none}}
+.fade{opacity:0;animation:fadeup .9s ease forwards}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.cue{position:absolute;inset:0;background:#F4EDE7;animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%{transform:translateY(-100%)}100%{transform:translateY(200%)}}
+.portal{position:relative;display:block;height:520px;border-radius:32px;overflow:hidden;text-decoration:none;color:#F4EDE7}
+.portal .bg{inset:0}.portal .bg img{transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
+.portal:hover .bg img{transform:scale(1.06)}
+/* 3D gift box */
+.scene3{position:relative;perspective:1900px;perspective-origin:50% 20%;display:flex;align-items:center;justify-content:center}
+.rig{transform-style:preserve-3d;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.cube{position:relative;width:var(--W);height:var(--H);transform-style:preserve-3d;transition:width .8s}
+.f{position:absolute;left:0;top:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.o{background:linear-gradient(180deg,#6A1A28,#45101B);box-shadow:inset 0 0 0 1px rgba(201,163,150,.22),inset 0 -30px 40px rgba(0,0,0,.25)}
+.fr{width:var(--W);height:var(--H);transform:translateZ(calc(var(--D) / 2))}
+.bk{width:var(--W);height:var(--H);transform:rotateY(180deg) translateZ(calc(var(--D) / 2))}
+.lf,.rt{width:var(--D);height:var(--H);left:calc((var(--W) - var(--D)) / 2)}
+.lf{transform:rotateY(-90deg) translateZ(calc(var(--W) / 2));filter:brightness(.8)}.rt{transform:rotateY(90deg) translateZ(calc(var(--W) / 2));filter:brightness(.7)}
+.iw{background:linear-gradient(180deg,#EADFD4,#CDBBAC)}
+.ibk,.ifr{left:12px;width:calc(var(--W) - 24px);height:var(--H)}
+.ibk{transform:translateZ(calc(12px - var(--D) / 2))}.ifr{transform:rotateY(180deg) translateZ(calc(12px - var(--D) / 2))}
+.ilf,.irt{width:calc(var(--D) - 24px);height:var(--H);left:calc((var(--W) - var(--D)) / 2 + 12px)}
+.ilf{transform:rotateY(90deg) translateZ(calc(12px - var(--W) / 2));filter:brightness(.9)}.irt{transform:rotateY(-90deg) translateZ(calc(12px - var(--W) / 2));filter:brightness(.82)}
+.rim{position:absolute;background:linear-gradient(90deg,#B98F80,#EBC9BF 50%,#B98F80)}
+.rf,.rb{left:0;width:var(--W);height:12px;top:calc((var(--H) - 12px) / 2)}
+.rf{transform:translateY(calc(var(--H) / -2)) translateZ(calc(var(--D) / 2 - 6px)) rotateX(90deg)}.rb{transform:translateY(calc(var(--H) / -2)) translateZ(calc(6px - var(--D) / 2)) rotateX(90deg)}
+.rl,.rr{width:12px;height:var(--D);top:calc((var(--H) - var(--D)) / 2)}
+.rl{left:0;transform:translateY(calc(var(--H) / -2)) rotateX(90deg)}.rr{left:calc(var(--W) - 12px);transform:translateY(calc(var(--H) / -2)) rotateX(90deg)}
+.tray{position:absolute;left:12px;width:calc(var(--W) - 24px);height:calc(var(--D) - 24px);top:calc((var(--H) - var(--D) + 24px) / 2);transform:translateY(calc(var(--H) / -2 + 34px)) rotateX(90deg);transform-style:preserve-3d;background:radial-gradient(ellipse at 50% 30%,#F1E7DD,#D8C7B9);box-shadow:inset 0 0 40px rgba(92,22,34,.25)}
+.well{position:absolute;border-radius:50%;background:radial-gradient(circle at 50% 35%,#1A0509 0%,#3E0E17 55%,#5C1622 80%);box-shadow:inset 0 12px 18px rgba(0,0,0,.7),inset 0 -2px 4px rgba(235,201,191,.15),0 0 0 2px #C9A396,0 3px 6px rgba(92,22,34,.25)}
+.cd{position:absolute;transform-origin:50% 100%;pointer-events:none}
+.cdi{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;animation:drop 1s cubic-bezier(.3,1.35,.5,1) both}
+.cd img{max-width:100%;max-height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 14px 10px rgba(0,0,0,.5))}
+@keyframes drop{0%{transform:translateY(-200px);opacity:0}45%{opacity:1}100%{transform:none;opacity:1}}
+.lid{position:absolute;left:-6px;top:0;width:calc(var(--W) + 12px);height:calc(var(--D) + 12px);transform-origin:50% 0;transform-style:preserve-3d;transition:transform 2s cubic-bezier(.3,.75,.2,1),width .8s}
+.lid .lo,.lid .li{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px;overflow:hidden}
+.lo{background:linear-gradient(160deg,#701C2B,#45101B);transform:translateZ(1px);box-shadow:inset 0 0 0 1px rgba(201,163,150,.3)}
+.li{background:radial-gradient(ellipse at 50% 40%,#F6EEE6,#E4D6C8);transform:rotateX(180deg) translateZ(1px)}
+.foil{color:#C9A396}
+.p3{perspective:1100px}
+.t3{display:block;position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.7,.2,1),box-shadow .6s;text-decoration:none;color:#F4EDE7;will-change:transform}
+.t3:hover,.t3:focus-visible{transform:translateY(-10px) rotateX(7deg) rotateY(-7deg);box-shadow:0 40px 70px -20px rgba(0,0,0,.65)}
+.t3 .shine{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.18) 45%,rgba(255,255,255,0) 60%);transform:translateX(-120%);transition:transform .9s;pointer-events:none;border-radius:inherit}
+.t3:hover .shine{transform:translateX(120%)}
+.t3 .lift{box-sizing:border-box;padding:0 18px;text-wrap:balance}
+.arch2{border-radius:200px 200px 18px 18px;overflow:hidden;position:relative}
+.arch2 img{width:100%;height:340px;object-fit:cover;display:block;transition:transform .8s}
+.t3:hover .arch2 img{transform:scale(1.06)}
+/* hud */
+.hud{background:rgba(244,237,231,.06);border:1px solid rgba(244,237,231,.16);backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2);border-radius:28px;box-shadow:0 40px 90px -40px rgba(0,0,0,.7)}
+.hair{height:1px;background:rgba(244,237,231,.14);border:0;margin:0}
+.ticks{display:flex;gap:3px;align-items:flex-end;height:14px}
+.ticks i{display:block;width:1px;background:rgba(235,201,191,.5)}
+/* callouts */
+.co{position:absolute;display:flex;align-items:center;gap:0;pointer-events:none}
+.co .dot{position:relative;width:10px;height:10px;border-radius:50%;background:#EBC9BF;flex:none;box-shadow:0 0 0 4px rgba(235,201,191,.18)}
+.co .dot::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(235,201,191,.5);animation:ping 2.6s ease-out infinite}
+@keyframes ping{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+.co .ln{height:1px;background:linear-gradient(90deg,rgba(235,201,191,.8),rgba(235,201,191,.25))}
+.co .tg{padding:9px 13px;border-radius:14px;min-width:128px;white-space:nowrap}
+.co .tg b{display:block;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:20px;letter-spacing:0;text-transform:none;color:#F4EDE7;line-height:1.1;margin-top:3px}
+.co.l{flex-direction:row-reverse}
+.co.l .ln{background:linear-gradient(270deg,rgba(235,201,191,.8),rgba(235,201,191,.25))}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 28px;border-radius:999px;font:700 15px/1 'Nunito',sans-serif;letter-spacing:.02em;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .25s cubic-bezier(.2,.7,.2,1),background .25s,color .25s,border-color .25s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.98)}
+.pri{background:#F4EDE7;color:#5C1622}.pri:hover{background:#fff}
+.btn.dis{opacity:.55;cursor:not-allowed}.btn.dis:hover{transform:none}
+.out{background:none;color:#F4EDE7;border-color:rgba(244,237,231,.55)}.out:hover{border-color:#F4EDE7;background:rgba(244,237,231,.06)}
+.q{color:#F4EDE7;text-decoration:none;font-weight:700;font-size:15px;background:linear-gradient(#EBC9BF,#EBC9BF) left bottom/0 1px no-repeat;padding-bottom:4px;transition:background-size .3s}
+.q:hover{background-size:100% 1px}
+:focus-visible{outline:2px solid #F4EDE7;outline-offset:3px;border-radius:6px}
+/* chips + inputs */
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(244,237,231,.22);background:none;color:#F3E6E1;font:600 14px/1 'Nunito',sans-serif;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.chip:hover{border-color:rgba(244,237,231,.5)}
+.chip.on{background:#F4EDE7;color:#5C1622;border-color:#F4EDE7}
+.lab{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700;color:#E0C9C3}
+.in{min-height:52px;padding:12px 18px;border-radius:14px;border:1px solid rgba(244,237,231,.22);background:rgba(244,237,231,.04);color:#F4EDE7;font:400 16px 'Nunito',sans-serif;width:100%}
+.in:focus{outline:2px solid #EBC9BF;outline-offset:3px;border-color:transparent}
+select.in{appearance:none}
+.qty{display:inline-flex;align-items:center;height:52px;border:1px solid rgba(244,237,231,.25);border-radius:999px}
+.qty button{width:48px;height:50px;border:0;background:none;color:#F4EDE7;font-size:20px;cursor:pointer;border-radius:999px}
+.qty span{min-width:30px;text-align:center;font-weight:700}
+/* cards */
+.pc{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:#F4EDE7}
+.pc .ph{position:relative;aspect-ratio:4/5;border-radius:28px;overflow:hidden;background:#2A1015;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.pc .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.pc:hover .ph{transform:translateY(-2px)}.pc:hover .ph img{transform:scale(1.03)}
+.pc .nm{font-family:'Cormorant Garamond',serif;font-size:26px;line-height:1.15}
+.pc .pr{font-weight:700;font-size:16px}
+.szs{display:flex;flex-wrap:wrap;gap:6px}
+.szs span{font-size:11px;font-weight:700;letter-spacing:.06em;padding:4px 10px;border-radius:999px;border:1px solid rgba(244,237,231,.2);color:#E0C9C3}
+.arch{border-radius:999px 999px 28px 28px;overflow:hidden}
+/* ring */
+.ring{position:absolute;inset:0;animation:spin 60s linear infinite}
+.ring:hover,.ring:focus-within{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring .it{position:absolute;left:50%;top:50%;width:190px;height:230px;margin:-115px 0 0 -95px}
+.ring .up{width:100%;height:100%;animation:spin 60s linear infinite reverse;display:block;text-decoration:none}
+.ring:hover .up{animation-play-state:paused}
+.ring .up img{width:100%;height:78%;object-fit:contain;filter:drop-shadow(0 20px 26px rgba(0,0,0,.55));transition:transform .35s}
+.ring .up:hover img{transform:scale(1.08)}
+.ring .up span{display:block;text-align:center;font-family:'Cormorant Garamond',serif;font-size:20px;color:#F4EDE7;margin-top:6px}
+/* header */
+.nav a{text-decoration:none;color:#F3E6E1;font-size:15px;font-weight:600}
+.nav a:hover{color:#fff}
+.skip{position:absolute;left:16px;top:-60px;background:#F4EDE7;color:#5C1622;padding:10px 16px;border-radius:999px;z-index:20}
+.skip:focus{top:12px}
+details.acc{border-top:1px solid rgba(244,237,231,.14);padding:18px 0}
+details.acc summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;font-family:'Cormorant Garamond',serif;font-size:24px}
+details.acc summary::after{content:"+";font-family:'Nunito';font-size:22px;color:#EBC9BF;transition:transform .3s}
+details.acc[open] summary::after{transform:rotate(45deg)}
+details.acc .b{padding-top:12px;color:#F3E6E1;max-width:560px}
+.thumb{padding:0;border:1px solid rgba(244,237,231,.14);border-radius:14px;overflow:hidden;cursor:pointer;opacity:.6;background:none;aspect-ratio:1;transition:opacity .25s,border-color .25s}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb:hover{opacity:1}.thumb.on{opacity:1;border-color:#EBC9BF}
+.bar{height:4px;border-radius:2px;background:rgba(244,237,231,.12);overflow:hidden}
+.bar span{display:block;height:100%;background:#EBC9BF;border-radius:2px;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.step{display:flex;align-items:center;gap:10px;color:#C9A396;font-weight:700;font-size:14px}
+.step b{width:30px;height:30px;border-radius:50%;border:1px solid rgba(235,201,191,.45);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:17px}
+.step.on{color:#F4EDE7}.step.on b{background:#F4EDE7;color:#5C1622;border-color:#F4EDE7}
+.opt{cursor:pointer;text-align:left;font:inherit;color:#F4EDE7;transition:transform .3s,border-color .25s,background .25s}
+.opt:hover{transform:translateY(-2px)}
+.opt.on{border-color:#EBC9BF;background:rgba(235,201,191,.1);box-shadow:0 0 0 1px #EBC9BF inset}
+.favh{position:relative;width:46px;height:46px;border-radius:50%;border:1px solid rgba(235,201,191,.4);background:rgba(30,11,15,.45);color:#EBC9BF;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s,background .3s,border-color .3s}
+.favh:hover{transform:scale(1.06);border-color:#EBC9BF}.favh:focus-visible{outline:2px solid #EBC9BF;outline-offset:3px}
+.favh svg{fill:none;stroke:currentColor;stroke-width:1.7;transition:fill .25s}
+.favh.on{background:rgba(92,22,34,.7)}.favh.on>svg{fill:#EBC9BF;animation:favpop .45s cubic-bezier(.2,1.6,.4,1)}
+.favfly{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0}
+.favh.on .favfly{animation:favfly .9s ease-out}.favh.on .favfly svg{fill:#EBC9BF;stroke:none}
+@keyframes favpop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes favfly{0%{opacity:.9;transform:translateY(0) scale(1)}100%{opacity:0;transform:translate(-18px,-46px) scale(1.6) rotate(-12deg)}}
+.favt{position:absolute;right:58px;white-space:nowrap;font-size:13px;font-weight:600;letter-spacing:.04em;color:#F4EDE7;background:rgba(30,11,15,.82);border:1px solid rgba(235,201,191,.3);padding:8px 14px;border-radius:999px;opacity:0;transform:translateX(8px);transition:opacity .3s,transform .3s;pointer-events:none}
+.favt.show{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.favh.on>svg,.favh.on .favfly{animation:none}}
+.tagx{position:absolute;left:14px;top:14px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(30,11,15,.72);color:#EBC9BF;border:1px solid rgba(235,201,191,.35);backdrop-filter:blur(8px)}
+.tabb{background:none;border:0;border-bottom:1px solid transparent;color:#C9A396;font:inherit;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;padding:14px 0;cursor:pointer;transition:color .25s,border-color .25s}
+.tabb:hover{color:#F4EDE7}.tabb.on{color:#F4EDE7;border-color:#EBC9BF}
+.match{position:relative;width:140px;height:240px;margin:0 auto 24px}
+.m-glow{position:absolute;left:50%;bottom:70px;width:420px;height:420px;margin-left:-210px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,90,.32),rgba(255,196,90,.08) 40%,rgba(255,196,90,0) 66%);opacity:0;animation:m-glow 1.4s 1s ease forwards}
+.m-stick{position:absolute;left:50%;bottom:0;width:8px;height:132px;margin-left:-4px;border-radius:2px;background:linear-gradient(90deg,#2C2E14,#4A4C24 50%,#2C2E14)}
+.m-head{position:absolute;left:50%;bottom:128px;width:14px;height:18px;margin-left:-7px;border-radius:50% 50% 45% 45%;background:#5A2418;animation:m-char .8s 1.1s forwards}
+.m-spark{position:absolute;left:50%;bottom:140px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#FFF3C4;box-shadow:0 0 18px 6px rgba(255,220,140,.9);opacity:0;animation:m-spark .5s .7s forwards}
+.m-flame{position:absolute;left:50%;bottom:136px;width:46px;height:92px;margin-left:-23px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(ellipse at 50% 72%,#FFFBE6 0%,#FFE27A 28%,#F7C443 55%,#EFA62E 70%,rgba(239,166,46,0) 74%);filter:blur(.6px);box-shadow:0 0 40px 10px rgba(255,200,90,.28);transform-origin:50% 100%;opacity:0;transform:scale(.1,.05);animation:m-ignite .9s .9s cubic-bezier(.2,.8,.3,1) forwards,m-flicker 2.8s 1.8s ease-in-out infinite}
+@keyframes m-spark{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.7)}100%{opacity:0;transform:scale(.4)}}
+@keyframes m-ignite{0%{opacity:0;transform:scale(.1,.05)}55%{opacity:1;transform:scale(.8,1.15)}100%{opacity:1;transform:scale(1)}}
+@keyframes m-flicker{0%,100%{opacity:1;transform:scale(1) skewX(0)}25%{opacity:1;transform:scale(.97,1.04) skewX(1.5deg)}50%{opacity:1;transform:scale(1.03,.96) skewX(-1deg)}75%{opacity:1;transform:scale(.98,1.03) skewX(.8deg)}}
+@keyframes m-glow{to{opacity:1}}
+@keyframes m-char{to{background:#2A1410}}
+.after-lit{opacity:0;animation:fadeup .9s 1.6s ease forwards}
+.buddy{position:fixed;right:28px;bottom:28px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+.buddy-btn{display:flex;align-items:center;gap:12px;height:60px;padding:0 22px 0 8px;border-radius:30px;border:1px solid rgba(244,237,231,.25);background:rgba(92,22,34,.85);backdrop-filter:blur(14px);color:#F4EDE7;font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 20px 50px rgba(0,0,0,.5);transition:transform .3s}
+.buddy-btn:hover{transform:translateY(-3px)}
+.buddy-av{position:relative;flex:none;width:44px;height:44px;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(255,196,90,.38),rgba(255,196,90,.06) 45%,#2A1015 72%);box-shadow:0 0 0 1px rgba(235,201,191,.3)}
+.mm-stick{position:absolute;left:50%;bottom:4px;width:3px;height:17px;margin-left:-1.5px;border-radius:1px;background:linear-gradient(90deg,#2C2E14,#4A4C24 50%,#2C2E14)}
+.mm-head{position:absolute;left:50%;bottom:19px;width:5px;height:6px;margin-left:-2.5px;border-radius:50%;background:#2A1410}
+.mm-flame{position:absolute;left:50%;bottom:21px;width:12px;height:20px;margin-left:-6px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(ellipse at 50% 72%,#FFFBE6 0%,#FFE27A 30%,#F7C443 58%,#EFA62E 72%,rgba(239,166,46,0) 76%);box-shadow:0 0 12px 3px rgba(255,200,90,.35);transform-origin:50% 100%;animation:m-flicker 2.6s ease-in-out infinite}
+.buddy-btn .buddy-av{width:46px;height:46px}
+.bub{max-width:86%;padding:12px 16px;border-radius:18px 18px 18px 6px;background:rgba(244,237,231,.08);border:1px solid rgba(244,237,231,.12);font-size:14px;line-height:1.5}
+.bub.me{align-self:flex-end;border-radius:18px 18px 6px 18px;background:#F4EDE7;color:#5C1622;border-color:#F4EDE7}
+@media (prefers-reduced-motion:reduce){.m-flame{opacity:1;transform:none}.m-glow{opacity:1}.m-spark{display:none}.m-head{background:#2A1410}.after-lit{opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.word,.fade{opacity:1}}
+</style>
+</helmet>
+<div onMouseMove="{{onMove}}" style="position: relative; width: 100%; min-height: 9187px; background: #1E0B0F; color: #F4EDE7; font-family: 'Nunito', system-ui, sans-serif; font-size: 16px; line-height: 1.6; overflow: clip">
+<a href="#main" class="skip">Skip to content</a>
+<header style="position: absolute; top: 0; left: 0; right: 0; z-index: 30"><div style="display: flex; align-items: center; justify-content: space-between; padding: 28px 72px">
+<a href="Main.dc.html" aria-label="The Calm Flame, home" style="display: flex; text-decoration: none; filter: drop-shadow(0 2px 14px rgba(30,11,15,.55))"><img src="/_blob/198bda75a294fe7338b5dfefe48725fa" alt="The Calm Flame" width="80" height="70" style="display: block; height: 70px; width: auto"></a>
+<nav aria-label="Main" style="display: flex; align-items: center; gap: 28px; font-size: 12px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; text-shadow: 0 2px 14px rgba(30,11,15,.6)">
+<button type="button" onClick="{{toggleMenu}}" aria-expanded="{{menuStr}}" style="background: none; border: 0; padding: 8px 0; color: #F4EDE7; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer">Menu</button>
+<a href="SignIn.dc.html" aria-label="Sign in" style="display: flex; padding: 6px 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20.5c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"></path></svg></a>
+<a href="Cart.dc.html" aria-label="Cart, 2 items" style="text-decoration: none; padding: 8px 0">Cart (2)</a>
+</nav></div>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+<div class="hud" style="position: absolute; top: 80px; right: 72px; width: 560px; padding: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; background: rgba(30,11,15,.82)">
+<div style="display: flex; flex-direction: column"><p class="micro" style="margin: 0 0 8px">Collections</p><a href="Category.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Shop all</a><a href="Pillar.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Pillar &amp; Sculptural</a><a href="Jars.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Jar Candles</a><a href="Coconut.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Coconut Shell</a><a href="Urli.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Urli &amp; Centrepieces</a><a href="Flowers.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Flower Candles</a><a href="Bouquets.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Candle Bouquets</a></div>
+<div style="display: flex; flex-direction: column"><p class="micro" style="margin: 0 0 8px">Explore</p><a href="Scent.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Shop by Scent</a><a href="Gifting.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Gifting</a><a href="BuildBox.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Build your own box</a><a href="Journal.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Journal</a><a href="Info.dc.html#s0" style="padding: 6px 0; text-decoration: none; font-size: 15px">Our story</a><a href="Support.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Help &amp; Support</a><a href="SignIn.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Sign in · Favourites</a></div>
+</div></sc-if>
+</header>
+<main id="main">
+
+<section style="position: relative; min-height: 920px; overflow: hidden" aria-label="Welcome">
+<div class="dive" style="position: absolute; inset: 0"><div class="bg" style="transform: {{parBack}}; transition: transform 1.5s cubic-bezier(.2,.7,.2,1)"><img class="drift xf" src="/_blob/1ee8964ee99b043b8ae19e41237f99a7" alt="" style="opacity: {{o0}}; object-position: 50% 40%"><img class="drift xf" src="/_blob/f4b030b63961934dda3911abfa656ef0" alt="" style="opacity: {{o1}}; object-position: 50% 40%"><img class="drift xf" src="/_blob/914b801be2a72876e462da6b93f7b1f6" alt="" style="opacity: {{o2}}; object-position: 50% 40%"><img class="drift xf" src="/_blob/123f89db33afda80bf70d98ef3c77bbe" alt="" style="opacity: {{o3}}; object-position: 50% 40%"><img class="drift xf" src="/_blob/96db4030acbb27c3ed24cf527cd16abf" alt="" style="opacity: {{o4}}; object-position: 50% 40%"></div></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,11,15,.3) 0%, rgba(30,11,15,0) 22%, rgba(30,11,15,0) 50%, rgba(30,11,15,.5) 74%, rgba(30,11,15,1) 100%)"></div>
+<div style="position: relative; z-index: 2; min-height: 920px; padding: 150px 72px 220px; display: flex; flex-direction: column; justify-content: flex-end">
+<p class="fade micro" style="animation-delay: .2s; margin: 0 0 10px; color: #E0C9C3; font-size: 12px; letter-spacing: .3em">Hand-poured in Bengaluru · Soy wax · Candle-grade fragrance oils</p>
+<h1 aria-label="Light. Breathe. Be." class="script" style="margin: 0; font-size: clamp(5rem, 13vw, 200px); line-height: .95; color: #F4EDE7; text-shadow: 0 6px 40px rgba(30,11,15,.45)"><sc-for list="{{words}}" as="w" hint-placeholder-count="3"><span class="word" aria-hidden="true" style="animation-delay: {{w.d}}">{{w.text}}</span> </sc-for></h1>
+<div class="fade" style="animation-delay: 1.1s; display: flex; gap: 28px; align-items: flex-end; justify-content: space-between; margin-top: 28px">
+<p class="serif" style="margin: 0; max-width: 440px; font-size: 24px; line-height: 1.4; color: #F3E6E1">Candles that slow an evening down: mogra, sandalwood, rose and oud, poured by hand in small batches.</p>
+<div style="display: flex; gap: 14px"><a href="Category.dc.html" class="btn pri">Shop the collections</a><a href="BuildBox.dc.html" class="btn out">Build a gift box</a></div>
+</div></div>
+<div class="hud fade" style="animation-delay: 1.5s; position: absolute; z-index: 3; right: 72px; top: 130px; width: 330px; padding: 20px 22px; background: rgba(30,11,15,.35)">
+<div style="display: flex; justify-content: space-between"><span class="micro">Now showing</span><span class="micro num" style="color: #EBC9BF">{{heroIdx}} / 05</span></div>
+<a href="{{heroHref}}" class="serif" style="display: block; font-size: 28px; line-height: 1.1; margin: 8px 0 2px; text-decoration: none">{{heroColl}}</a>
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px"><span class="num" style="font-weight: 700">{{heroPrice}}</span><a href="{{heroHref}}" class="q" style="font-size: 13px">Explore →</a></div>
+<hr class="hair"><div style="display: flex; gap: 8px; margin-top: 14px"><button type="button" class="thumb {{hs0}}" onClick="{{hp0}}" aria-label="Show Coconut Shell" style="width: 48px; height: 48px"><img src="/_blob/1ee8964ee99b043b8ae19e41237f99a7" alt=""></button><button type="button" class="thumb {{hs1}}" onClick="{{hp1}}" aria-label="Show Pillar &amp; Sculptural" style="width: 48px; height: 48px"><img src="/_blob/f4b030b63961934dda3911abfa656ef0" alt=""></button><button type="button" class="thumb {{hs2}}" onClick="{{hp2}}" aria-label="Show Urli &amp; Centrepieces" style="width: 48px; height: 48px"><img src="/_blob/914b801be2a72876e462da6b93f7b1f6" alt=""></button><button type="button" class="thumb {{hs3}}" onClick="{{hp3}}" aria-label="Show Jar Candles" style="width: 48px; height: 48px"><img src="/_blob/123f89db33afda80bf70d98ef3c77bbe" alt=""></button><button type="button" class="thumb {{hs4}}" onClick="{{hp4}}" aria-label="Show Candle Bouquets" style="width: 48px; height: 48px"><img src="/_blob/96db4030acbb27c3ed24cf527cd16abf" alt=""></button></div>
+</div>
+<div aria-hidden="true" class="fade" style="animation-delay: 1.6s; position: absolute; z-index: 3; right: 72px; top: 52%; display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: #EBD3CB; writing-mode: vertical-rl">Scroll<span style="position: relative; width: 1px; height: 64px; background: rgba(244,237,231,.25); overflow: hidden"><span class="cue"></span></span></div>
+</section>
+<section aria-label="Why The Calm Flame" class="w" style="position: relative; z-index: 5; margin-top: -150px"><div class="hud" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 28px 34px; background: rgba(92,22,34,.34)"><div><span class="micro">Handmade</span><span class="serif" style="display: block; font-size: 22px; line-height: 1.2; margin-top: 4px">Poured in small batches</span></div><div><span class="micro">Soy wax</span><span class="serif" style="display: block; font-size: 22px; line-height: 1.2; margin-top: 4px">Candle-grade fragrance oils</span></div><div><span class="micro">Cash on delivery</span><span class="serif" style="display: block; font-size: 22px; line-height: 1.2; margin-top: 4px">On orders above ₹999</span></div><div><span class="micro">Delivery</span><span class="serif" style="display: block; font-size: 22px; line-height: 1.2; margin-top: 4px">Across India with Shiprocket</span></div></div></section>
+
+<section aria-labelledby="h-col"><div class="w" style="padding: 130px 0 110px">
+<div style="text-align: center; margin-bottom: 56px"><p class="micro" style="margin: 0 0 14px; font-size: 12px; letter-spacing: .3em; color: #E0C9C3">Shop by collection</p><h2 class="h2" id="h-col">Our <span class="script" style="font-size: 1.3em">Collections</span></h2></div>
+<div class="p3" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px">
+<a href="Pillar.dc.html" class="t3" style="border-radius: 200px 200px 18px 18px"><div class="arch2"><img src="/_blob/e3a00821278c9001dc2f288bfe03cbe3" alt="Ribbed pillar candles tied with velvet ribbon"><div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,11,15,0) 50%, rgba(30,11,15,.85))"></div><span class="shine" aria-hidden="true"></span></div><span class="lift" style="position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; display: flex; flex-direction: column"><span class="serif" style="font-size: 24px; line-height: 1.15">Pillar &amp; Sculptural</span><span style="font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #EBC9BF; margin-top: 6px">Explore →</span></span></a><a href="Jars.dc.html" class="t3" style="border-radius: 200px 200px 18px 18px"><div class="arch2"><img src="/_blob/21937c63aa70e57879eab334a6350c53" alt="Amber glass jar candle, lit"><div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,11,15,0) 50%, rgba(30,11,15,.85))"></div><span class="shine" aria-hidden="true"></span></div><span class="lift" style="position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; display: flex; flex-direction: column"><span class="serif" style="font-size: 24px; line-height: 1.15">Jar Candles</span><span style="font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #EBC9BF; margin-top: 6px">Explore →</span></span></a><a href="Coconut.dc.html" class="t3" style="border-radius: 200px 200px 18px 18px"><div class="arch2"><img src="/_blob/715316cf49863739b809cf512ba06a38" alt="Coconut shell candle with dried rosebuds"><div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,11,15,0) 50%, rgba(30,11,15,.85))"></div><span class="shine" aria-hidden="true"></span></div><span class="lift" style="position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; display: flex; flex-direction: column"><span class="serif" style="font-size: 24px; line-height: 1.15">Coconut Shell</span><span style="font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #EBC9BF; margin-top: 6px">Explore →</span></span></a><a href="Urli.dc.html" class="t3" style="border-radius: 200px 200px 18px 18px"><div class="arch2"><img src="/_blob/a770569594da6284cb3e73c52eda8d96" alt="Scalloped urli candle with gold leaf"><div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,11,15,0) 50%, rgba(30,11,15,.85))"></div><span class="shine" aria-hidden="true"></span></div><span class="lift" style="position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; display: flex; flex-direction: column"><span class="serif" style="font-size: 24px; line-height: 1.15">Urli &amp; Centrepieces</span><span style="font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #EBC9BF; margin-top: 6px">Explore →</span></span></a><a href="Flowers.dc.html" class="t3" style="border-radius: 200px 200px 18px 18px"><div class="arch2"><img src="/_blob/4c7b43cf1e75f88ba1f7bade8e86c674" alt="Pink tulip flower candle wrapped in tulle"><div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,11,15,0) 50%, rgba(30,11,15,.85))"></div><span class="shine" aria-hidden="true"></span></div><span class="lift" style="position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; display: flex; flex-direction: column"><span class="serif" style="font-size: 24px; line-height: 1.15">Flower Candles</span><span style="font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #EBC9BF; margin-top: 6px">Explore →</span></span></a><a href="Bouquets.dc.html" class="t3" style="border-radius: 200px 200px 18px 18px"><div class="arch2"><img src="/_blob/96db4030acbb27c3ed24cf527cd16abf" alt="Bouquet of pastel flower candles"><div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,11,15,0) 50%, rgba(30,11,15,.85))"></div><span class="shine" aria-hidden="true"></span></div><span class="lift" style="position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; display: flex; flex-direction: column"><span class="serif" style="font-size: 24px; line-height: 1.15">Candle Bouquets</span><span style="font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #EBC9BF; margin-top: 6px">Explore →</span></span></a>
+</div></div></section>
+
+<section class="room" style="background: none" aria-labelledby="h-start"><div class="bg mask-both" aria-hidden="true" style=""><img class="drift" src="/_blob/c991cc6f4c07b0cb08df9508b51da1be" alt="" style="filter: blur(26px) brightness(.34) saturate(1.1)"><span class="tint"></span><span class="vig"></span></div><div class="w" style="padding: 110px 0">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 48px"><div><p class="micro" style="margin: 0 0 18px"><span class="num" style="color: #EBC9BF">03</span> &nbsp;—&nbsp; Start here</p><h2 class="h2">Four to <span class="script" style="font-size: 1.15em">begin with</span></h2></div><a href="Category.dc.html" class="q">See all {len(P)} candles →</a></div>
+<div style="display: grid; grid-template-columns: 1.25fr 1fr 1fr; grid-template-rows: auto auto; gap: 28px">
+<a href="P-rose-gold-coconut.dc.html" class="pc" style="grid-row: span 2"><span class="ph" style="flex: 1; aspect-ratio: auto; min-height: 0"><img src="/_blob/750b395fecf11910eb01099353167226" alt="Rose and gold leaf coconut shell candle"></span><span class="nm">Rose &amp; Gold Leaf Coconut Candle</span><span class="muted" style="font-size: 14px; margin-top: -6px">Coconut Shell · dried roses and gold leaf</span><span class="szs"><span>100 g</span><span>150 g</span><span>200 g</span><span>250 g</span></span><span class="pr num">From ₹899</span></a>
+<a href="P-flower-jar.dc.html" class="pc"><span class="ph" style="aspect-ratio: 1/1"><img src="/_blob/c991cc6f4c07b0cb08df9508b51da1be" alt="Flower Glass Jar Candle"></span><span class="nm">Flower Glass Jar Candle</span><span class="muted" style="font-size: 14px; margin-top: -6px">Rose, heart rose, peony, tulip</span><span class="szs"><span>150 g</span><span>200 g</span><span>250 g</span></span><span class="pr num">From ₹299</span></a>
+<a href="P-spiral-pillar.dc.html" class="pc"><span class="ph" style="aspect-ratio: 1/1"><img src="/_blob/495061266b5dbf7d773072024df40544" alt="Spiral / Twisted Pillar Candle"></span><span class="nm">Spiral / Twisted Pillar Candle</span><span class="muted" style="font-size: 14px; margin-top: -6px">Ivory or burgundy</span><span class="szs"><span>Small</span><span>Medium</span><span>Large</span></span><span class="pr num">From ₹499</span></a>
+<a href="P-daisy-flower.dc.html" class="pc"><span class="ph" style="aspect-ratio: 1/1"><img src="/_blob/b57f06f75726c671beca231bf59388fe" alt="Daisy Flower Candle"></span><span class="nm">Daisy Flower Candle</span><span class="muted" style="font-size: 14px; margin-top: -6px">Per flower</span><span class="pr num">₹149</span></a>
+<a href="P-single-teddy.dc.html" class="pc"><span class="ph" style="aspect-ratio: 1/1"><img src="/_blob/26e9fd7885dc2bbfeba55feccff4dd10" alt="Single Teddy Bear Candle"></span><span class="nm">Single Teddy Bear Candle</span><span class="muted" style="font-size: 14px; margin-top: -6px">Gift-ready keepsake</span><span class="pr num">₹199</span></a>
+</div></div></section>
+
+<section class="room" style="height: 900px; background: none" aria-labelledby="h-box">
+<div class="bg mask-both" aria-hidden="true" style=""><img class="drift" src="/_blob/fdfa2552154f49b04c8f8d2222d25c9b" alt="" style="filter: blur(26px) brightness(.34) saturate(1.1)"><span class="tint"></span><span class="vig"></span></div>
+<div class="w" style="height: 100%; display: grid; grid-template-columns: 7fr 5fr; align-items: center; gap: 40px">
+<div style="position: relative; height: 660px">
+<div class="glow" style="left: 10%; top: 0; width: 620px; height: 620px" aria-hidden="true"></div>
+<canvas ref="{{boxRef}}" role="img" aria-label="3D gift box with candles inside. Drag to turn it." style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas><sc-if value="{{noGL}}" hint-placeholder-val="{{ false }}"><img src="/_blob/fdfa2552154f49b04c8f8d2222d25c9b" alt="Gift box of candles" style="position: absolute; inset: 40px; width: calc(100% - 80px); height: calc(100% - 140px); object-fit: cover; border-radius: 28px"></sc-if><p class="micro" style="position: absolute; left: 0; top: 0; margin: 0">Drag to turn the box</p>
+</div>
+<div style="position: relative; z-index: 2">
+<p class="micro" style="margin: 0 0 18px"><span class="num" style="color: #EBC9BF">04</span> &nbsp;—&nbsp; Build your own box</p>
+<h2 class="h2" id="h-box">Fill a box, <span class="script" style="font-size: 1.15em">your</span> way</h2>
+<p class="lede" style="margin-top: 22px">Pick a box of 5, 7 or 10 and mix candles from any collection: pillars, jars, coconut shells, urlis and flowers. We wrap it by hand with your note.</p>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 32px 0"><a href="BuildBox.dc.html" class="hud opt" style="padding: 18px 16px; border-radius: 20px; text-decoration: none"><span class="serif num" style="font-size: 40px; line-height: 1; display: block">5</span><span class="micro" style="display: block; margin: 6px 0 10px">candles</span><span class="num" style="font-weight: 700">₹1,250</span></a><a href="BuildBox.dc.html" class="hud opt" style="padding: 18px 16px; border-radius: 20px; text-decoration: none"><span class="serif num" style="font-size: 40px; line-height: 1; display: block">7</span><span class="micro" style="display: block; margin: 6px 0 10px">candles</span><span class="num" style="font-weight: 700">₹2,000</span></a><a href="BuildBox.dc.html" class="hud opt" style="padding: 18px 16px; border-radius: 20px; text-decoration: none"><span class="serif num" style="font-size: 40px; line-height: 1; display: block">10</span><span class="micro" style="display: block; margin: 6px 0 10px">candles</span><span class="num" style="font-weight: 700">₹3,000</span></a></div>
+<a href="BuildBox.dc.html" class="btn pri">Start your box</a>
+</div></div></section>
+
+<section id="scent" class="room" style="background: none" aria-labelledby="h-scent"><div class="bg mask-both" aria-hidden="true" style=""><img class="drift" src="/_blob/4e79b481c0fcf9bc798a0d4c9cc60658" alt="" style="filter: blur(26px) brightness(.34) saturate(1.1)"><span class="tint"></span><span class="vig"></span></div><div class="w" style="padding: 110px 0; display: grid; grid-template-columns: 5fr 7fr; gap: 72px; align-items: start">
+<div style="position: sticky; top: 40px">
+<p class="micro" style="margin: 0 0 18px"><span class="num" style="color: #EBC9BF">05</span> &nbsp;—&nbsp; Shop by scent</p>
+<h2 class="h2" id="h-scent">Six scent <span class="script" style="font-size: 1.15em">families</span></h2>
+<a href="Scent.dc.html" class="pc" style="margin-top: 36px"><span class="ph" style="aspect-ratio: 4/5; display: block"><img src="/_blob/6302c3d32c0bcaf483757dbdd17beba9" alt="Cinnamon spice jar candle with dried orange and star anise"></span></a></div>
+<div>
+<ul style="list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(244,237,231,.12)"><li style="border-bottom: 1px solid rgba(244,237,231,.12)"><a href="Scent.dc.html" style="display: grid; grid-template-columns: 56px 1fr auto; gap: 18px; align-items: baseline; padding: 22px 0; text-decoration: none"><span class="micro num">01</span><span><span class="serif" style="font-size: 32px; display: block; line-height: 1.1">Indian Botanical</span><span class="muted" style="font-size: 15px">Mysore Sandalwood · Vetiver · Mogra</span></span><span class="micro">Warm, grounding</span></a></li><li style="border-bottom: 1px solid rgba(244,237,231,.12)"><a href="Scent.dc.html" style="display: grid; grid-template-columns: 56px 1fr auto; gap: 18px; align-items: baseline; padding: 22px 0; text-decoration: none"><span class="micro num">02</span><span><span class="serif" style="font-size: 32px; display: block; line-height: 1.1">Floral</span><span class="muted" style="font-size: 15px">Rose · Neroli · Mogra</span></span><span class="micro">Soft, romantic</span></a></li><li style="border-bottom: 1px solid rgba(244,237,231,.12)"><a href="Scent.dc.html" style="display: grid; grid-template-columns: 56px 1fr auto; gap: 18px; align-items: baseline; padding: 22px 0; text-decoration: none"><span class="micro num">03</span><span><span class="serif" style="font-size: 32px; display: block; line-height: 1.1">Gourmand</span><span class="muted" style="font-size: 15px">Vanilla · Coffee</span></span><span class="micro">Warm, comforting</span></a></li><li style="border-bottom: 1px solid rgba(244,237,231,.12)"><a href="Scent.dc.html" style="display: grid; grid-template-columns: 56px 1fr auto; gap: 18px; align-items: baseline; padding: 22px 0; text-decoration: none"><span class="micro num">04</span><span><span class="serif" style="font-size: 32px; display: block; line-height: 1.1">Spicy &amp; Resinous</span><span class="muted" style="font-size: 15px">Green Cardamom · Frankincense</span></span><span class="micro">Warm, festive</span></a></li><li style="border-bottom: 1px solid rgba(244,237,231,.12)"><a href="Scent.dc.html" style="display: grid; grid-template-columns: 56px 1fr auto; gap: 18px; align-items: baseline; padding: 22px 0; text-decoration: none"><span class="micro num">05</span><span><span class="serif" style="font-size: 32px; display: block; line-height: 1.1">Luxury Woody</span><span class="muted" style="font-size: 15px">Oud</span></span><span class="micro">Deep, opulent</span></a></li><li style="border-bottom: 1px solid rgba(244,237,231,.12)"><a href="Scent.dc.html" style="display: grid; grid-template-columns: 56px 1fr auto; gap: 18px; align-items: baseline; padding: 22px 0; text-decoration: none"><span class="micro num">06</span><span><span class="serif" style="font-size: 32px; display: block; line-height: 1.1">Fresh Citrus</span><span class="muted" style="font-size: 15px">Bergamot · Neroli</span></span><span class="micro">Bright, airy</span></a></li></ul>
+<div class="hud" style="margin-top: 40px; padding: 26px 28px"><div style="display: flex; justify-content: space-between"><span class="micro">Signature blends</span><span class="ticks" aria-hidden="true"><i style="height:4px"></i><i style="height:14px"></i><i style="height:14px"></i><i style="height:4px"></i><i style="height:6px"></i><i style="height:14px"></i><i style="height:14px"></i><i style="height:9px"></i><i style="height:6px"></i><i style="height:4px"></i></span></div>
+<div style="margin-top: 20px"><div style="display: flex; justify-content: space-between; margin-bottom: 8px"><span class="serif" style="font-size: 22px">Vanilla + Sandalwood</span><span class="micro num">60 / 40</span></div><div style="display: flex; gap: 3px"><span style='flex: 60; height: 6px; border-radius: 3px; background: #EBC9BF'></span><span style='flex: 40; height: 6px; border-radius: 3px; background: #C9A396'></span></div></div><div style="margin-top: 20px"><div style="display: flex; justify-content: space-between; margin-bottom: 8px"><span class="serif" style="font-size: 22px">Coffee + Vanilla</span><span class="micro num">65 / 35</span></div><div style="display: flex; gap: 3px"><span style='flex: 65; height: 6px; border-radius: 3px; background: #EBC9BF'></span><span style='flex: 35; height: 6px; border-radius: 3px; background: #C9A396'></span></div></div><div style="margin-top: 20px"><div style="display: flex; justify-content: space-between; margin-bottom: 8px"><span class="serif" style="font-size: 22px">Oud + Rose</span><span class="micro num">50 / 50</span></div><div style="display: flex; gap: 3px"><span style='flex: 50; height: 6px; border-radius: 3px; background: #EBC9BF'></span><span style='flex: 50; height: 6px; border-radius: 3px; background: #C9A396'></span></div></div>
+</div></div></div></section>
+
+<section id="gifting" class="room" style="background: none" aria-labelledby="h-gift"><div class="bg mask-both" aria-hidden="true" style=""><img class="drift" src="/_blob/2f4c2fe083edbdb80d5edf0f36dca4c4" alt="" style="filter: blur(26px) brightness(.34) saturate(1.1)"><span class="tint"></span><span class="vig"></span></div><div class="w" style="padding: 110px 0">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 48px"><div><p class="micro" style="margin: 0 0 18px"><span class="num" style="color: #EBC9BF">06</span> &nbsp;—&nbsp; Gifting</p><h2 class="h2">Gifts for every <span class="script" style="font-size: 1.15em">occasion</span></h2></div><a href="Gifting.dc.html#corporate" class="q">Corporate orders →</a></div>
+<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px"><a href="Gifting.dc.html" class="pc"><span class="ph arch" style="aspect-ratio: 3/4.4"><img src="/_blob/2f4c2fe083edbdb80d5edf0f36dca4c4" alt=""></span><span class="script" style="font-size: 38px; line-height: 1; white-space: nowrap; margin-top: 6px">Christmas</span><span class="micro">Shop gifts →</span></a><a href="Gifting.dc.html" class="pc"><span class="ph arch" style="aspect-ratio: 3/4.4"><img src="/_blob/bd95a490bd54e9ad0420de22028a809c" alt=""></span><span class="script" style="font-size: 38px; line-height: 1; white-space: nowrap; margin-top: 6px">Birthday</span><span class="micro">Shop gifts →</span></a><a href="Gifting.dc.html" class="pc"><span class="ph arch" style="aspect-ratio: 3/4.4"><img src="/_blob/fdfa2552154f49b04c8f8d2222d25c9b" alt=""></span><span class="script" style="font-size: 38px; line-height: 1; white-space: nowrap; margin-top: 6px">Wedding</span><span class="micro">Shop gifts →</span></a><a href="Gifting.dc.html" class="pc"><span class="ph arch" style="aspect-ratio: 3/4.4"><img src="/_blob/2de71eb2b81bb5250b08722781e76eda" alt=""></span><span class="script" style="font-size: 38px; line-height: 1; white-space: nowrap; margin-top: 6px">Housewarming</span><span class="micro">Shop gifts →</span></a><a href="Gifting.dc.html" class="pc"><span class="ph arch" style="aspect-ratio: 3/4.4"><img src="/_blob/47939f4776d593f0e98ae77245a56ab1" alt=""></span><span class="script" style="font-size: 38px; line-height: 1; white-space: nowrap; margin-top: 6px">Corporate</span><span class="micro">Bulk orders →</span></a></div>
+</div></section>
+
+<section id="studio" class="room" style="height: 860px; background: none" aria-labelledby="h-studio">
+<div class="bg mask-both" aria-hidden="true" style=""><img class="drift" src="/_blob/f4b030b63961934dda3911abfa656ef0" alt="" style="filter: blur(26px) brightness(.34) saturate(1.1)"><span class="tint"></span><span class="vig"></span></div>
+<div class="w" style="height: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center">
+<div class="arch" style="height: 680px"><img src="/_blob/f4b030b63961934dda3911abfa656ef0" alt="Burgundy pillar candles on a table" style="width: 100%; height: 100%; object-fit: cover"></div>
+<div>
+<p class="micro" style="margin: 0 0 18px"><span class="num" style="color: #EBC9BF">07</span> &nbsp;—&nbsp; Our studio</p>
+<h2 class="h2" id="h-studio">Poured by hand in <span class="script" style="font-size: 1.15em">Bengaluru</span></h2>
+<p class="lede" style="margin-top: 22px">[Your story in your words: who pours the candles, why soy, what calm means to you.]</p>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 36px">
+<div class="hud" style="padding: 20px"><span class="micro">Studio</span><p style="margin: 6px 0 0" class="serif"><span style="font-size: 22px">Yelahanka, Bengaluru</span></p></div>
+<div class="hud" style="padding: 20px"><span class="micro">Hours</span><p style="margin: 6px 0 0" class="serif"><span style="font-size: 22px">Mon–Sat · 10am–6pm</span></p></div>
+<div class="hud" style="padding: 20px"><span class="micro">Write to us</span><p style="margin: 6px 0 0; font-size: 16px">mail@thecalmflames.com</p></div>
+<div class="hud" style="padding: 20px"><span class="micro">Delivery</span><p style="margin: 6px 0 0; font-size: 16px">Across India with Shiprocket</p></div>
+</div></div></div></section>
+
+<section aria-labelledby="h-rv-their words"><div class="w" style="padding: 100px 0"><div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 48px"><div><p class="micro" style="margin: 0 0 18px">Customer reviews</p><h2 class="h2" id="h-rv-their words">Loved in <span class="script" style="font-size: 1.15em">their words</span></h2></div><a href="Journal.dc.html#reviews" class="q">Read all reviews →</a></div><div style="columns: 3; column-gap: 22px"><figure class="hud" style="margin: 0 0 22px; padding: 28px; border-radius: 26px; break-inside: avoid"><p class="micro" style="margin: 0 0 14px; color: #EBC9BF">Scented candle – general</p><p class="serif" style="margin: 0 0 12px; font-size: 26px; line-height: 1.15">Evening ritual</p><blockquote style="margin: 0; font-size: 16px; line-height: 1.65; color: #F3E6E1">“My new favourite evening ritual. Light a candle, make some chai and forget about the world for a bit.”</blockquote><figcaption class="muted" style="margin-top: 16px; font-size: 14px">Aarohi M, Bengaluru</figcaption></figure><figure class="hud" style="margin: 0 0 22px; padding: 28px; border-radius: 26px; break-inside: avoid"><p class="micro" style="margin: 0 0 14px; color: #EBC9BF">Gift candle set</p><p class="serif" style="margin: 0 0 12px; font-size: 26px; line-height: 1.15">Everyone asked where I got them</p><blockquote style="margin: 0; font-size: 16px; line-height: 1.65; color: #F3E6E1">“Gifted these to my friends and everyone wanted to know where I got them from!”</blockquote><figcaption class="muted" style="margin-top: 16px; font-size: 14px">Simran, Gurugram</figcaption></figure><figure class="hud" style="margin: 0 0 22px; padding: 28px; border-radius: 26px; break-inside: avoid"><p class="micro" style="margin: 0 0 14px; color: #EBC9BF">Scented candle – general</p><p class="serif" style="margin: 0 0 12px; font-size: 26px; line-height: 1.15">A reminder to slow down</p><blockquote style="margin: 0; font-size: 16px; line-height: 1.65; color: #F3E6E1">“It&#x27;s not just about the fragrance anymore. It&#x27;s become my little reminder to slow down and enjoy the moment.”</blockquote><figcaption class="muted" style="margin-top: 16px; font-size: 14px">Nidhi S, Bengaluru</figcaption></figure><figure class="hud" style="margin: 0 0 22px; padding: 28px; border-radius: 26px; break-inside: avoid"><p class="micro" style="margin: 0 0 14px; color: #EBC9BF">Teddy bear candle</p><p class="serif" style="margin: 0 0 12px; font-size: 26px; line-height: 1.15">Too cute to burn</p><blockquote style="margin: 0; font-size: 16px; line-height: 1.65; color: #F3E6E1">“The teddy bear candle is too cute. Almost don&#x27;t want to burn it!”</blockquote><figcaption class="muted" style="margin-top: 16px; font-size: 14px">Meera R, Delhi</figcaption></figure><figure class="hud" style="margin: 0 0 22px; padding: 28px; border-radius: 26px; break-inside: avoid"><p class="micro" style="margin: 0 0 14px; color: #EBC9BF">Candle bouquet</p><p class="serif" style="margin: 0 0 12px; font-size: 26px; line-height: 1.15">Such a unique gift</p><blockquote style="margin: 0; font-size: 16px; line-height: 1.65; color: #F3E6E1">“The candle bouquet is such a unique concept. So different from regular gifts!”</blockquote><figcaption class="muted" style="margin-top: 16px; font-size: 14px">Manya, Gurugram</figcaption></figure><figure class="hud" style="margin: 0 0 22px; padding: 28px; border-radius: 26px; break-inside: avoid"><p class="micro" style="margin: 0 0 14px; color: #EBC9BF">Sandalwood scented candle</p><p class="serif" style="margin: 0 0 12px; font-size: 26px; line-height: 1.15">Reminds me of home</p><blockquote style="margin: 0; font-size: 16px; line-height: 1.65; color: #F3E6E1">“The sandalwood fragrance reminds me of home. Absolutely beautiful.”</blockquote><figcaption class="muted" style="margin-top: 16px; font-size: 14px">Kavya, Chennai</figcaption></figure></div></div></section>
+<section class="room" style="background: none" aria-labelledby="h-join"><div class="bg mask-both" aria-hidden="true" style=""><img class="drift" src="/_blob/1ee8964ee99b043b8ae19e41237f99a7" alt="" style="filter: blur(26px) brightness(.34) saturate(1.1)"><span class="tint"></span><span class="vig"></span></div><div class="w" style="padding: 100px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center">
+<div><p class="micro" style="margin: 0 0 18px"><span class="num" style="color: #EBC9BF">08</span> &nbsp;—&nbsp; Join the ritual</p><h2 class="h2" id="h-join">Letters from the <span class="script" style="font-size: 1.15em">studio</span></h2><p class="lede" style="margin-top: 18px">New pours, seasonal blends and 10% off your first order.</p></div>
+<form style="display: flex; gap: 12px; align-items: flex-end"><label class="lab" style="flex: 1">Email address<input class="in" type="email" autoComplete="email" placeholder="you@email.com"></label><button type="submit" class="btn pri" style="min-height: 52px">Subscribe</button></form>
+</div></section>
+<section style="position: relative" aria-label="Next: Coconut Shell"><div class="w" style="padding: 40px 0 120px">
+<a href="Coconut.dc.html" class="portal"><div class="bg"><img class="drift" src="/_blob/4420246f903d7f8adad9c824d0ba7404" alt="" style="filter: brightness(.55)"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(30,11,15,.85), rgba(30,11,15,.15) 70%)"></div>
+<div style="position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding: 56px"><span class="micro">Continue · Coconut Shell</span><span class="serif" style="font-size: 72px; line-height: 1; margin-top: 12px">Coconut <span class="script" style="font-size: 1.1em">Shell</span></span><span class="muted" style="margin-top: 14px; max-width: 460px">Five designs, each in four sizes from 100 g to 250 g.</span><span class="btn pri" style="align-self: flex-start; margin-top: 28px">Step inside →</span></div></a>
+</div></section>
+</main>
+<footer style="background: #140608; border-top: 1px solid rgba(244,237,231,.08)"><div class="w" style="padding: 80px 0 40px; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 48px">
+<div><img src="/_blob/198bda75a294fe7338b5dfefe48725fa" alt="The Calm Flame" width="137" height="120" style="display: block; height: 120px; width: auto"><p class="muted" style="margin: 14px 0 0; max-width: 300px; font-size: 15px">Hand-poured soy candles from our studio in Bengaluru.</p></div>
+<div><p class="micro" style="margin: 0 0 16px">Shop</p><div class="nav" style="display: flex; flex-direction: column; gap: 10px"><a href="Pillar.dc.html">Pillar &amp; Sculptural</a><a href="Jars.dc.html">Jar Candles</a><a href="Coconut.dc.html">Coconut Shell</a><a href="Urli.dc.html">Urli &amp; Centrepieces</a><a href="Flowers.dc.html">Flower Candles</a><a href="Bouquets.dc.html">Candle Bouquets</a><a href="BuildBox.dc.html">Build your own box</a></div></div>
+<div><p class="micro" style="margin: 0 0 16px">Help</p><div class="nav" style="display: flex; flex-direction: column; gap: 10px"><a href="Support.dc.html#track">Track an order</a><a href="Info.dc.html#s3">Shipping</a><a href="Info.dc.html#s4">Returns</a><a href="Info.dc.html#s2">Care guide</a><a href="Support.dc.html#contact">Contact</a><a href="Info.dc.html#s5">Privacy</a><a href="Info.dc.html#s6">Terms</a></div></div>
+<div><p class="micro" style="margin: 0 0 16px">Studio</p><p class="muted" style="margin: 0; font-size: 15px; line-height: 1.8">91 Prasiddhi Park Vista, Adde Vishwanathapura,<br>Hesaraghatta Hobli, Yelahanka, Bengaluru 561203<br>mail@thecalmflames.com<br>Phone / WhatsApp +91 96639 95025<br>Mon–Sat 10am–6pm · Sunday closed</p></div>
+</div><div class="w" style="padding: 22px 0 34px; border-top: 1px solid rgba(244,237,231,.08); display: flex; justify-content: space-between; font-size: 13px; color: #C9A396"><span>© The Calm Flame · Handmade in Bengaluru · GSTIN 29AMUPM3288N2ZU</span><span>Payments by Razorpay · Shipped with Shiprocket</span></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":9187}}'>
+class Component extends DCLogic {
+_boxCfg() { const s = this.state || {}; return { n: 5, items: [6, 8, 2, 3, 10] }; }
+_mountBox(el) { if (!el || this._eng) return; try { if (!window.THREE) throw new Error('no three'); this._eng = this._makeEngine(window.THREE); this._eng.mount(el, this._boxCfg()); } catch (e) { this._eng = null; if (!(this.state || {}).noGL) this.setState({ noGL: true }); } }
+componentDidUpdate() { if (this._eng) this._eng.update(this._boxCfg()); }
+componentWillUnmount() { if (this._eng) this._eng.dispose(); this._eng = null; }
+_makeEngine(THREE) {
+  if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;
+  // ---------- small helpers ----------
+  const C = (h) => new THREE.Color(h);
+  const std = (o) => new THREE.MeshStandardMaterial(o);
+  const phys = (o) => new THREE.MeshPhysicalMaterial(o);
+  const M = {
+    wax: phys({ color: 0xF2E9DC, roughness: 0.5, clearcoat: 0.15, clearcoatRoughness: 0.6, sheen: 0.4, sheenColor: C('#fff3e6') }),
+    waxBlush: phys({ color: 0xF2C7CB, roughness: 0.5, clearcoat: 0.12, sheen: 0.4, sheenColor: C('#ffe6ea') }),
+    waxPink: phys({ color: 0xE89AA8, roughness: 0.5, clearcoat: 0.12 }),
+    waxAmber: phys({ color: 0xC77A33, roughness: 0.38, clearcoat: 0.3, emissive: C('#6b2a05'), emissiveIntensity: 0.25 }),
+    waxRed: phys({ color: 0x86121F, roughness: 0.72, sheen: 0.6, sheenColor: C('#ff8a9a') }),
+    waxYellow: phys({ color: 0xF2B526, roughness: 0.5, clearcoat: 0.15 }),
+    waxBrown: std({ color: 0x4A2A16, roughness: 0.9 }),
+    waxBlue: phys({ color: 0x7E9CC6, roughness: 0.5 }),
+    glass: phys({ color: 0xffffff, roughness: 0.04, metalness: 0, transmission: 0.96, thickness: 0.04, ior: 1.5, transparent: true, opacity: 1 }),
+    shell: std({ color: 0x5E3A1E, roughness: 0.95 }),
+    shellIn: std({ color: 0x8A5A30, roughness: 0.9 }),
+    petal: phys({ color: 0x5E0C1C, roughness: 0.8, sheen: 0.4, sheenColor: C('#b0405a') }),
+    leaf: std({ color: 0x8FA27E, roughness: 0.85 }),
+    gold: std({ color: 0xD8B26A, metalness: 1, roughness: 0.28 }),
+    rosegold: std({ color: 0xC9A396, metalness: 0.85, roughness: 0.3 }),
+    wick: std({ color: 0x2a1a12, roughness: 0.9 }),
+    wood: std({ color: 0x8A5A3A, roughness: 0.8 }),
+    ribbonWine: phys({ color: 0x6E1424, roughness: 0.45, sheen: 1, sheenColor: C('#ff9aa8') }),
+    ribbonIvory: phys({ color: 0xF1E6D6, roughness: 0.4, sheen: 1, sheenColor: C('#ffffff') }),
+    pearl: phys({ color: 0xF6F0E6, roughness: 0.25, clearcoat: 1 }),
+    flame: new THREE.MeshBasicMaterial({ color: 0xFFD27A }),
+    outer: phys({ color: 0x3A0A14, roughness: 0.6, sheen: 0.35, sheenColor: C('#9a3a4a'), clearcoat: 0.1 }),
+    cream: std({ color: 0xEDE2D5, roughness: 0.92 }),
+    velvet: phys({ color: 0x4A0F1A, roughness: 1, sheen: 1, sheenColor: C('#c25a6a'), sheenRoughness: 0.6 }),
+  };
+  const disp = (geo, f) => { const p = geo.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); f(v); p.setXYZ(i, v.x, v.y, v.z); } geo.computeVertexNormals(); return geo; };
+  const mesh = (g, m, cast = true) => { const o = new THREE.Mesh(g, m); o.castShadow = cast; o.receiveShadow = true; return o; };
+  const lathe = (pts, seg = 48) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
+  const bow = (mat, s = 1) => { const g = new THREE.Group(); const t = new THREE.TorusGeometry(0.045 * s, 0.012 * s, 8, 24);
+    const l = mesh(t, mat); l.scale.set(1, 0.55, 1); l.position.x = -0.045 * s; l.rotation.z = 0.3; const r = l.clone(); r.position.x = 0.045 * s; r.rotation.z = -0.3;
+    const k = mesh(new THREE.SphereGeometry(0.018 * s, 12, 10), mat); g.add(l, r, k); return g; };
+  const flameOn = (g, y) => { const f = mesh(new THREE.SphereGeometry(0.03, 16, 12), M.flame, false); f.scale.set(0.7, 1.8, 0.7); f.position.y = y + 0.05; g.add(f);
+    const wk = mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.05, 6), M.wick); wk.position.y = y + 0.015; g.add(wk);
+    const pl = new THREE.PointLight(0xFFB566, 0.6, 1.4, 2); pl.position.y = y + 0.12; g.add(pl); g.userData.flame = f; };
+  const petalGeo = (w, h, cup) => disp(new THREE.SphereGeometry(1, 16, 12, 0, Math.PI, 0, Math.PI / 2), (v) => { v.set(v.x * w, v.y * h, v.z * cup); });
+  function bloom(mat, layers, r0, h0, n0) { const g = new THREE.Group();
+    for (let L = 0; L < layers; L++) { const n = n0 + L * 2, s = (L + 1) / layers;
+      for (let i = 0; i < n; i++) { const p = mesh(petalGeo(0.07 + 0.05 * s, 0.1 + 0.05 * s, 0.05), mat); const a = i / n * Math.PI * 2 + L * 0.6;
+        p.position.set(Math.cos(a) * r0 * s, h0 * (1 - 0.35 * s), Math.sin(a) * r0 * s); p.rotation.set(0, -a + Math.PI / 2, 0); p.rotateX(-0.25 - 0.9 * s); g.add(p); } }
+    const core = mesh(new THREE.SphereGeometry(0.05, 16, 12), mat); core.position.y = h0 * 0.95; core.scale.set(1, 1.2, 1); g.add(core); return g; }
+
+  // ---------- the 13 candles (origin = base centre). r = radius, h = height ----------
+  const MAKERS = [
+    function spiral() { const g = new THREE.Group(); const h = 0.95;
+      const geo = disp(new THREE.CylinderGeometry(0.075, 0.085, h, 40, 90), (v) => { const y = v.y + h / 2, t = Math.atan2(v.z, v.x), r = Math.hypot(v.x, v.z); const k = (1 + 0.2 * Math.sin(4 * t + y * 16)) * (1 - 0.42 * Math.pow(y / h, 2)); v.x = Math.cos(t) * r * k; v.z = Math.sin(t) * r * k; v.y = y; });
+      g.add(mesh(geo, M.wax)); const wk = mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.05, 6), M.wick); wk.position.y = h + 0.02; g.add(wk); return { g, r: 0.09, h: h }; },
+    function pillar() { const g = new THREE.Group(); const h = 0.62, r = 0.25;
+      g.add(mesh(lathe([[0, 0], [r - 0.01, 0], [r, 0.01], [r, h - 0.02], [r - 0.02, h], [0.05, h - 0.008], [0, h - 0.01]]), M.wax));
+      const band = mesh(new THREE.TorusGeometry(r + 0.004, 0.022, 10, 48), M.ribbonWine); band.rotation.x = Math.PI / 2; band.scale.set(1, 1, 1.8); band.position.y = h * 0.55; g.add(band);
+      const b = bow(M.ribbonWine, 1.6); b.position.set(0, h * 0.55, r + 0.02); g.add(b);
+      const wk = mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.05, 6), M.wick); wk.position.y = h + 0.02; g.add(wk); return { g, r, h }; },
+    function roseTeddy() { const g = new THREE.Group(); const bumpy = (s) => disp(new THREE.SphereGeometry(s, 40, 30), (v) => { const k = 1 + 0.07 * Math.sin(v.x * 90) * Math.sin(v.y * 90) * Math.sin(v.z * 90); v.multiplyScalar(k); });
+      const body = mesh(bumpy(0.17), M.waxRed); body.scale.set(1, 1.08, 0.92); body.position.y = 0.17; g.add(body);
+      const head = mesh(bumpy(0.13), M.waxRed); head.position.y = 0.42; g.add(head);
+      [-1, 1].forEach((s) => { const e = mesh(bumpy(0.05), M.waxRed); e.position.set(0.1 * s, 0.53, 0); g.add(e);
+        const a = mesh(bumpy(0.06), M.waxRed); a.position.set(0.16 * s, 0.24, 0.06); g.add(a); const l = mesh(bumpy(0.065), M.waxRed); l.position.set(0.09 * s, 0.05, 0.1); g.add(l); });
+      const sn = mesh(bumpy(0.045), M.waxRed); sn.position.set(0, 0.4, 0.12); g.add(sn); const b = bow(M.ribbonIvory, 1.5); b.position.set(0, 0.31, 0.13); g.add(b); return { g, r: 0.2, h: 0.58 }; },
+    function carousel() { const g = new THREE.Group();
+      g.add(mesh(lathe([[0, 0], [0.25, 0], [0.26, 0.02], [0.26, 0.08], [0.23, 0.1], [0, 0.1]]), M.wax));
+      const body = disp(new THREE.CylinderGeometry(0.2, 0.2, 0.28, 64, 8, true), (v) => { const t = Math.atan2(v.z, v.x); const k = 1 + 0.06 * Math.max(0, Math.cos(t * 10)); v.x *= k; v.z *= k; v.y += 0.24; }); g.add(mesh(body, M.wax));
+      const roof = disp(lathe([[0, 0.56], [0.08, 0.53], [0.2, 0.44], [0.27, 0.39], [0.27, 0.37], [0.22, 0.38], [0, 0.38]], 64), (v) => { if (v.y < 0.4) { const t = Math.atan2(v.z, v.x); v.y -= 0.02 * Math.max(0, Math.cos(t * 10)); } }); g.add(mesh(roof, M.wax));
+      const fin = mesh(new THREE.SphereGeometry(0.035, 16, 12), M.wax); fin.position.y = 0.59; g.add(fin);
+      const b = bow(M.ribbonWine, 1.8); b.position.set(0, 0.6, 0.02); g.add(b); return { g, r: 0.26, h: 0.62 }; },
+    function amberJar() { const g = new THREE.Group(); const r = 0.22, h = 0.44;
+      g.add(mesh(lathe([[0.0, 0], [r, 0], [r + 0.01, 0.01], [r + 0.01, h], [r - 0.005, h], [r - 0.005, 0.03], [0, 0.03]], 64), M.glass, false));
+      const wax = mesh(new THREE.CylinderGeometry(r - 0.012, r - 0.012, 0.3, 48), M.waxAmber); wax.position.y = 0.18; g.add(wax);
+      const wk = mesh(new THREE.BoxGeometry(0.05, 0.05, 0.008), M.wood); wk.position.y = 0.355; g.add(wk); flameOn(g, 0.36); return { g, r: r + 0.01, h }; },
+    function teddyJar() { const g = new THREE.Group(); const r = 0.19, h = 0.3;
+      const jar = disp(lathe([[0.0, 0], [r, 0], [r, h], [r - 0.012, h], [r - 0.012, 0.025], [0, 0.025]], 72), (v) => { const t = Math.atan2(v.z, v.x), rr = Math.hypot(v.x, v.z); if (rr > r - 0.013) { const k = 1 + 0.03 * Math.cos(t * 28); v.x *= k; v.z *= k; } });
+      g.add(mesh(jar, M.glass, false)); const wax = mesh(new THREE.CylinderGeometry(r - 0.015, r - 0.015, 0.25, 40), M.waxBlue); wax.position.y = 0.14; g.add(wax);
+      const head = mesh(new THREE.SphereGeometry(0.1, 32, 24), M.waxBlue); head.position.y = 0.33; g.add(head);
+      [-1, 1].forEach((s) => { const e = mesh(new THREE.SphereGeometry(0.04, 16, 12), M.waxBlue); e.position.set(0.075 * s, 0.41, 0); g.add(e); });
+      const sn = mesh(new THREE.SphereGeometry(0.035, 16, 12), M.wax); sn.position.set(0, 0.31, 0.09); g.add(sn); return { g, r: r + 0.005, h: 0.45 }; },
+    function coconut() { const g = new THREE.Group(); const r = 0.3;
+      const sh = disp(new THREE.SphereGeometry(r, 48, 24, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), (v) => { const n = 1 + 0.035 * Math.sin(v.x * 40) * Math.sin(v.z * 37) + 0.02 * Math.sin(v.y * 60); v.x *= n; v.z *= n; v.y = (v.y * 0.72) * n + r * 0.72; });
+      const o = mesh(sh, M.shell); o.material.side = THREE.DoubleSide; g.add(o);
+      const rim = mesh(new THREE.TorusGeometry(r * 0.985, 0.012, 8, 64), M.shellIn); rim.rotation.x = Math.PI / 2; rim.position.y = r * 0.72; g.add(rim);
+      const top = mesh(new THREE.CircleGeometry(r * 0.96, 48), M.wax); top.rotation.x = -Math.PI / 2; top.position.y = r * 0.68; g.add(top);
+      [[0.1, 0.06], [-0.08, 0.1], [0.04, -0.12], [-0.13, -0.04], [0.16, -0.1]].forEach(([x, z], i) => { const p = mesh(petalGeo(0.04, 0.05, 0.03), M.petal); p.rotation.set(-Math.PI / 2 + 0.3, i * 1.3, 0); p.scale.set(1, 1, 0.6); p.position.set(x, r * 0.7, z); g.add(p); });
+      [[0.15, -0.05], [-0.02, 0.17], [0.12, 0.13]].forEach(([x, z], i) => { const f = mesh(new THREE.BoxGeometry(0.05, 0.003, 0.035), M.gold); f.position.set(x, r * 0.69, z); f.rotation.y = i; g.add(f); });
+      const lf = mesh(petalGeo(0.05, 0.08, 0.02), M.leaf); lf.position.set(-0.13, r * 0.69, 0.1); lf.rotation.set(-Math.PI / 2, 0, 0.6); g.add(lf);
+      const wk = mesh(new THREE.BoxGeometry(0.05, 0.03, 0.008), M.wood); wk.position.y = r * 0.7; g.add(wk); return { g, r, h: r * 0.75 }; },
+    function urli() { const g = new THREE.Group(); const r = 0.36;
+      const dish = disp(lathe([[0, 0], [r * 0.7, 0], [r * 0.92, 0.03], [r, 0.1], [r * 0.97, 0.1], [r * 0.9, 0.035], [r * 0.68, 0.015], [0, 0.015]], 96), (v) => { const t = Math.atan2(v.z, v.x); const k = 1 + 0.07 * Math.pow(Math.abs(Math.cos(t * 4)), 3); v.x *= k; v.z *= k; });
+      g.add(mesh(dish, M.gold)); const fill = disp(new THREE.CircleGeometry(r * 0.93, 96), (v) => { const t = Math.atan2(v.y, v.x); const k = 1 + 0.065 * Math.pow(Math.abs(Math.cos(t * 4)), 3); v.x *= k; v.y *= k; });
+      const f = mesh(fill, M.wax); f.rotation.x = -Math.PI / 2; f.position.y = 0.085; g.add(f);
+      [-0.12, 0, 0.12].forEach((x, i) => { const b = bloom(M.waxPink, 2, 0.04, 0.07, 5); b.scale.setScalar(0.75); b.position.set(x, 0.08, 0.2 - Math.abs(x) * 0.3); g.add(b); });
+      for (let i = 0; i < 7; i++) { const p = mesh(new THREE.SphereGeometry(0.012, 10, 8), M.pearl); p.position.set(Math.cos(i * 1.7) * 0.18, 0.095, -0.05 + Math.sin(i * 1.7) * 0.12); g.add(p); }
+      for (let i = 0; i < 3; i++) { const w = mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.04, 6), M.wick); w.position.set(-0.12 + i * 0.12, 0.1, -0.1); g.add(w); } return { g, r: r * 1.06, h: 0.2 }; },
+    function rose() { const g = new THREE.Group(); const base = mesh(new THREE.CylinderGeometry(0.15, 0.13, 0.08, 40), M.waxBlush); base.position.y = 0.04; g.add(base);
+      const b = bloom(M.waxPink, 3, 0.11, 0.2, 5); b.position.y = 0.04; g.add(b); return { g, r: 0.2, h: 0.28 }; },
+    function daisy() { const g = new THREE.Group(); const base = mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.06, 40), M.wax); base.position.y = 0.03; g.add(base);
+      for (let L = 0; L < 2; L++) for (let i = 0; i < 16; i++) { const a = (i + L * 0.5) / 16 * Math.PI * 2; const p = mesh(new THREE.SphereGeometry(1, 12, 8), M.wax); p.scale.set(0.1 - L * 0.015, 0.015, 0.028); p.position.set(Math.cos(a) * (0.1 - L * 0.015), 0.07 + L * 0.015, Math.sin(a) * (0.1 - L * 0.015)); p.rotation.y = -a; p.rotateZ(0.18 + L * 0.15); g.add(p); }
+      const c = disp(new THREE.SphereGeometry(0.055, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), (v) => { v.multiplyScalar(1 + 0.08 * Math.sin(v.x * 140) * Math.sin(v.z * 140)); }); const cm = mesh(c, M.wax); cm.position.y = 0.085; cm.scale.y = 0.6; g.add(cm);
+      const b = bow(M.leaf, 1.6); b.position.set(0, 0.06, 0.16); g.add(b); return { g, r: 0.2, h: 0.14 }; },
+    function tulip() { const g = new THREE.Group();
+      const cup = disp(lathe([[0, 0], [0.07, 0.02], [0.13, 0.1], [0.14, 0.2], [0.12, 0.3], [0.1, 0.34], [0.095, 0.33], [0.11, 0.29], [0.12, 0.2], [0.11, 0.1], [0.06, 0.03], [0, 0.02]], 72), (v) => { const t = Math.atan2(v.z, v.x); if (v.y > 0.22) v.y += 0.05 * Math.pow(Math.abs(Math.cos(t * 1.5)), 4) * (v.y - 0.22) / 0.12 * 2; const k = 1 + 0.06 * Math.cos(t * 3); v.x *= k; v.z *= k; });
+      g.add(mesh(cup, M.waxBlush)); const b = bow(M.ribbonWine, 1.6); b.position.set(0, 0.04, 0.13); g.add(b); return { g, r: 0.15, h: 0.4 }; },
+    function sunflower() { const g = new THREE.Group(); const base = mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.08, 40), M.waxYellow); base.position.y = 0.04; g.add(base);
+      for (let L = 0; L < 2; L++) for (let i = 0; i < 18; i++) { const a = (i + L * 0.5) / 18 * Math.PI * 2; const p = mesh(new THREE.SphereGeometry(1, 12, 8), M.waxYellow); p.scale.set(0.085, 0.016, 0.03); p.position.set(Math.cos(a) * 0.12, 0.09 + L * 0.012, Math.sin(a) * 0.12); p.rotation.y = -a; p.rotateZ(0.2 + L * 0.25); g.add(p); }
+      const c = disp(new THREE.CylinderGeometry(0.075, 0.075, 0.03, 48, 1), (v) => { if (v.y > 0) v.y += 0.006 * Math.sin(v.x * 160) * Math.sin(v.z * 160); }); const cm = mesh(c, M.waxBrown); cm.position.y = 0.1; g.add(cm); return { g, r: 0.2, h: 0.15 }; },
+    function lily() { const g = new THREE.Group(); const base = mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.06, 40), M.wax); base.position.y = 0.03; g.add(base);
+      const b = bloom(M.wax, 3, 0.13, 0.22, 4); b.position.y = 0.03; g.add(b);
+      const ring = mesh(new THREE.TorusGeometry(0.2, 0.008, 8, 64), M.gold); ring.position.set(0, 0.2, -0.05); g.add(ring); return { g, r: 0.2, h: 0.3 }; },
+  ];
+
+  // ---------- textures for the box ----------
+  function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; }
+  function sprig(x, s, col) { x.save(); x.scale(s, s); x.strokeStyle = col; x.lineWidth = 1.6 / s * s; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(8, 132); x.bezierCurveTo(40, 104, 76, 66, 128, 10); x.stroke();
+    [[34, 108], [58, 84], [84, 56]].forEach(([a, b]) => { x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a - 22, b - 2, a - 26, b - 26); x.quadraticCurveTo(a - 12, b - 22, a, b); x.stroke(); x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + 2, b - 22, a + 26, b - 28); x.quadraticCurveTo(a + 22, b - 10, a, b); x.stroke(); });
+    x.beginPath(); x.arc(112, 36, 4, 0, 7); x.stroke(); x.restore(); }
+  function wordmark(x, cx, cy, s, col, col2) { x.textBaseline = 'alphabetic'; x.fillStyle = col2; x.font = `${46 * s}px 'Pinyon Script', cursive`; const w1 = x.measureText('the').width;
+    x.font = `500 ${44 * s}px 'Cormorant Garamond', serif`; const w2 = x.measureText('Calm').width; x.font = `700 ${15 * s}px 'Nunito', sans-serif`; const w3 = x.measureText('F L A M E').width;
+    let px = cx - (w1 + w2 + w3 + 18 * s) / 2; x.font = `${46 * s}px 'Pinyon Script', cursive`; x.fillText('the', px, cy); px += w1 + 8 * s; x.fillStyle = col;
+    x.font = `500 ${44 * s}px 'Cormorant Garamond', serif`; x.fillText('Calm', px, cy); px += w2 + 10 * s; x.font = `700 ${15 * s}px 'Nunito', sans-serif`; x.fillText('F L A M E', px, cy); }
+  function lidInner(W, D, note) { return canvasTex(1024, Math.round(1024 * D / W), (x, w, h) => { const gr = x.createRadialGradient(w / 2, h * 0.4, 10, w / 2, h / 2, w * 0.7); gr.addColorStop(0, '#F7EFE7'); gr.addColorStop(1, '#E2D3C4'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+    x.strokeStyle = '#C9A396'; x.lineWidth = 3; x.strokeRect(30, 30, w - 60, h - 60); x.lineWidth = 1.5; x.strokeStyle = 'rgba(201,163,150,.7)'; x.strokeRect(42, 42, w - 84, h - 84);
+    x.save(); x.translate(w - 60, h - 60); x.rotate(Math.PI); sprig(x, 0.9, '#C9A396'); x.restore(); x.save(); x.translate(60, 60); sprig(x, 0.9, '#C9A396'); x.restore();
+    x.textAlign = 'left'; wordmark(x, w / 2, h * 0.36, 1.1, '#5C1622', '#7B1E2E'); x.textAlign = 'center';
+    x.fillStyle = '#C9A396'; x.fillRect(w / 2 - 50, h * 0.43, 100, 2);
+    x.fillStyle = '#7B1E2E'; x.font = `${Math.min(64, 1400 / Math.max(10, note.length))}px 'Pinyon Script', cursive`; x.fillText(note, w / 2, h * 0.58);
+    x.fillStyle = '#8A5A55'; x.font = `700 15px 'Nunito', sans-serif`; x.fillText('H A N D - P O U R E D   I N   B E N G A L U R U', w / 2, h * 0.7); }); }
+  function lidOuter(W, D) { return canvasTex(1024, Math.round(1024 * D / W), (x, w, h) => { const gr = x.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#5C1622'); gr.addColorStop(1, '#33080F'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+    x.save(); x.translate(40, 40); sprig(x, 1.3, '#D4B0A2'); x.restore(); x.save(); x.translate(w - 40, h - 40); x.rotate(Math.PI); sprig(x, 1.3, '#D4B0A2'); x.restore(); }); }
+  function frontWall(W, H) { return canvasTex(1024, Math.round(1024 * H / W), (x, w, h) => { const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#4E111C'); gr.addColorStop(1, '#2E0710'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+    x.textAlign = 'left'; wordmark(x, w / 2, h * 0.62, Math.min(1.1, h / 160), '#E8C9BD', '#EBC9BF');
+    x.save(); x.translate(18, h - 10); x.rotate(-0.2); sprig(x, h / 230, '#D4B0A2'); x.restore(); x.save(); x.translate(w - 18, h - 10); x.scale(-1, 1); x.rotate(-0.2); sprig(x, h / 230, '#D4B0A2'); x.restore(); }); }
+
+  // ---------- engine ----------
+  let lidP = 0, bowG = null, R, scene, cam, root, boxG, lidPivot, slotsG, ribbonMat, lidMats, cfg, wellPos = [], slotObjs = [], raf = 0, t0 = 0, yaw = -0.5, yawV = 0, drag = null, lidT = 0, canvasEl, ro;
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  const bounce = (t) => { const n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75; if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375; return n * (t -= 2.625 / d) * t + 0.984375; };
+  const dims = (n) => ({ W: n === 5 ? 2.9 : n === 7 ? 3.9 : 5.0, D: 2.3, H: 1.0, cols0: Math.ceil(n / 2), cols1: n - Math.ceil(n / 2) });
+  function envMap() { const s = new THREE.Scene(); const geo = new THREE.BoxGeometry(); const room = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ side: THREE.BackSide, color: 0x3a1a1e })); room.scale.set(30, 28, 28); room.position.y = 13; s.add(room);
+    const L = (i, p, sc, col) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col || 0xffffff })); m.material.color.multiplyScalar(i); m.position.set(...p); m.scale.set(...sc); s.add(m); };
+    L(22, [-14, 14, 8], [0.1, 3, 3], 0xffe4c8); L(10, [14, 12, -2], [0.15, 4, 6], 0xffd8c0); L(16, [0, 9, 14], [5, 5, 0.1], 0xfff0e0); L(30, [0, 20, 0], [2, 0.1, 2]); s.add(new THREE.PointLight(0xffffff, 3, 28, 2));
+    const pm = new THREE.PMREMGenerator(R); const t = pm.fromScene(s, 0.04).texture; pm.dispose(); return t; }
+
+  function buildBox() { if (boxG) { root.remove(boxG); }
+    const { W, D, H, cols0, cols1 } = dims(cfg.n); boxG = new THREE.Group(); boxG.position.y = 0.004; root.add(boxG); const T = 0.06;
+    const frontMat = new THREE.MeshPhysicalMaterial({ map: frontWall(W, H), roughness: 0.55, sheen: 0.5, sheenColor: C('#ff9aa8'), clearcoat: 0.12 });
+    const wall = (w, h, d, x, y, z, mats) => { const m = mesh(new THREE.BoxGeometry(w, h, d), mats); m.position.set(x, y, z); boxG.add(m); return m; };
+    wall(W, H, T, 0, H / 2, D / 2 - T / 2, [M.outer, M.outer, M.outer, M.outer, frontMat, M.cream]);
+    wall(W, H, T, 0, H / 2, -D / 2 + T / 2, [M.outer, M.outer, M.outer, M.outer, M.cream, M.outer]);
+    wall(T, H, D - 2 * T, -W / 2 + T / 2, H / 2, 0, [M.cream, M.outer, M.outer, M.outer, M.outer, M.outer]);
+    wall(T, H, D - 2 * T, W / 2 - T / 2, H / 2, 0, [M.outer, M.cream, M.outer, M.outer, M.outer, M.outer]);
+    wall(W - 2 * T - 0.002, T, D - 2 * T - 0.002, 0, T / 2 + 0.001, 0, M.outer);
+    // rose-gold rim
+    [[W + 0.01, 0.025, T + 0.01, 0, H, D / 2 - T / 2], [W + 0.01, 0.025, T + 0.01, 0, H, -D / 2 + T / 2], [T + 0.01, 0.025, D, -W / 2 + T / 2, H, 0], [T + 0.01, 0.025, D, W / 2 - T / 2, H, 0]].forEach(([a, b, c, x, y, z]) => wall(a, b, c, x, y, z, M.rosegold));
+    // ribbon band down the front
+    ribbonMat = new THREE.MeshPhysicalMaterial({ color: C(cfg.ribbon), roughness: 0.42, sheen: 1, sheenColor: C('#ffffff') });
+    const rb = mesh(new THREE.BoxGeometry(0.16, H + 0.004, 0.006), ribbonMat); rb.position.set(0, H / 2, D / 2 + 0.003); boxG.add(rb);
+    // insert with wells
+    const IT = H * 0.42, IW = W - 2 * T, ID = D - 2 * T, wr = 0.34, wd = 0.3; wellPos = [];
+    const z0 = -ID * 0.2, z1 = ID * 0.24;
+    for (let i = 0; i < cols0; i++) wellPos.push([-IW / 2 + IW * (i + 1) / (cols0 + 1), z0]);
+    for (let i = 0; i < cols1; i++) wellPos.push([-IW / 2 + IW * (i + 1) / (cols1 + 1), z1]);
+    const sh = new THREE.Shape(); sh.moveTo(-IW / 2, -ID / 2); sh.lineTo(IW / 2, -ID / 2); sh.lineTo(IW / 2, ID / 2); sh.lineTo(-IW / 2, ID / 2); sh.lineTo(-IW / 2, -ID / 2);
+    wellPos.forEach(([x, z]) => { const p = new THREE.Path(); p.absarc(x, -z, wr, 0, Math.PI * 2, true); sh.holes.push(p); });
+    const ins = mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3, curveSegments: 48 }), M.cream);
+    ins.rotation.x = -Math.PI / 2; ins.position.y = IT - 0.06; boxG.add(ins);
+    const fill = mesh(new THREE.BoxGeometry(IW, IT - 0.06 - T, ID), M.cream, false); fill.position.y = T + (IT - 0.06 - T) / 2; fill.visible = false; boxG.add(fill);
+    wellPos.forEach(([x, z]) => { const cyl = mesh(new THREE.CylinderGeometry(wr, wr * 0.92, wd, 48, 1, true), M.velvet); cyl.material.side = THREE.DoubleSide; cyl.position.set(x, IT - wd / 2, z); boxG.add(cyl);
+      const bot = mesh(new THREE.CircleGeometry(wr * 0.92, 48), M.velvet); bot.rotation.x = -Math.PI / 2; bot.position.set(x, IT - wd + 0.002, z); boxG.add(bot);
+      const ring = mesh(new THREE.TorusGeometry(wr + 0.006, 0.01, 8, 64), M.rosegold, false); ring.rotation.x = Math.PI / 2; ring.position.set(x, IT + 0.012, z); boxG.add(ring); });
+    boxG.userData = { IT, wr, wd, W, D, H };
+    // lid on a hinge at the back top edge
+    lidPivot = new THREE.Group(); lidPivot.position.set(0, H + 0.012, -D / 2); boxG.add(lidPivot);
+    lidMats = { inner: new THREE.MeshStandardMaterial({ map: lidInner(W, D, cfg.note), roughness: 0.85 }), outer: new THREE.MeshPhysicalMaterial({ map: lidOuter(W, D), roughness: 0.5, sheen: 0.5, sheenColor: C('#ff9aa8'), clearcoat: 0.15 }) };
+    
+    const lid = mesh(new THREE.BoxGeometry(W + 0.04, 0.05, D + 0.04), [M.outer, M.outer, lidMats.outer, lidMats.inner, M.outer, M.outer]); lid.position.set(0, 0.025, D / 2 + 0.02); lidPivot.add(lid);
+    const lr1 = mesh(new THREE.BoxGeometry(0.16, 0.004, D + 0.045), ribbonMat); lr1.position.set(0, 0.052, D / 2 + 0.02); lidPivot.add(lr1);
+    const lr2 = mesh(new THREE.BoxGeometry(W + 0.045, 0.004, 0.16), ribbonMat); lr2.position.set(0, 0.052, D / 2 + 0.02); lidPivot.add(lr2);
+    bowG = new THREE.Group(); bowG.position.set(0, 0.058, D / 2 + 0.02);
+    [-1, 1].forEach((sd) => { const loop = mesh(new THREE.TorusGeometry(0.17, 0.04, 14, 48), ribbonMat); loop.scale.set(1, 1, 0.42); loop.rotation.set(Math.PI / 2 - 0.5, 0, 0); loop.rotation.y = sd * 0.35; loop.position.set(sd * 0.17, 0.07, 0); bowG.add(loop);
+      const tail = mesh(new THREE.BoxGeometry(0.09, 0.006, 0.42), ribbonMat); tail.position.set(sd * 0.1, 0.01, 0.2); tail.rotation.y = sd * 0.45; bowG.add(tail); });
+    const knot = mesh(new THREE.SphereGeometry(0.06, 20, 14), ribbonMat); knot.scale.set(1, 0.8, 0.9); knot.position.y = 0.06; bowG.add(knot);
+    bowG.scale.setScalar(0.0001); lidPivot.add(bowG);
+    slotsG = new THREE.Group(); boxG.add(slotsG); slotObjs = []; frame(); }
+
+  function syncSlots() { const { IT, wr, wd } = boxG.userData;
+    wellPos.forEach(([x, z], i) => { const want = cfg.items[i] == null ? -1 : cfg.items[i]; const cur = slotObjs[i];
+      if (cur && cur.k === want) return; if (cur) { slotsG.remove(cur.g); slotObjs[i] = null; } if (want < 0) return;
+      const room = boxG.userData.H - 0.05 - IT; const m = MAKERS[want](); let sc = Math.min(1.45, (wr * 1.9) / (m.r * 2), (room + 0.12) / m.h); if (m.r > wr) sc = Math.min(sc, (wr * 2.4) / (m.r * 2)); m.g.scale.setScalar(sc);
+      const wide = m.r * sc > wr * 0.95; let sink = wide ? 0.03 : Math.min(wd - 0.02, m.h * sc * (m.h * sc < 0.4 ? 0.08 : 0.3)); if (m.h * sc - sink > room) sink = Math.min(wd - 0.01, m.h * sc - room);
+      const y = IT - sink; m.g.position.set(x, y + 1.4, z); m.g.rotation.y = (i * 0.9) % 0.6 - 0.3; slotsG.add(m.g);
+      slotObjs[i] = { k: want, g: m.g, y, t: performance.now() + i * 40 }; }); }
+
+  function frame() { if (!canvasEl) return; const w = canvasEl.clientWidth || 600, h = canvasEl.clientHeight || 500; R.setSize(w, h, false); cam.aspect = w / h;
+    const { W } = dims(cfg.n); const dist = 7.0 + W * 1.2; cam.fov = 30; cam.position.set(0, dist * 0.74, dist * 0.86); cam.lookAt(0, 1.45, 0); cam.updateProjectionMatrix(); }
+
+  function tick(now) { raf = requestAnimationFrame(tick); const dt = Math.min(0.05, (now - (t0 || now)) / 1000); t0 = now;
+    if (!drag) { yawV *= 0.92; yaw += yawV; const idle = Math.sin(now / 2600) * 0.06; root.rotation.y += ((yaw + idle) - root.rotation.y) * 0.08; } else root.rotation.y = yaw;
+    if (lidPivot) { const tg = cfg.open ? 1 : 0; const st = dt / 1.6; lidP += Math.max(-st, Math.min(st, tg - lidP));
+      const e = lidP < 0.5 ? 4 * lidP * lidP * lidP : 1 - Math.pow(-2 * lidP + 2, 3) / 2; lidPivot.rotation.x = -e * (104 * Math.PI / 180);
+      if (bowG) { const k = Math.max(0, Math.min(1, (0.12 - lidP) / 0.12)); const c1 = 1.70158, c3 = c1 + 1; const bk = k <= 0 ? 0.0001 : 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); bowG.scale.setScalar(Math.max(0.0001, bk * 1.6)); }
+      if (!cfg.open && !drag) yaw += (-0.32 - yaw) * 0.04; }
+    slotObjs.forEach((o) => { if (!o) return; const p = Math.min(1, Math.max(0, (now - o.t) / 750)); o.g.position.y = o.y + (1 - bounce(p)) * 1.4;
+      o.g.traverse((c) => { if (c === o.g.userData.flame) {} }); });
+    scene.traverse((c) => { if (c.material === M.flame) c.scale.y = 1.8 + 0.25 * Math.sin(now / 90 + c.id); });
+    R.render(scene, cam); }
+
+  return {
+    mount(canvas, c) { canvasEl = canvas; cfg = Object.assign({ n: 5, items: [], ribbon: '#EBC9BF', note: 'With love', open: true }, c);
+      R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); R.outputEncoding = THREE.sRGBEncoding;
+      R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.8; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+      scene = new THREE.Scene(); scene.environment = envMap(); cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+      const key = new THREE.DirectionalLight(0xFFE0C2, 1.7); key.position.set(-5, 9, 3.5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); const sc = key.shadow.camera; sc.left = -5; sc.right = 5; sc.top = 5; sc.bottom = -5; key.shadow.bias = -0.0002; key.shadow.normalBias = 0.02; key.shadow.radius = 4; scene.add(key);
+      const rim = new THREE.DirectionalLight(0xFFB8A8, 0.9); rim.position.set(5, 4, -6); scene.add(rim); scene.add(new THREE.HemisphereLight(0xFFF1E6, 0x2A0A10, 0.2));
+      const catcher = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.45 })); catcher.rotation.x = -Math.PI / 2; catcher.position.y = -0.002; catcher.receiveShadow = true; scene.add(catcher);
+      root = new THREE.Group(); scene.add(root); buildBox(); syncSlots();
+      canvas.style.touchAction = 'pan-y'; canvas.style.cursor = 'grab';
+      canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y0: yaw }; canvas.style.cursor = 'grabbing'; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointermove', (e) => { if (!drag) return; const ny = Math.max(-1.2, Math.min(0.9, drag.y0 + (e.clientX - drag.x) / 220)); yawV = ny - yaw; yaw = ny; });
+      const up = () => { drag = null; canvas.style.cursor = 'grab'; }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+      if (window.ResizeObserver) { ro = new ResizeObserver(frame); ro.observe(canvas); }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (boxG) { lidMats.inner.map = lidInner(dims(cfg.n).W, dims(cfg.n).D, cfg.note);  lidMats.inner.needsUpdate = true; } });
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; if (reduce) lidP = cfg.open ? 1 : 0;
+      raf = requestAnimationFrame(tick); },
+    update(c) { const prev = cfg; cfg = Object.assign({}, cfg, c);
+      if (prev.n !== cfg.n) { buildBox(); lidP = cfg.open ? 1 : 0; }
+      if (prev.ribbon !== cfg.ribbon && ribbonMat) ribbonMat.color.set(cfg.ribbon);
+      if (prev.note !== cfg.note && lidMats) { const { W, D } = dims(cfg.n); lidMats.inner.map = lidInner(W, D, cfg.note);  lidMats.inner.needsUpdate = true; }
+      syncSlots(); },
+    dispose() { cancelAnimationFrame(raf); if (ro) ro.disconnect(); if (R) R.dispose(); canvasEl = null; },
+  };
+}
+renderVals() {
+const s = this.state || {};
+const mx = s.mx || 0, my = s.my || 0;
+const base = {
+menuOpen: !!s.menu, menuStr: s.menu ? 'true' : 'false', toggleMenu: () => this.setState({ menu: !s.menu }),
+par: 'translate3d(' + (mx * 14).toFixed(1) + 'px,' + (my * 10).toFixed(1) + 'px,0) rotateY(' + (mx * 6).toFixed(2) + 'deg)',
+parBack: 'translate3d(' + (mx * -22).toFixed(1) + 'px,' + (my * -12).toFixed(1) + 'px,0)',
+onMove: (e) => { const r = e.currentTarget.getBoundingClientRect(); const nx = ((e.clientX - r.left) / r.width) * 2 - 1; const ny = (((e.clientY - r.top) % 900) / 900) * 2 - 1; if (Math.abs(nx - mx) > 0.06 || Math.abs(ny - my) > 0.06) this.setState({ mx: nx, my: ny }); }
+};
+const inr = (n) => '₹' + n.toLocaleString('en-IN');
+
+const heroes = [{"n": "Ribbed / Fluted Pillar Candle", "c": "Pillar & Sculptural", "p": "From ₹499", "img": "/_blob/ffefbb9fe3c4b872f604c491256889ba", "g": "RIBBED", "cs": [["Wax", "Soy", "Hand-poured"], ["Form", "Ribbed mould", "Several heights"], ["Burn", "5–17 hrs", "By size"]]}, {"n": "Rose & Gold Leaf Coconut Candle", "c": "Coconut Shell", "p": "From ₹299", "img": "/_blob/87a4ee8b8215d1cc9f62d05c4854fdac", "g": "ROSE", "cs": [["Shell", "Real coconut", "Every one unique"], ["Top", "Roses &amp; gold leaf", "Hand-set"], ["Sizes", "100–250 g", "Four sizes"]]}, {"n": "Rose Bloom Urli Candle", "c": "Urli & Centrepieces", "p": "From ₹399", "img": "/_blob/ec30f0a66b476d24a3d513c6d77aafa6", "g": "ROSE", "cs": [["Form", "Scalloped urli", "Festive centrepiece"], ["Top", "Moulded roses", "Pearl accents"], ["Sizes", "3.5–10 inch", "Five sizes"]]}, {"n": "Carousel Candle", "c": "Pillar & Sculptural", "p": "₹249", "img": "/_blob/eeee7bf85b5e8df7f38b414ae79c8b63", "g": "CAROUSEL", "cs": [["Form", "Carousel mould", "A keepsake"], ["Wax", "Soy", "Hand-poured"], ["Finish", "Ribbon-tied", "Gift-ready"]]}, {"n": "Wooden Jar Candle", "c": "Jar Candles", "p": "From ₹499", "img": "/_blob/4108a03b445d1e8857bbc7c492344adc", "g": "WOODEN", "cs": [["Vessel", "Wooden bowl", "Candle-safe insert"], ["Sizes", "150 · 200 g", "₹499–₹599"], ["Burn", "27–44 hrs", "By size"]]}];
+const hb = [{"c": "Coconut Shell", "p": "From ₹299", "h": "Coconut.dc.html"}, {"c": "Pillar & Sculptural", "p": "From ₹199", "h": "Pillar.dc.html"}, {"c": "Urli & Centrepieces", "p": "From ₹399", "h": "Urli.dc.html"}, {"c": "Jar Candles", "p": "From ₹199", "h": "Jars.dc.html"}, {"c": "Candle Bouquets", "p": "Price coming soon", "h": "Bouquets.dc.html"}];
+const hi = s.hi || 0;
+const extra = { heroColl: hb[hi].c, heroPrice: hb[hi].p, heroHref: hb[hi].h, heroIdx: '0' + (hi + 1),
+words: ['Light.', 'Breathe.', 'Be.'].map((t, i) => ({ text: t, d: (0.35 + i * 0.22).toFixed(2) + 's' })) };
+extra.boxRef = (el) => this._mountBox(el); extra.noGL = !!s.noGL;
+hb.forEach((_, k) => { extra['o' + k] = k === hi ? 1 : 0; extra['hs' + k] = k === hi ? 'on' : ''; extra['hp' + k] = () => this.setState({ hi: k }); });
+return Object.assign(base, extra);
+}
+}
+</script>
+</body>
+</html>

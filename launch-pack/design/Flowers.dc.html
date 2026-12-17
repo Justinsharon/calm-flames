@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Collection · Flower Candles · 2027</title>
+<link rel="icon" type="image/png" href="/_blob/0ee88455892aeae1284b7bc91820f1df">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&amp;family=Nunito:wght@400;600;700&amp;family=Pinyon+Script&amp;display=swap" rel="stylesheet">
+<style>
+
+html,body{margin:0;padding:0;background:#1E0B0F}
+*{box-sizing:border-box}
+a{color:inherit}
+.w{width:min(1280px,calc(100% - 160px));margin:0 auto;position:relative}
+.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400}
+.script{font-family:'Pinyon Script',cursive;color:#EBC9BF;font-weight:400}
+.micro{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#C9A396}
+.num{font-variant-numeric:lining-nums tabular-nums}
+h1,h2,h3{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;color:#F4EDE7}
+.h1{font-size:clamp(3.4rem,6.4vw,96px);line-height:.94;letter-spacing:-.02em}
+.h2{font-size:clamp(2.6rem,4.6vw,68px);line-height:1;letter-spacing:-.015em}
+.h3{font-size:30px;line-height:1.1}
+.lede{font-size:18px;line-height:1.6;color:#F3E6E1;max-width:520px;margin:0}
+.muted{color:#E0C9C3}
+/* stage */
+.room{position:relative;overflow:hidden;background:#1E0B0F}
+.light{position:absolute;inset:-6% -4%;width:108%;height:112%;object-fit:cover;mix-blend-mode:screen;opacity:.62;pointer-events:none;animation:drift 40s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(-2%,1.5%,0) rotate(.6deg)}}
+.glow{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,196,140,.30),rgba(255,170,110,.10) 45%,rgba(30,11,15,0));animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
+.ghost{position:absolute;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;line-height:.8;color:rgba(235,201,191,.035);-webkit-text-stroke:1px rgba(235,201,191,.11);white-space:nowrap;pointer-events:none;letter-spacing:-.03em;user-select:none}
+.floaty{animation:floaty 6s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translate3d(0,-8px,0)}50%{transform:translate3d(0,8px,0)}}
+.cshadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.65),rgba(0,0,0,0));animation:cshadow 6s ease-in-out infinite;pointer-events:none}
+@keyframes cshadow{0%,100%{transform:scale(.88);opacity:.75}50%{transform:scale(1.04);opacity:1}}
+.cut{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
+.swap{animation:swapin .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes swapin{from{opacity:0;transform:translate3d(0,24px,0) scale(.96)}to{opacity:1;transform:none}}
+/* immersive photo layers */
+.bg{position:absolute;inset:-40px;overflow:hidden;pointer-events:none}
+.bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.bg .tint{position:absolute;inset:0;background:#5C1622;mix-blend-mode:color;opacity:.8}
+.bg .vig{position:absolute;inset:0;background:radial-gradient(ellipse 62% 75% at 50% 50%,rgba(30,11,15,0) 0%,rgba(30,11,15,.55) 62%,#1E0B0F 100%)}
+.drift{animation:drift2 26s ease-in-out infinite alternate}
+@keyframes drift2{from{transform:scale(1.12)}to{transform:scale(1.2) translate3d(-2%,-1.5%,0)}}
+.dive{animation:dive 1.9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes dive{from{transform:scale(1.45);filter:blur(18px);opacity:0}to{transform:none;filter:none;opacity:1}}
+.mask-both{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 20%,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 20%,#000 80%,transparent 100%)}
+.mask-bot{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 70%,transparent 100%)}
+.xf{transition:opacity 1.4s ease}
+.word{display:inline-block;opacity:0;animation:rise 1.1s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes rise{from{opacity:0;transform:translateY(60%) scaleY(1.15)}to{opacity:1;transform:none}}
+.fade{opacity:0;animation:fadeup .9s ease forwards}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.cue{position:absolute;inset:0;background:#F4EDE7;animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%{transform:translateY(-100%)}100%{transform:translateY(200%)}}
+.portal{position:relative;display:block;height:520px;border-radius:32px;overflow:hidden;text-decoration:none;color:#F4EDE7}
+.portal .bg{inset:0}.portal .bg img{transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
+.portal:hover .bg img{transform:scale(1.06)}
+/* 3D gift box */
+.scene3{position:relative;perspective:1900px;perspective-origin:50% 20%;display:flex;align-items:center;justify-content:center}
+.rig{transform-style:preserve-3d;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.cube{position:relative;width:var(--W);height:var(--H);transform-style:preserve-3d;transition:width .8s}
+.f{position:absolute;left:0;top:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.o{background:linear-gradient(180deg,#6A1A28,#45101B);box-shadow:inset 0 0 0 1px rgba(201,163,150,.22),inset 0 -30px 40px rgba(0,0,0,.25)}
+.fr{width:var(--W);height:var(--H);transform:translateZ(calc(var(--D) / 2))}
+.bk{width:var(--W);height:var(--H);transform:rotateY(180deg) translateZ(calc(var(--D) / 2))}
+.lf,.rt{width:var(--D);height:var(--H);left:calc((var(--W) - var(--D)) / 2)}
+.lf{transform:rotateY(-90deg) translateZ(calc(var(--W) / 2));filter:brightness(.8)}.rt{transform:rotateY(90deg) translateZ(calc(var(--W) / 2));filter:brightness(.7)}
+.iw{background:linear-gradient(180deg,#EADFD4,#CDBBAC)}
+.ibk,.ifr{left:12px;width:calc(var(--W) - 24px);height:var(--H)}
+.ibk{transform:translateZ(calc(12px - var(--D) / 2))}.ifr{transform:rotateY(180deg) translateZ(calc(12px - var(--D) / 2))}
+.ilf,.irt{width:calc(var(--D) - 24px);height:var(--H);left:calc((var(--W) - var(--D)) / 2 + 12px)}
+.ilf{transform:rotateY(90deg) translateZ(calc(12px - var(--W) / 2));filter:brightness(.9)}.irt{transform:rotateY(-90deg) translateZ(calc(12px - var(--W) / 2));filter:brightness(.82)}
+.rim{position:absolute;background:linear-gradient(90deg,#B98F80,#EBC9BF 50%,#B98F80)}
+.rf,.rb{left:0;width:var(--W);height:12px;top:calc((var(--H) - 12px) / 2)}
+.rf{transform:translateY(calc(var(--H) / -2)) translateZ(calc(var(--D) / 2 - 6px)) rotateX(90deg)}.rb{transform:translateY(calc(var(--H) / -2)) translateZ(calc(6px - var(--D) / 2)) rotateX(90deg)}
+.rl,.rr{width:12px;height:var(--D);top:calc((var(--H) - var(--D)) / 2)}
+.rl{left:0;transform:translateY(calc(var(--H) / -2)) rotateX(90deg)}.rr{left:calc(var(--W) - 12px);transform:translateY(calc(var(--H) / -2)) rotateX(90deg)}
+.tray{position:absolute;left:12px;width:calc(var(--W) - 24px);height:calc(var(--D) - 24px);top:calc((var(--H) - var(--D) + 24px) / 2);transform:translateY(calc(var(--H) / -2 + 34px)) rotateX(90deg);transform-style:preserve-3d;background:radial-gradient(ellipse at 50% 30%,#F1E7DD,#D8C7B9);box-shadow:inset 0 0 40px rgba(92,22,34,.25)}
+.well{position:absolute;border-radius:50%;background:radial-gradient(circle at 50% 35%,#1A0509 0%,#3E0E17 55%,#5C1622 80%);box-shadow:inset 0 12px 18px rgba(0,0,0,.7),inset 0 -2px 4px rgba(235,201,191,.15),0 0 0 2px #C9A396,0 3px 6px rgba(92,22,34,.25)}
+.cd{position:absolute;transform-origin:50% 100%;pointer-events:none}
+.cdi{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;animation:drop 1s cubic-bezier(.3,1.35,.5,1) both}
+.cd img{max-width:100%;max-height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 14px 10px rgba(0,0,0,.5))}
+@keyframes drop{0%{transform:translateY(-200px);opacity:0}45%{opacity:1}100%{transform:none;opacity:1}}
+.lid{position:absolute;left:-6px;top:0;width:calc(var(--W) + 12px);height:calc(var(--D) + 12px);transform-origin:50% 0;transform-style:preserve-3d;transition:transform 2s cubic-bezier(.3,.75,.2,1),width .8s}
+.lid .lo,.lid .li{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px;overflow:hidden}
+.lo{background:linear-gradient(160deg,#701C2B,#45101B);transform:translateZ(1px);box-shadow:inset 0 0 0 1px rgba(201,163,150,.3)}
+.li{background:radial-gradient(ellipse at 50% 40%,#F6EEE6,#E4D6C8);transform:rotateX(180deg) translateZ(1px)}
+.foil{color:#C9A396}
+.p3{perspective:1100px}
+.t3{display:block;position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.7,.2,1),box-shadow .6s;text-decoration:none;color:#F4EDE7;will-change:transform}
+.t3:hover,.t3:focus-visible{transform:translateY(-10px) rotateX(7deg) rotateY(-7deg);box-shadow:0 40px 70px -20px rgba(0,0,0,.65)}
+.t3 .shine{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.18) 45%,rgba(255,255,255,0) 60%);transform:translateX(-120%);transition:transform .9s;pointer-events:none;border-radius:inherit}
+.t3:hover .shine{transform:translateX(120%)}
+.t3 .lift{box-sizing:border-box;padding:0 18px;text-wrap:balance}
+.arch2{border-radius:200px 200px 18px 18px;overflow:hidden;position:relative}
+.arch2 img{width:100%;height:340px;object-fit:cover;display:block;transition:transform .8s}
+.t3:hover .arch2 img{transform:scale(1.06)}
+/* hud */
+.hud{background:rgba(244,237,231,.06);border:1px solid rgba(244,237,231,.16);backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2);border-radius:28px;box-shadow:0 40px 90px -40px rgba(0,0,0,.7)}
+.hair{height:1px;background:rgba(244,237,231,.14);border:0;margin:0}
+.ticks{display:flex;gap:3px;align-items:flex-end;height:14px}
+.ticks i{display:block;width:1px;background:rgba(235,201,191,.5)}
+/* callouts */
+.co{position:absolute;display:flex;align-items:center;gap:0;pointer-events:none}
+.co .dot{position:relative;width:10px;height:10px;border-radius:50%;background:#EBC9BF;flex:none;box-shadow:0 0 0 4px rgba(235,201,191,.18)}
+.co .dot::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(235,201,191,.5);animation:ping 2.6s ease-out infinite}
+@keyframes ping{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+.co .ln{height:1px;background:linear-gradient(90deg,rgba(235,201,191,.8),rgba(235,201,191,.25))}
+.co .tg{padding:9px 13px;border-radius:14px;min-width:128px;white-space:nowrap}
+.co .tg b{display:block;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:20px;letter-spacing:0;text-transform:none;color:#F4EDE7;line-height:1.1;margin-top:3px}
+.co.l{flex-direction:row-reverse}
+.co.l .ln{background:linear-gradient(270deg,rgba(235,201,191,.8),rgba(235,201,191,.25))}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 28px;border-radius:999px;font:700 15px/1 'Nunito',sans-serif;letter-spacing:.02em;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .25s cubic-bezier(.2,.7,.2,1),background .25s,color .25s,border-color .25s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.98)}
+.pri{background:#F4EDE7;color:#5C1622}.pri:hover{background:#fff}
+.btn.dis{opacity:.55;cursor:not-allowed}.btn.dis:hover{transform:none}
+.out{background:none;color:#F4EDE7;border-color:rgba(244,237,231,.55)}.out:hover{border-color:#F4EDE7;background:rgba(244,237,231,.06)}
+.q{color:#F4EDE7;text-decoration:none;font-weight:700;font-size:15px;background:linear-gradient(#EBC9BF,#EBC9BF) left bottom/0 1px no-repeat;padding-bottom:4px;transition:background-size .3s}
+.q:hover{background-size:100% 1px}
+:focus-visible{outline:2px solid #F4EDE7;outline-offset:3px;border-radius:6px}
+/* chips + inputs */
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(244,237,231,.22);background:none;color:#F3E6E1;font:600 14px/1 'Nunito',sans-serif;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.chip:hover{border-color:rgba(244,237,231,.5)}
+.chip.on{background:#F4EDE7;color:#5C1622;border-color:#F4EDE7}
+.lab{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700;color:#E0C9C3}
+.in{min-height:52px;padding:12px 18px;border-radius:14px;border:1px solid rgba(244,237,231,.22);background:rgba(244,237,231,.04);color:#F4EDE7;font:400 16px 'Nunito',sans-serif;width:100%}
+.in:focus{outline:2px solid #EBC9BF;outline-offset:3px;border-color:transparent}
+select.in{appearance:none}
+.qty{display:inline-flex;align-items:center;height:52px;border:1px solid rgba(244,237,231,.25);border-radius:999px}
+.qty button{width:48px;height:50px;border:0;background:none;color:#F4EDE7;font-size:20px;cursor:pointer;border-radius:999px}
+.qty span{min-width:30px;text-align:center;font-weight:700}
+/* cards */
+.pc{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:#F4EDE7}
+.pc .ph{position:relative;aspect-ratio:4/5;border-radius:28px;overflow:hidden;background:#2A1015;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.pc .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.pc:hover .ph{transform:translateY(-2px)}.pc:hover .ph img{transform:scale(1.03)}
+.pc .nm{font-family:'Cormorant Garamond',serif;font-size:26px;line-height:1.15}
+.pc .pr{font-weight:700;font-size:16px}
+.szs{display:flex;flex-wrap:wrap;gap:6px}
+.szs span{font-size:11px;font-weight:700;letter-spacing:.06em;padding:4px 10px;border-radius:999px;border:1px solid rgba(244,237,231,.2);color:#E0C9C3}
+.arch{border-radius:999px 999px 28px 28px;overflow:hidden}
+/* ring */
+.ring{position:absolute;inset:0;animation:spin 60s linear infinite}
+.ring:hover,.ring:focus-within{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring .it{position:absolute;left:50%;top:50%;width:190px;height:230px;margin:-115px 0 0 -95px}
+.ring .up{width:100%;height:100%;animation:spin 60s linear infinite reverse;display:block;text-decoration:none}
+.ring:hover .up{animation-play-state:paused}
+.ring .up img{width:100%;height:78%;object-fit:contain;filter:drop-shadow(0 20px 26px rgba(0,0,0,.55));transition:transform .35s}
+.ring .up:hover img{transform:scale(1.08)}
+.ring .up span{display:block;text-align:center;font-family:'Cormorant Garamond',serif;font-size:20px;color:#F4EDE7;margin-top:6px}
+/* header */
+.nav a{text-decoration:none;color:#F3E6E1;font-size:15px;font-weight:600}
+.nav a:hover{color:#fff}
+.skip{position:absolute;left:16px;top:-60px;background:#F4EDE7;color:#5C1622;padding:10px 16px;border-radius:999px;z-index:20}
+.skip:focus{top:12px}
+details.acc{border-top:1px solid rgba(244,237,231,.14);padding:18px 0}
+details.acc summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;font-family:'Cormorant Garamond',serif;font-size:24px}
+details.acc summary::after{content:"+";font-family:'Nunito';font-size:22px;color:#EBC9BF;transition:transform .3s}
+details.acc[open] summary::after{transform:rotate(45deg)}
+details.acc .b{padding-top:12px;color:#F3E6E1;max-width:560px}
+.thumb{padding:0;border:1px solid rgba(244,237,231,.14);border-radius:14px;overflow:hidden;cursor:pointer;opacity:.6;background:none;aspect-ratio:1;transition:opacity .25s,border-color .25s}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb:hover{opacity:1}.thumb.on{opacity:1;border-color:#EBC9BF}
+.bar{height:4px;border-radius:2px;background:rgba(244,237,231,.12);overflow:hidden}
+.bar span{display:block;height:100%;background:#EBC9BF;border-radius:2px;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.step{display:flex;align-items:center;gap:10px;color:#C9A396;font-weight:700;font-size:14px}
+.step b{width:30px;height:30px;border-radius:50%;border:1px solid rgba(235,201,191,.45);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:17px}
+.step.on{color:#F4EDE7}.step.on b{background:#F4EDE7;color:#5C1622;border-color:#F4EDE7}
+.opt{cursor:pointer;text-align:left;font:inherit;color:#F4EDE7;transition:transform .3s,border-color .25s,background .25s}
+.opt:hover{transform:translateY(-2px)}
+.opt.on{border-color:#EBC9BF;background:rgba(235,201,191,.1);box-shadow:0 0 0 1px #EBC9BF inset}
+.favh{position:relative;width:46px;height:46px;border-radius:50%;border:1px solid rgba(235,201,191,.4);background:rgba(30,11,15,.45);color:#EBC9BF;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s,background .3s,border-color .3s}
+.favh:hover{transform:scale(1.06);border-color:#EBC9BF}.favh:focus-visible{outline:2px solid #EBC9BF;outline-offset:3px}
+.favh svg{fill:none;stroke:currentColor;stroke-width:1.7;transition:fill .25s}
+.favh.on{background:rgba(92,22,34,.7)}.favh.on>svg{fill:#EBC9BF;animation:favpop .45s cubic-bezier(.2,1.6,.4,1)}
+.favfly{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0}
+.favh.on .favfly{animation:favfly .9s ease-out}.favh.on .favfly svg{fill:#EBC9BF;stroke:none}
+@keyframes favpop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes favfly{0%{opacity:.9;transform:translateY(0) scale(1)}100%{opacity:0;transform:translate(-18px,-46px) scale(1.6) rotate(-12deg)}}
+.favt{position:absolute;right:58px;white-space:nowrap;font-size:13px;font-weight:600;letter-spacing:.04em;color:#F4EDE7;background:rgba(30,11,15,.82);border:1px solid rgba(235,201,191,.3);padding:8px 14px;border-radius:999px;opacity:0;transform:translateX(8px);transition:opacity .3s,transform .3s;pointer-events:none}
+.favt.show{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.favh.on>svg,.favh.on .favfly{animation:none}}
+.tagx{position:absolute;left:14px;top:14px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(30,11,15,.72);color:#EBC9BF;border:1px solid rgba(235,201,191,.35);backdrop-filter:blur(8px)}
+.tabb{background:none;border:0;border-bottom:1px solid transparent;color:#C9A396;font:inherit;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;padding:14px 0;cursor:pointer;transition:color .25s,border-color .25s}
+.tabb:hover{color:#F4EDE7}.tabb.on{color:#F4EDE7;border-color:#EBC9BF}
+.match{position:relative;width:140px;height:240px;margin:0 auto 24px}
+.m-glow{position:absolute;left:50%;bottom:70px;width:420px;height:420px;margin-left:-210px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,90,.32),rgba(255,196,90,.08) 40%,rgba(255,196,90,0) 66%);opacity:0;animation:m-glow 1.4s 1s ease forwards}
+.m-stick{position:absolute;left:50%;bottom:0;width:8px;height:132px;margin-left:-4px;border-radius:2px;background:linear-gradient(90deg,#2C2E14,#4A4C24 50%,#2C2E14)}
+.m-head{position:absolute;left:50%;bottom:128px;width:14px;height:18px;margin-left:-7px;border-radius:50% 50% 45% 45%;background:#5A2418;animation:m-char .8s 1.1s forwards}
+.m-spark{position:absolute;left:50%;bottom:140px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#FFF3C4;box-shadow:0 0 18px 6px rgba(255,220,140,.9);opacity:0;animation:m-spark .5s .7s forwards}
+.m-flame{position:absolute;left:50%;bottom:136px;width:46px;height:92px;margin-left:-23px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(ellipse at 50% 72%,#FFFBE6 0%,#FFE27A 28%,#F7C443 55%,#EFA62E 70%,rgba(239,166,46,0) 74%);filter:blur(.6px);box-shadow:0 0 40px 10px rgba(255,200,90,.28);transform-origin:50% 100%;opacity:0;transform:scale(.1,.05);animation:m-ignite .9s .9s cubic-bezier(.2,.8,.3,1) forwards,m-flicker 2.8s 1.8s ease-in-out infinite}
+@keyframes m-spark{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.7)}100%{opacity:0;transform:scale(.4)}}
+@keyframes m-ignite{0%{opacity:0;transform:scale(.1,.05)}55%{opacity:1;transform:scale(.8,1.15)}100%{opacity:1;transform:scale(1)}}
+@keyframes m-flicker{0%,100%{opacity:1;transform:scale(1) skewX(0)}25%{opacity:1;transform:scale(.97,1.04) skewX(1.5deg)}50%{opacity:1;transform:scale(1.03,.96) skewX(-1deg)}75%{opacity:1;transform:scale(.98,1.03) skewX(.8deg)}}
+@keyframes m-glow{to{opacity:1}}
+@keyframes m-char{to{background:#2A1410}}
+.after-lit{opacity:0;animation:fadeup .9s 1.6s ease forwards}
+.buddy{position:fixed;right:28px;bottom:28px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+.buddy-btn{display:flex;align-items:center;gap:12px;height:60px;padding:0 22px 0 8px;border-radius:30px;border:1px solid rgba(244,237,231,.25);background:rgba(92,22,34,.85);backdrop-filter:blur(14px);color:#F4EDE7;font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 20px 50px rgba(0,0,0,.5);transition:transform .3s}
+.buddy-btn:hover{transform:translateY(-3px)}
+.buddy-av{position:relative;flex:none;width:44px;height:44px;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(255,196,90,.38),rgba(255,196,90,.06) 45%,#2A1015 72%);box-shadow:0 0 0 1px rgba(235,201,191,.3)}
+.mm-stick{position:absolute;left:50%;bottom:4px;width:3px;height:17px;margin-left:-1.5px;border-radius:1px;background:linear-gradient(90deg,#2C2E14,#4A4C24 50%,#2C2E14)}
+.mm-head{position:absolute;left:50%;bottom:19px;width:5px;height:6px;margin-left:-2.5px;border-radius:50%;background:#2A1410}
+.mm-flame{position:absolute;left:50%;bottom:21px;width:12px;height:20px;margin-left:-6px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(ellipse at 50% 72%,#FFFBE6 0%,#FFE27A 30%,#F7C443 58%,#EFA62E 72%,rgba(239,166,46,0) 76%);box-shadow:0 0 12px 3px rgba(255,200,90,.35);transform-origin:50% 100%;animation:m-flicker 2.6s ease-in-out infinite}
+.buddy-btn .buddy-av{width:46px;height:46px}
+.bub{max-width:86%;padding:12px 16px;border-radius:18px 18px 18px 6px;background:rgba(244,237,231,.08);border:1px solid rgba(244,237,231,.12);font-size:14px;line-height:1.5}
+.bub.me{align-self:flex-end;border-radius:18px 18px 6px 18px;background:#F4EDE7;color:#5C1622;border-color:#F4EDE7}
+@media (prefers-reduced-motion:reduce){.m-flame{opacity:1;transform:none}.m-glow{opacity:1}.m-spark{display:none}.m-head{background:#2A1410}.after-lit{opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.word,.fade{opacity:1}}
+</style>
+</helmet>
+<div onMouseMove="{{onMove}}" style="position: relative; width: 100%; min-height: 4081px; background: #1E0B0F; color: #F4EDE7; font-family: 'Nunito', system-ui, sans-serif; font-size: 16px; line-height: 1.6; overflow: clip">
+<a href="#main" class="skip">Skip to content</a>
+<header style="position: absolute; top: 0; left: 0; right: 0; z-index: 30"><div style="display: flex; align-items: center; justify-content: space-between; padding: 28px 72px">
+<a href="Main.dc.html" aria-label="The Calm Flame, home" style="display: flex; text-decoration: none; filter: drop-shadow(0 2px 14px rgba(30,11,15,.55))"><img src="/_blob/198bda75a294fe7338b5dfefe48725fa" alt="The Calm Flame" width="80" height="70" style="display: block; height: 70px; width: auto"></a>
+<nav aria-label="Main" style="display: flex; align-items: center; gap: 28px; font-size: 12px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; text-shadow: 0 2px 14px rgba(30,11,15,.6)">
+<button type="button" onClick="{{toggleMenu}}" aria-expanded="{{menuStr}}" style="background: none; border: 0; padding: 8px 0; color: #F4EDE7; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer">Menu</button>
+<a href="SignIn.dc.html" aria-label="Sign in" style="display: flex; padding: 6px 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20.5c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"></path></svg></a>
+<a href="Cart.dc.html" aria-label="Cart, 2 items" style="text-decoration: none; padding: 8px 0">Cart (2)</a>
+</nav></div>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+<div class="hud" style="position: absolute; top: 80px; right: 72px; width: 560px; padding: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; background: rgba(30,11,15,.82)">
+<div style="display: flex; flex-direction: column"><p class="micro" style="margin: 0 0 8px">Collections</p><a href="Category.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Shop all</a><a href="Pillar.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Pillar &amp; Sculptural</a><a href="Jars.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Jar Candles</a><a href="Coconut.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Coconut Shell</a><a href="Urli.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Urli &amp; Centrepieces</a><a href="Flowers.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Flower Candles</a><a href="Bouquets.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Candle Bouquets</a></div>
+<div style="display: flex; flex-direction: column"><p class="micro" style="margin: 0 0 8px">Explore</p><a href="Scent.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Shop by Scent</a><a href="Gifting.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Gifting</a><a href="BuildBox.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Build your own box</a><a href="Journal.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Journal</a><a href="Info.dc.html#s0" style="padding: 6px 0; text-decoration: none; font-size: 15px">Our story</a><a href="Support.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Help &amp; Support</a><a href="SignIn.dc.html" style="padding: 6px 0; text-decoration: none; font-size: 15px">Sign in · Favourites</a></div>
+</div></sc-if>
+</header>
+<main id="main">
+
+<section style="position: relative; height: 860px; overflow: hidden" aria-labelledby="h-c">
+<div class="dive" style="position: absolute; inset: 0"><div class="bg" style="transform: {{parBack}}; transition: transform 1.5s cubic-bezier(.2,.7,.2,1)"><img class="drift" src="/_blob/5e7dd2e188a886825791fc1ebca470d0" alt="" style="object-position: 50% 40%"></div></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,11,15,.35) 0%, rgba(30,11,15,0) 22%, rgba(30,11,15,0) 45%, rgba(30,11,15,.55) 72%, rgba(30,11,15,1) 100%), linear-gradient(90deg, rgba(30,11,15,.55), rgba(30,11,15,0) 60%)"></div>
+<div class="w" style="height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 90px; z-index: 2">
+<p class="micro" style="margin: 0; position: relative; z-index: 3"><a href="Main.dc.html" style="text-decoration: none">Home</a> · <a href="Category.dc.html" style="text-decoration: none">Shop all</a> · Flower Candles</p>
+<p class="micro num" style="margin: 10px 0 18px; color: #EBC9BF">05 / 06</p>
+<h1 class="h1 fade" id="h-c" style="animation-delay: .2s; text-shadow: 0 6px 40px rgba(30,11,15,.45)">Flower <span class="script" style="font-size: 1.1em">Candles</span></h1>
+<div class="fade" style="animation-delay: .6s; display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-top: 22px">
+<p class="serif" style="margin: 0; max-width: 480px; font-size: 24px; line-height: 1.4; color: #F3E6E1">Hand-moulded rose, daisy, tulip, sunflower and peony candles, priced per flower. Mix them into a gift box.</p>
+<div class="hud" style="display: inline-grid; grid-template-columns: repeat(4, auto); padding: 0; background: rgba(30,11,15,.35)"><div style="padding: 16px 24px; "><span class="micro">Designs</span><span class="serif num" style="display: block; font-size: 26px; line-height: 1.2">5</span></div><div style="padding: 16px 24px; border-left: 1px solid rgba(244,237,231,.14)"><span class="micro">Sold</span><span class="serif num" style="display: block; font-size: 26px; line-height: 1.2">Per flower</span></div><div style="padding: 16px 24px; border-left: 1px solid rgba(244,237,231,.14)"><span class="micro">From</span><span class="serif num" style="display: block; font-size: 26px; line-height: 1.2">₹149</span></div><div style="padding: 16px 24px; border-left: 1px solid rgba(244,237,231,.14)"><span class="micro">Burn</span><span class="serif num" style="display: block; font-size: 26px; line-height: 1.2">2–5 hrs</span></div></div>
+</div></div></section>
+
+<section aria-label="Products"><div class="w" style="padding: 56px 0 110px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-bottom: 28px; margin-bottom: 40px; border-bottom: 1px solid rgba(244,237,231,.12)">
+<span class="micro" style="margin-right: 10px">Filter</span><button type="button" class="chip">Size ▾</button><button type="button" class="chip">Fragrance ▾</button><button type="button" class="chip">Price ▾</button><button type="button" class="chip on">In stock</button>
+<span class="micro num" style="margin-left: auto">5 designs</span><button type="button" class="chip">Sort: Featured ▾</button></div>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px 28px">
+<a href="P-rose-flower.dc.html" class="pc"><span class="ph" style="aspect-ratio: 4/5"><img src="/_blob/439247fb2107fd82b1be836ca98a8c45" alt="Heart Rose Flower Candle"></span><span class="nm">Heart Rose Flower Candle</span><span class="muted" style="font-size: 14px; margin-top: -6px">Per flower</span><span class="pr num">₹149</span></a><a href="P-daisy-flower.dc.html" class="pc"><span class="ph" style="aspect-ratio: 4/5"><img src="/_blob/b57f06f75726c671beca231bf59388fe" alt="Daisy Flower Candle"></span><span class="nm">Daisy Flower Candle</span><span class="muted" style="font-size: 14px; margin-top: -6px">Per flower</span><span class="pr num">₹149</span></a><a href="P-tulip-flower.dc.html" class="pc"><span class="ph" style="aspect-ratio: 4/5"><img src="/_blob/4c7b43cf1e75f88ba1f7bade8e86c674" alt="Tulip Flower Candle"></span><span class="nm">Tulip Flower Candle</span><span class="muted" style="font-size: 14px; margin-top: -6px">Per flower</span><span class="pr num">₹149</span></a><a href="P-sunflower-flower.dc.html" class="pc"><span class="ph" style="aspect-ratio: 4/5"><img src="/_blob/470a18073c8e101fee85836c52e36853" alt="Sunflower Flower Candle"></span><span class="nm">Sunflower Flower Candle</span><span class="muted" style="font-size: 14px; margin-top: -6px">Per flower</span><span class="pr num">₹149</span></a><a href="P-lily-flower.dc.html" class="pc"><span class="ph" style="aspect-ratio: 4/5"><img src="/_blob/1acc1bf9db8d396af09272eebec8ad0b" alt="Peony Flower Candle"></span><span class="nm">Peony Flower Candle</span><span class="muted" style="font-size: 14px; margin-top: -6px">Per flower</span><span class="pr num">₹199</span></a>
+<div class="hud" style="padding: 30px; align-self: start; display: flex; flex-direction: column; gap: 14px"><span class="micro">Gift it</span><h3 class="h3">Mix it in a <span class="script">box</span></h3><p class="muted" style="margin: 0; font-size: 15px">Every flower fits a box well. Mix roses, tulips and peonies with any other candle.</p><div style="display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid rgba(244,237,231,.14); border-radius: 18px"><div style="padding: 12px 14px; "><span class="serif num" style="font-size: 26px; display: block; line-height: 1.1">5</span><span class="micro num">₹1,250</span></div><div style="padding: 12px 14px; border-left: 1px solid rgba(244,237,231,.14)"><span class="serif num" style="font-size: 26px; display: block; line-height: 1.1">7</span><span class="micro num">₹2,000</span></div><div style="padding: 12px 14px; border-left: 1px solid rgba(244,237,231,.14)"><span class="serif num" style="font-size: 26px; display: block; line-height: 1.1">10</span><span class="micro num">₹3,000</span></div></div><a href="BuildBox.dc.html" class="btn pri">Build your own box</a></div>
+</div></div></section>
+
+<section class="room" style="background: none" aria-labelledby="h-more"><div class="bg mask-both" aria-hidden="true" style=""><img class="drift" src="/_blob/e3a00821278c9001dc2f288bfe03cbe3" alt="" style="filter: blur(26px) brightness(.34) saturate(1.1)"><span class="tint"></span><span class="vig"></span></div><div class="w" style="padding: 100px 0">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 48px"><div><p class="micro" style="margin: 0 0 18px">Keep browsing</p><h2 class="h2">Other <span class="script" style="font-size: 1.15em">collections</span></h2></div></div>
+<div class="p3" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px"><a href="Pillar.dc.html" class="t3" style="border-radius: 200px 200px 18px 18px"><div class="arch2"><img src="/_blob/e3a00821278c9001dc2f288bfe03cbe3" alt="Ribbed pillar candles tied with velvet ribbon"><div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,11,15,0) 50%, rgba(30,11,15,.85))"></div><span class="shine" aria-hidden="true"></span></div><span class="lift" style="position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; display: flex; flex-direction: column"><span class="serif" style="font-size: 24px; line-height: 1.15">Pillar &amp; Sculptural</span><span style="font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #EBC9BF; margin-top: 6px">Explore →</span></span></a><a href="Jars.dc.html" class="t3" style="border-radius: 200px 200px 18px 18px"><div class="arch2"><img src="/_blob/21937c63aa70e57879eab334a6350c53" alt="Amber glass jar candle, lit"><div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,11,15,0) 50%, rgba(30,11,15,.85))"></div><span class="shine" aria-hidden="true"></span></div><span class="lift" style="position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; display: flex; flex-direction: column"><span class="serif" style="font-size: 24px; line-height: 1.15">Jar Candles</span><span style="font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #EBC9BF; margin-top: 6px">Explore →</span></span></a><a href="Coconut.dc.html" class="t3" style="border-radius: 200px 200px 18px 18px"><div class="arch2"><img src="/_blob/715316cf49863739b809cf512ba06a38" alt="Coconut shell candle with dried rosebuds"><div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,11,15,0) 50%, rgba(30,11,15,.85))"></div><span class="shine" aria-hidden="true"></span></div><span class="lift" style="position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; display: flex; flex-direction: column"><span class="serif" style="font-size: 24px; line-height: 1.15">Coconut Shell</span><span style="font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #EBC9BF; margin-top: 6px">Explore →</span></span></a><a href="Urli.dc.html" class="t3" style="border-radius: 200px 200px 18px 18px"><div class="arch2"><img src="/_blob/a770569594da6284cb3e73c52eda8d96" alt="Scalloped urli candle with gold leaf"><div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,11,15,0) 50%, rgba(30,11,15,.85))"></div><span class="shine" aria-hidden="true"></span></div><span class="lift" style="position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; display: flex; flex-direction: column"><span class="serif" style="font-size: 24px; line-height: 1.15">Urli &amp; Centrepieces</span><span style="font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #EBC9BF; margin-top: 6px">Explore →</span></span></a><a href="Bouquets.dc.html" class="t3" style="border-radius: 200px 200px 18px 18px"><div class="arch2"><img src="/_blob/96db4030acbb27c3ed24cf527cd16abf" alt="Bouquet of pastel flower candles"><div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,11,15,0) 50%, rgba(30,11,15,.85))"></div><span class="shine" aria-hidden="true"></span></div><span class="lift" style="position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; display: flex; flex-direction: column"><span class="serif" style="font-size: 24px; line-height: 1.15">Candle Bouquets</span><span style="font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #EBC9BF; margin-top: 6px">Explore →</span></span></a></div>
+</div></section>
+<section style="position: relative" aria-label="Next: First design"><div class="w" style="padding: 40px 0 120px">
+<a href="P-rose-flower.dc.html" class="portal"><div class="bg"><img class="drift" src="/_blob/b6329e176aedfb13246a53494db2f32d" alt="" style="filter: brightness(.55)"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(30,11,15,.85), rgba(30,11,15,.15) 70%)"></div>
+<div style="position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding: 56px"><span class="micro">Continue · First design</span><span class="serif" style="font-size: 72px; line-height: 1; margin-top: 12px">Heart Rose <span class="script" style="font-size: 1.1em">Flower Candle</span></span><span class="muted" style="margin-top: 14px; max-width: 460px">A delicate rose-shaped candle, to gift on its own or add to a box.</span><span class="btn pri" style="align-self: flex-start; margin-top: 28px">Step inside →</span></div></a>
+</div></section>
+</main>
+<footer style="background: #140608; border-top: 1px solid rgba(244,237,231,.08)"><div class="w" style="padding: 80px 0 40px; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 48px">
+<div><img src="/_blob/198bda75a294fe7338b5dfefe48725fa" alt="The Calm Flame" width="137" height="120" style="display: block; height: 120px; width: auto"><p class="muted" style="margin: 14px 0 0; max-width: 300px; font-size: 15px">Hand-poured soy candles from our studio in Bengaluru.</p></div>
+<div><p class="micro" style="margin: 0 0 16px">Shop</p><div class="nav" style="display: flex; flex-direction: column; gap: 10px"><a href="Pillar.dc.html">Pillar &amp; Sculptural</a><a href="Jars.dc.html">Jar Candles</a><a href="Coconut.dc.html">Coconut Shell</a><a href="Urli.dc.html">Urli &amp; Centrepieces</a><a href="Flowers.dc.html">Flower Candles</a><a href="Bouquets.dc.html">Candle Bouquets</a><a href="BuildBox.dc.html">Build your own box</a></div></div>
+<div><p class="micro" style="margin: 0 0 16px">Help</p><div class="nav" style="display: flex; flex-direction: column; gap: 10px"><a href="Support.dc.html#track">Track an order</a><a href="Info.dc.html#s3">Shipping</a><a href="Info.dc.html#s4">Returns</a><a href="Info.dc.html#s2">Care guide</a><a href="Support.dc.html#contact">Contact</a><a href="Info.dc.html#s5">Privacy</a><a href="Info.dc.html#s6">Terms</a></div></div>
+<div><p class="micro" style="margin: 0 0 16px">Studio</p><p class="muted" style="margin: 0; font-size: 15px; line-height: 1.8">91 Prasiddhi Park Vista, Adde Vishwanathapura,<br>Hesaraghatta Hobli, Yelahanka, Bengaluru 561203<br>mail@thecalmflames.com<br>Phone / WhatsApp +91 96639 95025<br>Mon–Sat 10am–6pm · Sunday closed</p></div>
+</div><div class="w" style="padding: 22px 0 34px; border-top: 1px solid rgba(244,237,231,.08); display: flex; justify-content: space-between; font-size: 13px; color: #C9A396"><span>© The Calm Flame · Handmade in Bengaluru · GSTIN 29AMUPM3288N2ZU</span><span>Payments by Razorpay · Shipped with Shiprocket</span></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4081}}'>
+class Component extends DCLogic {
+
+renderVals() {
+const s = this.state || {};
+const mx = s.mx || 0, my = s.my || 0;
+const base = {
+menuOpen: !!s.menu, menuStr: s.menu ? 'true' : 'false', toggleMenu: () => this.setState({ menu: !s.menu }),
+par: 'translate3d(' + (mx * 14).toFixed(1) + 'px,' + (my * 10).toFixed(1) + 'px,0) rotateY(' + (mx * 6).toFixed(2) + 'deg)',
+parBack: 'translate3d(' + (mx * -22).toFixed(1) + 'px,' + (my * -12).toFixed(1) + 'px,0)',
+onMove: (e) => { const r = e.currentTarget.getBoundingClientRect(); const nx = ((e.clientX - r.left) / r.width) * 2 - 1; const ny = (((e.clientY - r.top) % 900) / 900) * 2 - 1; if (Math.abs(nx - mx) > 0.06 || Math.abs(ny - my) > 0.06) this.setState({ mx: nx, my: ny }); }
+};
+const inr = (n) => '₹' + n.toLocaleString('en-IN');
+
+const extra = {};
+return Object.assign(base, extra);
+}
+}
+</script>
+</body>
+</html>
