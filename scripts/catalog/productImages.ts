@@ -1,5 +1,5 @@
 /**
- * Which file in src/assets/images is each product's photo (first entry = main image, rest = gallery).
+ * Which file of the old static catalogue (removed from src/assets/images in Phase 4H2; see scripts/migrate-catalog.ts) is each product's photo (first entry = main image, rest = gallery).
  * Migration input only: the storefront reads `imageUrl` / `galleryImageUrls` from Firestore.
  */
 export const PRODUCT_IMAGE_FILES: Record<string, string[]> = {

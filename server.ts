@@ -29,7 +29,7 @@ import { expireStaleReservations, resolveMaxAgeMinutes } from './src/server/rese
 import { expireAbandonedOrders, resolveOrderMaxAgeMinutes } from './src/server/orderExpiry';
 import { getAuth as getAdminAuth } from 'firebase-admin/auth';
 import fs from 'fs';
-import { resolveMeta, injectMeta } from './src/server/seo';
+import { resolveMeta, injectMeta, backdropSrcsets } from './src/server/seo';
 import { redirectWwwToApex, noindexOutsidePublicHost, requestHost, isPublicHost, publicOrigin, robotsTxt, sitemapXml, sitemapEntries } from './src/server/siteIndex';
 import { getAdminApp } from './src/server/firestoreAdmin';
 import { getAdminDb, doc, getDoc, runTransaction } from './src/server/firestoreAdmin';
@@ -2216,6 +2216,13 @@ async function startServer() {
     // source (tsx server.ts) and from the bundled server (dist-server/server.js) in the container.
     const staticDir = process.env.STATIC_DIR || path.resolve(process.cwd(), 'dist');
     const template = fs.readFileSync(path.resolve(staticDir, 'index.html'), 'utf8');
+    // Phase 4H2: hashed backdrop files for the first-screen preload (missing manifest = no preload).
+    let backdrops = new Map<string, string>();
+    try {
+      backdrops = backdropSrcsets(JSON.parse(fs.readFileSync(path.resolve(staticDir, '.vite', 'manifest.json'), 'utf8')));
+    } catch {
+      console.warn('No Vite manifest: backdrop preloads are off.');
+    }
     // Gzip text responses; Vite's hashed /assets/* never change, so they cache for a year.
     app.use(compression());
     app.use('/assets', express.static(path.resolve(staticDir, 'assets'), { index: false, maxAge: '1y', immutable: true }));
@@ -2225,7 +2232,7 @@ async function startServer() {
       const meta = await resolveMeta(req.path);
       const origin = publicOrigin();
       res.status(meta.status).setHeader('Cache-Control', 'no-cache');
-      res.type('html').send(injectMeta(template, meta, { canonicalUrl: origin ? origin + (req.path === '/' ? '/' : req.path.replace(/\/+$/, '')) : undefined }));
+      res.type('html').send(injectMeta(template, meta, { backdrops, canonicalUrl: origin ? origin + (req.path === '/' ? '/' : req.path.replace(/\/+$/, '')) : undefined }));
     });
   } else {
     const { createServer: createViteServer } = await import('vite');

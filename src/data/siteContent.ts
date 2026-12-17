@@ -1,8 +1,9 @@
 /**
  * Decorative brand artwork bundled with the site (CLAUDE.md issue 5: these stay bundled).
  * Not product photos: product, collection, scent and occasion images come from Firestore/Storage.
- * The home hero uses HERO_ASSET.
+ * Phase 4H2: backdrops are responsive AVIF/WebP/JPEG (src/storefront/lib/backdrops.generated.ts).
  */
-import lotusUrliImg from '../assets/images/lotus_urli_1791107260236.jpg';
+import { BACKDROPS } from '../storefront/lib/backdrops.generated';
 
-export const HERO_ASSET = lotusUrliImg;
+/** The home hero (also the sign-in page backdrop). */
+export const HERO_ASSET = BACKDROPS.lotusUrli;

@@ -18,6 +18,7 @@ import {
 } from '../../lib/storefront';
 import { paths } from '../../lib/routes';
 import { HERO_ASSET } from '../../data/siteContent';
+import { Picture } from '../components/Picture';
 import { useDocumentMeta, usePointerParallax } from '../hooks/useMotion';
 import { usePage, usePublishedPages } from '../hooks/usePages';
 import { ArchTile, OccasionTile, ScentChip } from '../components/Tiles';
@@ -63,7 +64,7 @@ export const HomePage: React.FC = () => {
       {/* Hero */}
       <section ref={hero.ref} className="hero" style={{ minHeight: 'min(920px, 100svh)' }} aria-label="Welcome">
         <div className="hero-media" style={{ transform: `translate3d(${(hero.pos.x * -30).toFixed(1)}px, ${(hero.pos.y * -30).toFixed(1)}px, 0)` }}>
-          <img className="drift" src={HERO_ASSET} alt="" style={{ objectPosition: '50% 40%' }} />
+          <Picture image={HERO_ASSET} eager className="drift" style={{ objectPosition: '50% 40%' }} />
         </div>
         <div className="hero-fade" aria-hidden="true" style={{ background: 'linear-gradient(90deg, rgba(20,8,11,.72) 0%, rgba(20,8,11,.45) 55%, rgba(20,8,11,.12) 100%), linear-gradient(180deg, rgba(20,8,11,.55) 0%, rgba(20,8,11,.5) 35%, rgba(20,8,11,.55) 60%, rgba(30,11,15,.88) 85%, rgba(30,11,15,1) 100%)' }} />
         <div className="wrap" style={{ position: 'relative', zIndex: 10, minHeight: 'min(920px, 100svh)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', paddingTop: 150, paddingBottom: 200 }}>
@@ -147,7 +148,7 @@ export const HomePage: React.FC = () => {
         <section className="wrap" style={{ paddingBottom: 110 }}>
           <div className="glass" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 40, padding: 'clamp(28px, 4vw, 56px)', background: 'linear-gradient(135deg, rgba(123,30,46,.55), rgba(92,22,34,.25))' }}>
             <div className="box-stack" aria-hidden="true" style={{ flex: '1 1 420px', minWidth: 0 }}>
-              {boxProducts.map((p, i) => <img key={p.id} className={`b${i + 1}`} src={p.image} alt="" />)}
+              {boxProducts.map((p, i) => <img key={p.id} className={`b${i + 1}`} src={p.image} alt="" loading="lazy" decoding="async" />)}
             </div>
             <div style={{ flex: '1 1 380px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
               <p className="eyebrow" style={{ margin: 0 }}>Build a Box</p>

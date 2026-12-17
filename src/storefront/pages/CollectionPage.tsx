@@ -1,7 +1,8 @@
 import { Portal } from '../components/Room';
 import { fragranceOptions, formatInr as _formatInr } from '../../lib/storefront';
 import { useStoreSettings } from '../../context/StoreSettingsContext';
-import shopBackdrop from '../../assets/backdrops/x029.jpg';
+import { BACKDROPS } from '../lib/backdrops.generated';
+const shopBackdrop = BACKDROPS.x029;
 import React, { useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { useCatalog } from '../../context/CatalogContext';

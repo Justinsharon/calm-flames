@@ -140,3 +140,39 @@ describe('launch pack box rules (real launch-pack/box.json)', () => {
     expect(JSON.parse(fs.readFileSync('launch-pack/box.json', 'utf8')).pricing).toBe('flat');
   });
 });
+
+describe('4H2 responsive backdrops', () => {
+  it('builds srcsets from the Vite manifest and preloads only the page backdrop', async () => {
+    const { backdropSrcsets, injectMeta } = await import('../server/seo');
+    const map = backdropSrcsets({
+      '_b.js': { file: 'assets/b.js', assets: ['assets/x029-640-AbC1.avif', 'assets/x029-1200-dEf2.avif', 'assets/x029-640-zz.webp', 'assets/lotus-urli-640-q_1.avif'] }
+    });
+    expect(map.get('x029')).toBe('/assets/x029-640-AbC1.avif 640w, /assets/x029-1200-dEf2.avif 1200w');
+    expect(map.get('lotus-urli')).toBe('/assets/lotus-urli-640-q_1.avif 640w');
+    const html = injectMeta('<html><head><title>x</title></head></html>', { status: 200, title: 't', description: 'd', backdrop: 'x029' } as any, { backdrops: map });
+    expect(html).toContain('rel="preload" as="image" type="image/avif"');
+    expect(html).toContain('imagesrcset="/assets/x029-640-AbC1.avif 640w, /assets/x029-1200-dEf2.avif 1200w"');
+    expect(html.match(/rel="preload" as="image"/g)).toHaveLength(1);
+    const none = injectMeta('<html><head><title>x</title></head></html>', { status: 200, title: 't', description: 'd' }, { backdrops: map });
+    expect(none).not.toContain('type="image/avif"');
+  });
+
+  it('every generated backdrop stays within 180 KB at its widest', async () => {
+    const fs = await import('fs');
+    const path = await import('path');
+    const dir = path.resolve(__dirname, '../assets/backdrops');
+    const files = fs.readdirSync(dir);
+    const widest = new Map<string, number>();
+    for (const f of files) {
+      const m = /^(.+)-(\d+)\.(avif|webp|jpg)$/.exec(f);
+      if (!m) continue;
+      const k = `${m[1]}.${m[3]}`;
+      widest.set(k, Math.max(widest.get(k) ?? 0, Number(m[2])));
+    }
+    expect(widest.size).toBe(15);
+    for (const [k, w] of widest) {
+      const [name, ext] = k.split('.');
+      expect(fs.statSync(path.join(dir, `${name}-${w}.${ext}`)).size).toBeLessThanOrEqual(180 * 1024);
+    }
+  });
+});

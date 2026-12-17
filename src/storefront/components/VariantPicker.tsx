@@ -77,7 +77,7 @@ export const VariantPicker: React.FC<{ product: Product; value: VariantChoice; o
           <div role="group" aria-label={p.optionLabel} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {options.map((o) => (
               <button key={o} type="button" aria-pressed={value.option === o} className={`chip${value.option === o ? ' on' : ''}`} onClick={() => onChange(keepFragrance(p, { ...value, option: o }))}>
-                {p.optionImages?.[o] && <img src={p.optionImages[o]} alt="" style={{ width: 22, height: 22, borderRadius: 11, objectFit: 'cover' }} />}
+                {p.optionImages?.[o] && <img src={p.optionImages[o]} alt="" loading="lazy" style={{ width: 22, height: 22, borderRadius: 11, objectFit: 'cover' }} />}
                 {o}
               </button>
             ))}

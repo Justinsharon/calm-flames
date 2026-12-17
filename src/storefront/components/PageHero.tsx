@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router';
 import { usePointerParallax } from '../hooks/useMotion';
+import { Picture } from './Picture';
+import type { ImageSource } from '../lib/backdrops';
 
 export interface Crumb {
   label: string;
@@ -12,7 +14,7 @@ export interface Crumb {
  * serif title with one script word, one-line sub. Without a photo, a plain wine glow is used.
  */
 export const PageHero: React.FC<{
-  image?: string;
+  image?: ImageSource;
   crumbs?: Crumb[];
   eyebrow?: string;
   title: React.ReactNode;
@@ -25,7 +27,7 @@ export const PageHero: React.FC<{
     <section ref={ref} className="hero" style={{ minHeight }}>
       {image ? (
         <div className="hero-media" style={{ transform: `translate3d(${(pos.x * -24).toFixed(1)}px, ${(pos.y * -24).toFixed(1)}px, 0)` }}>
-          <img className="drift" src={image} alt="" />
+          <Picture image={image} eager className="drift" />
         </div>
       ) : (
         <div className="hero-plain" aria-hidden="true" />
