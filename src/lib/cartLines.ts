@@ -1,7 +1,8 @@
 /**
  * Cart lines as sent to the server (/api/cart/quote, /api/orders/create). Shared by client and
  * server. A box is ONE line holding its size, chosen candles, ribbon, add-ons and note; the
- * server re-validates and prices it (the client never sends a price).
+ * server re-validates and prices it (the client never sends a price). Box pricing is flat: the
+ * box size price is the whole price of the filled box.
  */
 export interface ProductLineInput {
   kind?: 'product';
@@ -20,6 +21,8 @@ export interface BoxLineInput {
   productIds: string[];
   /** Same length as productIds: the variant of each candle (for products with variants). */
   variantIds?: (string | null)[];
+  /** Same length as productIds: optional fragrance per candle, from that product's own list. */
+  fragrances?: (string | null)[];
   ribbon?: string;
   addOns?: string[];
   message?: string;
@@ -34,10 +37,17 @@ export const MAX_MESSAGE = 300;
 
 export const isBoxLine = (l: CartLineInput): l is BoxLineInput => (l as BoxLineInput).kind === 'box';
 
+/** One box slot as text: product, variant and fragrance. */
+function boxSlotKey(l: BoxLineInput, i: number): string {
+  const v = l.variantIds?.[i];
+  const f = l.fragrances?.[i];
+  return `${l.productIds[i]}${v ? `/${v}` : ''}${f ? `~${f}` : ''}`;
+}
+
 /** Stable key for a line (same box contents = same line). */
 export function lineKey(l: CartLineInput): string {
   if (!isBoxLine(l)) return `p:${l.productId}${l.variantId ? `:${l.variantId}` : ''}${l.fragrance ? `:${l.fragrance}` : ''}`;
-  const items = l.productIds.map((id, i) => `${id}${l.variantIds?.[i] ? `/${l.variantIds[i]}` : ''}`);
+  const items = l.productIds.map((_, i) => boxSlotKey(l, i));
   return `b:${l.boxSize}:${items.sort().join(',')}:${l.ribbon || ''}:${[...(l.addOns || [])].sort().join(',')}:${l.message || ''}`;
 }
 
@@ -49,7 +59,7 @@ export function normalizeLines(lines: CartLineInput[]): unknown[] {
         ? {
             kind: 'box',
             boxSize: l.boxSize,
-            productIds: l.productIds.map((id, i) => `${id}${l.variantIds?.[i] ? `/${l.variantIds[i]}` : ''}`).sort(),
+            productIds: l.productIds.map((_, i) => boxSlotKey(l, i)).sort(),
             ribbon: l.ribbon || '',
             addOns: [...(l.addOns || [])].sort(),
             message: (l.message || '').trim(),

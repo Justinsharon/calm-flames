@@ -24,7 +24,7 @@ import { clientFor, deleteClientApps } from './clientApps';
 
 const ADMIN = { uid: 'admin-uid', email: 'owner@example.com', admin: true };
 const CUSTOMER = { uid: 'cust-uid', email: 'buyer@example.com' };
-const PHOTO = path.resolve(__dirname, '../../assets/images/peony_bloom_candle_1791107531344.jpg');
+const PHOTO = path.resolve(__dirname, '../fixtures/photo.jpg');
 const customer = { fullName: 'T', email: 't@example.com', phone: '9876543210', addressLine1: 'x', city: 'y', state: 'z', pincode: '400001' };
 
 async function seedUsers() {
@@ -224,10 +224,10 @@ describe('admin editor services under the rules', () => {
     const admin = clientFor(ADMIN);
     await updateProductDetails('p1', {
       collection: 'floral-bouquets', scentFamily: 'floral', notes: { top: ['rose'], heart: [], base: [] }, burnTimeHours: 12, weightGrams: null,
-      sizeCm: null, ingredients: 'soy', shortDescription: null, description: 'Desc', badges: ['new'], occasions: ['birthday'], boxEligible: true, mrp: null
+      sizeCm: null, ingredients: 'soy', shortDescription: null, description: 'Desc', badges: ['new'], occasions: ['birthday'], boxEligible: true, boxSize: 'Small', mrp: null
     }, ['Grounded', 'limited'], admin);
     const p = (await getData('products', 'p1'))!;
-    expect(p).toMatchObject({ collection: 'floral-bouquets', tags: ['Grounded', 'new'], burnTimeHours: 12, boxEligible: true });
+    expect(p).toMatchObject({ collection: 'floral-bouquets', tags: ['Grounded', 'new'], burnTimeHours: 12, boxEligible: true, boxSize: 'Small' });
     expect('weightGrams' in p).toBe(false);
 
     await setProductImages('p1', ['https://b', 'https://a'], admin);

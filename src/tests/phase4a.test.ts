@@ -153,7 +153,7 @@ describe('product mapping of Phase 4a fields (backwards compatible)', () => {
   it('product-details and taxonomy validation', () => {
     const base = {
       collection: null, scentFamily: null, notes: null, burnTimeHours: null, weightGrams: null, sizeCm: null,
-      ingredients: null, shortDescription: null, description: null, badges: [], occasions: [], boxEligible: false, mrp: null
+      ingredients: null, shortDescription: null, description: null, badges: [], occasions: [], boxEligible: false, boxSize: null, mrp: null
     };
     expect(validateProductDetails(base)).toBeNull();
     expect(validateProductDetails({ ...base, scentFamily: 'Earthy' })).toBeNull(); // legacy label kept

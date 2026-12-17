@@ -5,7 +5,10 @@
  */
 export interface BoxSize {
   count: number;
+  /** Price of the whole filled box (flat; the candles inside are not charged on top). */
   price: number;
+  /** Optional display name, e.g. "Petite box" (owner-entered). */
+  name?: string;
 }
 export interface BoxAddOn {
   name: string;
@@ -39,7 +42,9 @@ export function parseStoreSettings(raw: unknown): StoreSettings {
   if (isMoney(r.codMaxOrder) && r.codMaxOrder > 0) out.codMaxOrder = r.codMaxOrder;
   const b = r.buildABox;
   if (b && typeof b === 'object' && Array.isArray(b.sizes)) {
-    const sizes = b.sizes.filter((s: any) => s && isPositiveInt(s.count) && isMoney(s.price) && s.price > 0);
+    const sizes: BoxSize[] = b.sizes
+      .filter((s: any) => s && isPositiveInt(s.count) && isMoney(s.price) && s.price > 0)
+      .map((s: any) => ({ count: s.count, price: s.price, ...(typeof s.name === 'string' && s.name.trim() ? { name: s.name.trim().slice(0, 40) } : {}) }));
     if (sizes.length > 0 && sizes.length === b.sizes.length) {
       const ribbons = Array.isArray(b.ribbons) ? b.ribbons.filter((x: any) => typeof x === 'string' && x.trim()) : [];
       const addOns = Array.isArray(b.addOns)

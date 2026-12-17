@@ -202,6 +202,7 @@ export async function updateProductDetails(
     tags: [...legacyTags, ...u.badges],
     occasions: u.occasions,
     boxEligible: u.boxEligible,
+    boxSize: u.boxSize?.trim() || null,
     mrp: orDelete(u.mrp),
     updatedAt: new Date().toISOString()
   });

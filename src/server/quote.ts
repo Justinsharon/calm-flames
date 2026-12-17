@@ -24,14 +24,39 @@ const variantLabel = (p: Product, v: ProductVariant) => `${p.name} (${[v.size, v
  * valid, priced variantId, and a fragrance from the variant's (or product's) list when it has one.
  * The client's price, if any, is never read.
  */
-/** Box candles: a priced variant is required for products with variants; no fragrance choice. */
-function resolveVariantNoFragrance(p: Product, variantId: unknown) {
+/**
+ * Phase 4H2: one box slot. The product must be in boxes (`boxSize` set by the owner); with
+ * variants, the chosen variant must be at that size and its option one of the product's options.
+ * Fragrance is optional and, when given, must be from that variant's (or product's) own list.
+ * The slot is not priced: the box size price is the whole price of the filled box.
+ */
+export function resolveBoxSlot(
+  p: Product,
+  variantId: unknown,
+  fragrance: unknown
+): { ok: true; variant?: ProductVariant; fragrance: string | null } | QuoteError {
+  const boxSize = typeof p.boxSize === 'string' && p.boxSize.trim() ? p.boxSize.trim() : null;
+  if (!boxSize) return fail(`${p.name} cannot go in a gift box.`);
   const variants = p.variants || [];
-  if (typeof variantId !== 'string' || !variantId) return fail(`Choose a size${p.optionLabel ? ` and ${p.optionLabel.toLowerCase()}` : ''} for ${p.name}.`);
+  const f = typeof fragrance === 'string' ? fragrance.trim() : '';
+  if (fragrance !== undefined && fragrance !== null && typeof fragrance !== 'string') return fail('Invalid gift box contents.');
+  if (variants.length === 0) {
+    if (variantId !== undefined && variantId !== null && variantId !== '') return fail(`That option of ${p.name} is not available.`);
+    if (f) {
+      if (!(p.fragrances || []).includes(f)) return fail(`That fragrance is not available for ${p.name}.`);
+    }
+    return { ok: true, fragrance: f || null };
+  }
+  if (typeof variantId !== 'string' || !variantId) return fail(`Choose ${p.optionLabel ? `a ${p.optionLabel.toLowerCase()}` : 'an option'} for ${p.name}.`);
   const v = variants.find((x) => x.id === variantId);
   if (!v) return fail(`That option of ${p.name} is not available.`);
+  if (v.size !== boxSize) return fail(`${p.name} goes in a gift box only at ${boxSize}.`);
+  if (v.option !== null && !(p.options || []).includes(v.option)) return fail(`That option of ${p.name} is not available.`);
   if (v.price === null || !(v.price > 0)) return fail(`${variantLabel(p, v)} does not have a price yet and cannot be ordered.`);
-  return { ok: true as const, unitPrice: v.price, variant: v, fragrance: null };
+  if (f) {
+    if (!allowedFragrances(p, v).includes(f)) return fail(`That fragrance is not available for ${variantLabel(p, v)}.`);
+  }
+  return { ok: true, variant: v, fragrance: f || null };
 }
 
 export function resolveVariant(
@@ -79,7 +104,7 @@ export interface PricedBoxLine {
   kind: 'box';
   boxSize: number;
   boxPrice: number;
-  contents: { productId: string; productName: string; unitPrice: number; variantId?: string; size?: string; option?: string | null }[];
+  contents: { productId: string; productName: string; variantId?: string; size?: string; option?: string | null; fragrance?: string | null }[];
   ribbon: string;
   addOns: { name: string; price: number }[];
   message: string;
@@ -160,18 +185,20 @@ export function priceCart(
         return fail(`A box of ${size.count} needs exactly ${size.count} candles.`);
       }
       const contents: PricedBoxLine['contents'] = [];
-      if (l.variantIds !== undefined && (!Array.isArray(l.variantIds) || l.variantIds.length !== l.productIds.length)) {
-        return fail('Invalid gift box contents.');
-      }
+      const perSlot = (v: unknown) => v === undefined || (Array.isArray(v) && v.length === l.productIds.length);
+      if (!perSlot(l.variantIds) || !perSlot(l.fragrances)) return fail('Invalid gift box contents.');
       for (const [i, id] of (l.productIds as unknown[]).entries()) {
         const p = typeof id === 'string' ? catalog.get(id.trim()) : undefined;
         const bad = checkSellable(p, id, opts.checkStock);
         if (bad) return bad;
-        if (p!.boxEligible !== true) return fail(`${p!.name} cannot go in a gift box.`);
-        // Box candles have no fragrance choice; with variants, the size/option is required.
-        const r = (p!.variants || []).length ? resolveVariantNoFragrance(p!, l.variantIds?.[i]) : resolveVariant(p!, undefined, undefined);
+        const r = resolveBoxSlot(p!, l.variantIds?.[i], l.fragrances?.[i]);
         if (!r.ok) return r;
-        contents.push({ productId: p!.id, productName: p!.name, unitPrice: r.unitPrice, ...(r.variant ? { variantId: r.variant.id, size: r.variant.size, option: r.variant.option } : {}) });
+        contents.push({
+          productId: p!.id,
+          productName: p!.name,
+          ...(r.variant ? { variantId: r.variant.id, size: r.variant.size, option: r.variant.option } : {}),
+          ...(r.fragrance ? { fragrance: r.fragrance } : {})
+        });
         want(p!.id, l.quantity);
       }
       let ribbon = '';
@@ -190,7 +217,9 @@ export function priceCart(
       const message = typeof l.message === 'string' ? l.message.trim() : '';
       if (l.message !== undefined && typeof l.message !== 'string') return fail('Invalid gift message.');
       if (message.length > MAX_MESSAGE) return fail(`Gift messages can be up to ${MAX_MESSAGE} characters.`);
-      const unitPrice = size.price + contents.reduce((s, c) => s + c.unitPrice, 0) + addOns.reduce((s, a) => s + a.price, 0);
+      // Flat pricing (owner rule): the size price is the whole filled box;
+      // the candles inside are not charged on top. Add-ons (if the owner configured any) are extra.
+      const unitPrice = size.price + addOns.reduce((s, a) => s + a.price, 0);
       const totalPrice = unitPrice * l.quantity;
       subtotal += totalPrice;
       lines.push({ kind: 'box', boxSize: size.count, boxPrice: size.price, contents, ribbon, addOns, message, quantity: l.quantity, unitPrice, totalPrice });

@@ -49,6 +49,7 @@ import {
 import { sortProducts } from '../../context/CatalogContext';
 import { ProductPhotosEditor } from './ProductPhotosEditor';
 import { VariantsEditor } from './VariantsEditor';
+import { sizesOf } from '../../lib/variants';
 import { ProductDetailsFields, detailsFormFromProduct, detailsUpdateFromForm, type DetailsForm } from './ProductDetailsFields';
 import { TaxonomyEditor } from './TaxonomyEditor';
 import { StoreSettingsEditor } from './StoreSettingsEditor';
@@ -801,7 +802,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                         />
                       </div>
 
-                      {detailsForm && <ProductDetailsFields form={detailsForm} onChange={setDetailsForm} />}
+                      {detailsForm && <ProductDetailsFields form={detailsForm} onChange={setDetailsForm} sizes={sizesOf((products.find((p) => p.id === editingProduct.id) || editingProduct).variants || [])} />}
 
                       <VariantsEditor product={products.find((p) => p.id === editingProduct.id) || editingProduct} onMessage={(m) => setFeedback(m)} />
 

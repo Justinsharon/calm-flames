@@ -24,7 +24,7 @@ const COD = { codEnabled: true, codFee: 49, codMaxOrder: 3000 };
 
 async function seedProduct(id: string, price: number, stock: number, extra: Record<string, any> = {}) {
   const db = getAdminDb();
-  await db.collection('products').doc(id).set({ id, slug: id, name: id, price, priceStatus: price > 0 ? 'active' : 'missing', isActive: true, isHistorical: false, boxEligible: true, categories: [], moods: [],
+  await db.collection('products').doc(id).set({ id, slug: id, name: id, price, priceStatus: price > 0 ? 'active' : 'missing', isActive: true, isHistorical: false, boxEligible: true, boxSize: 'One candle', categories: [], moods: [],
     inStock: stock > 0, inventoryStatus: stock > 0 ? 'in_stock' : 'out_of_stock', availableStock: stock, ...extra });
   await db.collection('inventory').doc(id).set({ productId: id, quantity: stock, availableQuantity: stock, reservedQuantity: 0, inStock: stock > 0, status: stock > 0 ? 'in_stock' : 'out_of_stock' });
 }
@@ -32,7 +32,7 @@ async function seedShop(settings: Record<string, any> = {}) {
   await seedStoreSettings({ ...TEST_SHIPPING, buildABox: BOX, ...COD, ...settings });
   await seedProduct('laddoo', 450, 5);
   await seedProduct('modak', 650, 5);
-  await seedProduct('urli', 2450, 5, { boxEligible: false });
+  await seedProduct('urli', 2450, 5, { boxEligible: false, boxSize: null });
 }
 
 let keySeq = 0;
@@ -87,9 +87,10 @@ describe('cart quote with and without settings/store', () => {
     await seedShop();
     const res = await quote({ items: [{ productId: 'laddoo', quantity: 1 }, box3] });
     expect(res.status).toBe(200);
-    const boxUnit = 450 + 450 + 450 + 650 + 99;
+    const boxUnit = 450 + 99; // flat: the size price is the whole box (+ add-on)
     expect(res.body.items.map((l: any) => l.totalPrice)).toEqual([450, boxUnit]);
-    expect(res.body).toMatchObject({ subtotal: 450 + boxUnit, shipping: 0, total: 450 + boxUnit, cod: { available: true, fee: 49 }, checkoutEnabled: true });
+    // below the free-shipping threshold now that the box is flat-priced
+    expect(res.body).toMatchObject({ subtotal: 450 + boxUnit, shipping: 99, total: 450 + boxUnit + 99, cod: { available: true, fee: 49 }, checkoutEnabled: true });
     // owner changes a price: the very next quote uses it
     await getAdminDb().collection('products').doc('laddoo').update({ price: 500 });
     expect((await quote({ items: [{ productId: 'laddoo', quantity: 1 }] })).body).toMatchObject({ subtotal: 500, shipping: 99, total: 599, amountToFreeShipping: 1000 });
@@ -110,7 +111,7 @@ describe('box orders reserve every candle inside', () => {
     expect(res.status).toBe(200);
     const o = await getData('orders', res.body.orderNumber);
     expect(o!.lines[0]).toMatchObject({ kind: 'box', boxSize: 3, boxPrice: 450, ribbon: 'Gold', message: 'Happy Diwali', addOns: [{ name: 'Matchbox', price: 99 }] });
-    expect(o!.subtotal).toBe(2099 + 650);
+    expect(o!.subtotal).toBe(450 + 99 + 650);
     expect(o!.giftMessage).toBe('With love');
     expect(await inv('laddoo')).toMatchObject({ availableQuantity: 3, reservedQuantity: 2 });
     expect(await inv('modak')).toMatchObject({ availableQuantity: 3, reservedQuantity: 2 });

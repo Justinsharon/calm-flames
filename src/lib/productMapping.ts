@@ -78,6 +78,8 @@ export interface ProductDoc {
   images?: string[];
   occasions?: OccasionSlug[];
   boxEligible?: boolean;
+  /** Phase 4H2: size this product goes into gift boxes at (null = not in boxes). */
+  boxSize?: string | null;
   /** Printed MRP (optional). Never used as the selling price. */
   mrp?: number;
   createdAt?: string;
@@ -188,6 +190,7 @@ export function productFromDoc(id: string, d: Record<string, any>): Product {
     images: gallery,
     occasions,
     boxEligible: d.boxEligible === true,
+    boxSize: typeof d.boxSize === 'string' && d.boxSize.trim() ? d.boxSize.trim().slice(0, 60) : null,
     mrp,
     // Phase 4G
     optionLabel: parseOptionLabel(d.optionLabel),
