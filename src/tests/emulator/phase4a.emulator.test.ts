@@ -157,13 +157,13 @@ describe('import-catalog (Firestore + Storage emulators)', () => {
 
 // ===========================================================================
 describe('taxonomy seed (create-only)', () => {
-  it('creates 16 docs once and never overwrites owner edits', async () => {
+  it('creates 17 docs once and never overwrites owner edits', async () => {
     const first = await seedTaxonomy(getAdminDb());
-    expect(first.created).toHaveLength(16);
+    expect(first.created).toHaveLength(17);
     await getAdminDb().collection('collections').doc('jar-candles').update({ name: 'Owner Name', description: 'Edited' });
     const second = await seedTaxonomy(getAdminDb());
     expect(second.created).toHaveLength(0);
-    expect(second.existing).toHaveLength(16);
+    expect(second.existing).toHaveLength(17);
     expect(await getData('collections', 'jar-candles')).toMatchObject({ name: 'Owner Name', description: 'Edited' });
     expect(await getData('scentFamilies', 'spicy-resinous')).toMatchObject({ name: 'Spicy & Resinous', description: '', headerImage: '' });
   });

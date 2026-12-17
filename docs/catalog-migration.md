@@ -169,3 +169,48 @@ then edit names, descriptions and header images in Admin → Collections & Scent
 ```bash
 npm run seed:taxonomy
 ```
+
+# Launch pack (Phase 4G): sizes × options, reviews, journal, info pages
+
+The owner's approved launch catalogue lives in the repo under `launch-pack/` (the owner's source
+assets: `catalogue.json`, `content/`, `images/`, `design/`). The live site **never** serves files from
+there: the importer copies every photo it needs into Firebase Storage, and the folder is excluded from
+the Docker build context and from the app bundle.
+
+## What it writes
+
+| Firestore / Storage | From | Notes |
+|---|---|---|
+| `products/{id}` | `catalogue.json` products + variants | `optionLabel` (Colour, Glass, Design, Message card or none), `options`, `fragrances`, `cutoutImage`, `optionImages` {option → URL}, `images` (gallery), `variants` [{id, size, option, price, weight, burnTime, image, fragrances}]. `price` = lowest priced variant; `priceStatus` = `missing` when no variant has a price (the 4 bouquets). |
+| Storage `products/<id>/<file>` | `images/` | Re-uses an object whose MD5 already matches. |
+| `inventory/{id}` | stock 100 (owner decision) | **Only created when missing**; a re-run never resets stock or reservations. |
+| `collections/{slug}` | collection names | Create-only (`Candle Bouquets` → `floral-bouquets`, new `flower-candles`). |
+| `reviews/owner-import-<id>` | `content/reviews.json` | Approved owner-imported testimonials (`source: 'owner-import'`, `productIds`, no star rating). |
+| `pages/{slug}` | `content/journal.json`, `content/info-pages.json` | Published; HTML converted to the site's safe Markdown; journal hero images go to Storage `pages/<slug>/`. |
+
+## Run it
+
+Same credentials as the migration above. Dry run first (prints what it would write, writes nothing):
+
+```bash
+npm run import:launch-pack
+```
+
+Then write:
+
+```bash
+npm run import:launch-pack -- --apply
+```
+
+Run the apply once more: every line should say `create 0 · update 0` and images `upload 0`.
+
+The owner reviews need one composite index (`productIds` array-contains + `status`). Deploy it with
+the rules (step 7 above), using the same deploy config:
+
+```bash
+npx firebase-tools deploy --only firestore:indexes --config firebase.deploy.json --project groovy-patrol-413416
+```
+
+After the import, edit prices, options, fragrances and per-option photos in **Admin → Products →
+edit → Sizes × options**. An empty variant price means "Price coming soon": that size/option cannot
+be bought, and the server refuses it at checkout.
