@@ -19,7 +19,8 @@
     "seed:taxonomy": "tsx scripts/seed-taxonomy.ts",
     "import:catalog": "tsx scripts/import-catalog.ts",
     "migrate:coupons": "tsx scripts/migrate-coupons.ts",
-    "golive:check": "tsx scripts/golive-check.ts"
+    "golive:check": "tsx scripts/golive-check.ts",
+    "import:launch-pack": "tsx scripts/import-launch-pack.ts"
   },
   "dependencies": {
     "dotenv": "^17.2.3",
