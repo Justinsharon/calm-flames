@@ -48,6 +48,7 @@ import {
 } from '../../services/adminCatalogService';
 import { sortProducts } from '../../context/CatalogContext';
 import { ProductPhotosEditor } from './ProductPhotosEditor';
+import { VariantsEditor } from './VariantsEditor';
 import { ProductDetailsFields, detailsFormFromProduct, detailsUpdateFromForm, type DetailsForm } from './ProductDetailsFields';
 import { TaxonomyEditor } from './TaxonomyEditor';
 import { StoreSettingsEditor } from './StoreSettingsEditor';
@@ -232,11 +233,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
     e.preventDefault();
     if (!editingProduct) return;
 
+    // With variants, the card price is derived from them (Sizes × options below), never typed here.
+    const live = products.find((p) => p.id === editingProduct.id) || editingProduct;
+    const hasVariants = (live.variants || []).length > 0;
     const commercial = {
       name: editForm.name,
       tagline: editForm.tagline,
-      price: Number(editForm.price),
-      priceStatus: editForm.priceStatus,
+      price: hasVariants ? live.price : Number(editForm.price),
+      priceStatus: hasVariants ? live.priceStatus : editForm.priceStatus,
       isActive: editForm.isActive,
       sortOrder: Number(editForm.sortOrder)
     };
@@ -725,6 +729,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                             min={0}
                             step="1"
                             value={editForm.price}
+                            disabled={(editingProduct.variants || []).length > 0}
+                            title={(editingProduct.variants || []).length > 0 ? 'Set prices per size and option in "Sizes × options" below.' : undefined}
                             onChange={(e) => setEditForm({ ...editForm, price: Number(e.target.value) })}
                             className="w-full px-3 py-2 rounded-xl border border-[#DBC4A9] bg-white text-xs text-[#1F1B18]"
                           />
@@ -796,6 +802,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                       </div>
 
                       {detailsForm && <ProductDetailsFields form={detailsForm} onChange={setDetailsForm} />}
+
+                      <VariantsEditor product={products.find((p) => p.id === editingProduct.id) || editingProduct} onMessage={(m) => setFeedback(m)} />
 
                       {editError && (
                         <p role="alert" className="text-[11px] text-rose-700">{editError}</p>

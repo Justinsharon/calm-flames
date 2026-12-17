@@ -3,6 +3,7 @@
  * Every write lands in Firestore `products` / `inventory` or Storage `products/`, which the
  * storefront listens to in realtime, so changes appear without a redeploy.
  */
+import { type OptionLabel, type ProductVariant, lowestVariantPrice, validateVariants } from '../lib/variants';
 import { collection, deleteField, doc, onSnapshot, runTransaction, setDoc, updateDoc, type Firestore } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes, type FirebaseStorage } from 'firebase/storage';
 import { db as appDb, storage as appStorage } from '../lib/firebase';
@@ -264,4 +265,42 @@ export async function saveStoreSettings(s: StoreSettings, { db } = defaultDeps()
   if (err) throw new Error(err);
   const clean = parseStoreSettings(s);
   await setDoc(doc(db, 'settings', 'store'), { ...clean, updatedAt: new Date().toISOString() });
+}
+
+// ---- Phase 4G: sizes × options ----
+export interface VariantsUpdate {
+  optionLabel: OptionLabel;
+  options: string[];
+  fragrances: string[];
+  optionImages: Record<string, string>;
+  variants: ProductVariant[];
+}
+
+/**
+ * Save a product's options, fragrances and variant table. The card price is recomputed here
+ * (lowest priced variant; none priced = 'missing'), so it can never disagree with the variants.
+ */
+export async function saveProductVariants(productId: string, u: VariantsUpdate, { db } = defaultDeps()): Promise<{ price: number; priceStatus: 'active' | 'missing' }> {
+  const options = [...new Set(u.options.map((o) => o.trim()).filter(Boolean))];
+  const err = validateVariants(u.variants, options);
+  if (err) throw new Error(err);
+  const price = lowestVariantPrice(u.variants);
+  const priceStatus = price > 0 ? 'active' : 'missing';
+  const optionImages = Object.fromEntries(Object.entries(u.optionImages).filter(([k, v]) => options.includes(k) && v));
+  await updateDoc(doc(db, 'products', productId), {
+    optionLabel: options.length ? u.optionLabel : null,
+    options,
+    fragrances: [...new Set(u.fragrances.map((f) => f.trim()).filter(Boolean))],
+    optionImages,
+    variants: u.variants.map((v) => ({ ...v, option: v.option || null, price: v.price ?? null, fragrances: v.fragrances && v.fragrances.length ? v.fragrances : null })),
+    price,
+    priceStatus,
+    updatedAt: new Date().toISOString()
+  });
+  return { price, priceStatus };
+}
+
+/** Upload one option's image (e.g. the Ivory colour); returns its URL for the variant table. */
+export async function uploadOptionImage(productId: string, file: PhotoFile, { storage } = defaultDeps()): Promise<string> {
+  return uploadOne(storage, productId, file);
 }
