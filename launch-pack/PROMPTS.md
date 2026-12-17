@@ -2,7 +2,7 @@
 
 Run these in Claude Code **in order**, one branch and one PR each. After each PR, send me the PR link and I review it before you merge. Every prompt ends with `npm run lint && npm test && npm run build`.
 
-**Before prompt 1:** unzip `calm-flames-launch-pack.zip` into the repo root as `launch-pack/` (so you have `launch-pack/catalogue.json`, `launch-pack/content/`, `launch-pack/design/`, `launch-pack/images/`).
+**No zip needed:** the launch pack is already on GitHub, on branch `launch-pack` (folder `launch-pack/`: catalogue.json, content/, design/, images/). Prompt 1 starts from that branch; each later prompt starts from main after the previous PR is merged.
 
 Scope agreed with the owner for launch:
 - The 4 bouquets launch as "Price coming soon" and can't be bought.
@@ -14,16 +14,17 @@ Scope agreed with the owner for launch:
 ## Prompt 1 · Phase 4G: catalogue with sizes × colours (branch `phase-4g-variants`)
 
 ```
+First: git fetch origin && git checkout -b phase-4g-variants origin/launch-pack (the launch pack is committed there).
 Read CLAUDE.md first and follow its hard rules (no hard-coded prices or images; Firestore `products` is the single source of truth; checkout stays disabled; no secrets in code).
 
-Context: the owner approved a redesigned storefront. Its data is in launch-pack/ (unzipped in the repo root):
+Context: the owner approved a redesigned storefront. Its data is in launch-pack/ in the repo root:
 - launch-pack/catalogue.json: 28 products and 136 variants. Each variant = size × option (colour, glass or design) with its own price (₹ incl. GST), weight, burn time and image file. Variants with price null are unpriced (the 4 bouquets).
 - launch-pack/images/: every product photo, cut-out and colour image the catalogue names.
 - launch-pack/content/reviews.json (30 owner-approved customer reviews, each with productIds), journal.json (10 articles), info-pages.json (Our story, contact, FAQ, shipping, returns, privacy, terms, corporate gifting).
 - launch-pack/design/: the approved wireframe boards (*.dc.html), DESIGN.md and blob-map.json (maps each /_blob/<id> used in the boards to a file in launch-pack/images).
 
 Do this:
-1. Git: add `launch-pack/images/` to .gitignore (photos go to Firebase Storage, not git). Commit the rest of launch-pack/.
+1. Git: launch-pack/ (including images/) stays committed as the owner's source assets; the live site serves photos from Firebase Storage, never from launch-pack/. Make sure launch-pack/ is excluded from the Docker build context and the client bundle.
 2. Data model (src/types, Firestore): products get `optionLabel` ('Colour' | 'Glass' | 'Design' | null), `options: string[]`, `fragrances: string[]`, `cutoutImage`, `optionImages: Record<option, url>`, `galleryImages: string[]`, and `variants: {id, size, option|null, price|null, weight, burnTime, image}[]`. Keep `price` = lowest priced variant (for cards) and `priceStatus` = 'missing' when no variant is priced. Stock: 100 per product at launch (owner decision); keep using the existing inventory/reservation logic per product.
 3. Script `scripts/import-launch-pack.ts` (npm run import:launch-pack, dry run by default, `--apply` writes): uploads the images to Storage under products/<id>/, writes products + variants, sets stock 100, imports reviews into the existing reviews system as approved owner-imported testimonials (keep their productIds; source 'owner-import'), journal articles and info pages into the existing `pages` collection as published docs. Idempotent: running twice changes nothing. It prints a report of what it would write.
 4. Pricing on the server: cart lines carry `variantId` (+ chosen fragrance). src/server/quote.ts prices every line from the variant in Firestore and ignores any client price. Refuse: unknown variant, unpriced variant, inactive product, fragrance not in the product's list. Orders save size, option, fragrance and variant id on each line; confirmation emails and admin show them.
