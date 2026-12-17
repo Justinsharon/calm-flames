@@ -73,7 +73,7 @@ Tests: component tests for variant selection (price/image/callouts), heart toggl
 ## Prompt 3 · Phase 4I: Shiprocket (branch `phase-4i-shiprocket`)
 
 ```
-Read CLAUDE.md and the plan below. Checkout stays disabled. Secrets only from env vars (Secret Manager): SHIPROCKET_EMAIL, SHIPROCKET_PASSWORD, SHIPROCKET_WEBHOOK_TOKEN. All optional: without them the site works and shipping falls back to the current manual tracking-link flow.
+Read CLAUDE.md and the plan below. Checkout stays disabled. Secrets only from env vars (Secret Manager): SHIPROCKET_EMAIL, SHIPROCKET_PASSWORD, SHIPROCKET_WEBHOOK_TOKEN (already created in Secret Manager under exactly these names, without a _PROD suffix, and readable by the runtime account). Shiprocket has no test mode, so in docs/deploy.md mount them on the PRODUCTION service only, never on staging. All optional: without them the site works and shipping falls back to the current manual tracking-link flow. Note: the owner uses live Razorpay keys only (RAZORPAY_KEY_ID_PROD / RAZORPAY_KEY_SECRET_PROD); staging has no Razorpay keys, so checkout there stays 'Opening soon'.
 
 Build src/server/shiprocket.ts (base https://apiv2.shiprocket.in/v1/external):
 - getToken(): POST /auth/login, cache in Firestore system/shiprocket {token, issuedAt}; refresh after 8 days or on any 401.
