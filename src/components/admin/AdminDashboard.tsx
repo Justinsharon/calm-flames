@@ -1085,16 +1085,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                       {reviews.map((rev) => (
                         <tr key={rev.id} className="hover:bg-[#FAF7F2] transition-colors">
                           <td className="py-3 px-4 font-bold text-[#1F1B18] capitalize">
-                            {rev.productId.replace(/-/g, ' ')}
+                            {(rev.productId || '').replace(/-/g, ' ')}
                           </td>
                           <td className="py-3 px-4 text-[#4A2F22]">
                             <p className="font-semibold">{rev.authorName}</p>
-                            <span className="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Verified buyer</span>
+                            <span className="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">{rev.source === 'owner-import' ? 'Owner-imported' : 'Verified buyer'}</span>
                           </td>
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-1 text-amber-500 font-bold font-sans">
                               <Star className="w-3.5 h-3.5 fill-current" />
-                              <span>{rev.rating}.0</span>
+                              <span>{typeof rev.rating === 'number' ? `${rev.rating}.0` : '—'}</span>
                             </div>
                           </td>
                           <td className="py-3 px-4 max-w-xs text-[#65412E]">
