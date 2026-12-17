@@ -122,3 +122,12 @@ describe('gift box helpers', () => {
     expect(burnRange(['5–7 hrs', '15–17 hrs'])).toBe('5–17 hrs');
   });
 });
+
+describe('product page LCP preload', () => {
+  it('matches the image the stage shows first and is injected into the HTML', async () => {
+    const { productStageImage, injectMeta } = await import('../server/seo');
+    expect(productStageImage(pillar)).toBe(stageImage(pillar, initialChoice(pillar)));
+    const html = injectMeta('<html><head><title>x</title></head></html>', { status: 200, title: 't', description: 'd', preload: 'https://x/y.png' });
+    expect(html).toContain('<link rel="preload" as="image" href="https://x/y.png" fetchpriority="high" />');
+  });
+});
