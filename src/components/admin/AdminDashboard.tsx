@@ -240,7 +240,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
       name: editForm.name,
       tagline: editForm.tagline,
       price: hasVariants ? live.price : Number(editForm.price),
-      priceStatus: hasVariants ? live.priceStatus : editForm.priceStatus,
+      priceStatus: hasVariants ? (live.priceStatus === 'active' ? 'active' : 'missing') : editForm.priceStatus,
       isActive: editForm.isActive,
       sortOrder: Number(editForm.sortOrder)
     };
