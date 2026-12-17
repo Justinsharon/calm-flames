@@ -126,7 +126,7 @@ export const HomePage: React.FC = () => {
       {liveCollections.length > 0 && (
         <section className="wrap" style={{ paddingTop: 120, paddingBottom: 100 }}>
           <SectionHead center eyebrow="Shop by collection" before="Our" script="Collections" />
-          <div className="p3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 26 }}>
+          <div className="p3 arch-row">
             {liveCollections.map((c) => (
               <ArchTile key={c.slug} to={paths.collection(c.slug)} name={c.name} image={tileImage(c, inCollection(products, c.slug))} />
             ))}
