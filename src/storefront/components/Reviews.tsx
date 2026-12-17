@@ -32,19 +32,20 @@ export const ProductReviews: React.FC<{ productId: string }> = ({ productId }) =
   }, [user, productId]);
 
   if (reviews.length === 0 && eligible !== 'can' && state !== 'sent') return null;
-  const avg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
+  const rated = reviews.filter((r) => typeof r.rating === 'number');
+  const avg = rated.length ? rated.reduce((s, r) => s + (r.rating as number), 0) / rated.length : 0;
 
   return (
     <section className="wrap" style={{ paddingTop: 60 }} aria-label="Reviews">
-      <SectionHead eyebrow={reviews.length ? `${avg.toFixed(1)} · ${reviews.length} review${reviews.length === 1 ? '' : 's'}` : undefined} before="Kind" script="words" />
+      <SectionHead eyebrow={reviews.length ? `${rated.length ? `${avg.toFixed(1)} · ` : ''}${reviews.length} review${reviews.length === 1 ? '' : 's'}` : undefined} before="Kind" script="words" />
       {reviews.length > 0 && (
         <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 24px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
           {reviews.map((r) => (
             <li key={r.id} className="glass" style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <Stars n={r.rating} />
+              {typeof r.rating === 'number' && <Stars n={r.rating} />}
               {r.title && <strong>{r.title}</strong>}
               <p style={{ margin: 0 }}>{r.body}</p>
-              <span style={{ fontSize: 13, color: 'var(--color-taupe)' }}>{r.authorName} · Verified buyer</span>
+              <span style={{ fontSize: 13, color: 'var(--color-taupe)' }}>{[r.authorName, r.city].filter(Boolean).join(', ')}{r.source === 'owner-import' ? '' : ' · Verified buyer'}</span>
             </li>
           ))}
         </ul>

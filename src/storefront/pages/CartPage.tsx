@@ -7,6 +7,7 @@ import { useTaxonomy } from '../../context/TaxonomyContext';
 import { canAddToCart, formatInr, productSubtitle, relatedProducts } from '../../lib/storefront';
 import { paths } from '../../lib/routes';
 import { MAX_BOX_QTY, MAX_MESSAGE } from '../../lib/cartLines';
+import { variantDetail } from '../../lib/lineDetail';
 import { useDocumentMeta } from '../hooks/useMotion';
 import { ProductGrid } from '../components/ProductCard';
 import { Button, ButtonLink, QtyStepper, SectionHead } from '../components/ui';
@@ -21,11 +22,13 @@ export function shippingMessage(subtotal: number, threshold: number | null): { t
 const Line: React.FC<{ line: CartLine; total?: number; familyNames: Record<string, string> }> = ({ line, total, familyNames }) => {
   const { setQuantity, removeLine } = useCart();
   const title = line.kind === 'box' ? `Gift box of ${line.input.boxSize}` : line.product.name;
-  const image = line.kind === 'box' ? line.products.find((p) => p.image)?.image : line.product.image;
+  const image = line.kind === 'box' ? line.products.find((p) => p.image)?.image : line.variant?.image || line.product.image;
   const sub =
     line.kind === 'box'
       ? [line.products.map((p) => p.name).join(', '), line.input.ribbon && `${line.input.ribbon} ribbon`, ...(line.input.addOns || [])].filter(Boolean).join(' · ')
-      : productSubtitle(line.product, line.product.scentFamilySlug ? familyNames[line.product.scentFamilySlug] : undefined);
+      : line.variant
+        ? variantDetail({ size: line.variant.size, option: line.variant.option, fragrance: (line.input as { fragrance?: string }).fragrance })
+        : productSubtitle(line.product, line.product.scentFamilySlug ? familyNames[line.product.scentFamilySlug] : undefined);
   const max = line.kind === 'box' ? MAX_BOX_QTY : typeof line.product.availableStock === 'number' && line.product.availableStock > 0 ? Math.min(100, line.product.availableStock) : 100;
   return (
     <li className="glass cart-line">

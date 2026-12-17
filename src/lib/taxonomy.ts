@@ -9,7 +9,8 @@ export const COLLECTION_SLUGS = [
   'jar-candles',
   'coconut-shell',
   'urli-centrepieces',
-  'floral-bouquets'
+  'floral-bouquets',
+  'flower-candles'
 ] as const;
 export type CollectionSlug = (typeof COLLECTION_SLUGS)[number];
 
@@ -56,7 +57,8 @@ export const TAXONOMY_SEED_NAMES: Record<TaxonomyKind, Record<string, string>> =
     'jar-candles': 'Jar Candles',
     'coconut-shell': 'Coconut Shell',
     'urli-centrepieces': 'Urli Centrepieces',
-    'floral-bouquets': 'Floral Bouquets'
+    'floral-bouquets': 'Floral Bouquets',
+    'flower-candles': 'Flower Candles'
   },
   scentFamilies: {
     'indian-botanical': 'Indian Botanical',

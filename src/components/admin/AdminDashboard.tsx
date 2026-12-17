@@ -48,11 +48,13 @@ import {
 } from '../../services/adminCatalogService';
 import { sortProducts } from '../../context/CatalogContext';
 import { ProductPhotosEditor } from './ProductPhotosEditor';
+import { VariantsEditor } from './VariantsEditor';
 import { ProductDetailsFields, detailsFormFromProduct, detailsUpdateFromForm, type DetailsForm } from './ProductDetailsFields';
 import { TaxonomyEditor } from './TaxonomyEditor';
 import { StoreSettingsEditor } from './StoreSettingsEditor';
 import { PagesEditor } from './PagesEditor';
 import { CouponsEditor } from './CouponsEditor';
+import { variantDetail } from '../../lib/lineDetail';
 import { SupportEditor } from './SupportEditor';
 import { validateProductDetails } from '../../lib/adminValidation';
 import { Product, OrderRecord } from '../../types';
@@ -231,11 +233,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
     e.preventDefault();
     if (!editingProduct) return;
 
+    // With variants, the card price is derived from them (Sizes × options below), never typed here.
+    const live = products.find((p) => p.id === editingProduct.id) || editingProduct;
+    const hasVariants = (live.variants || []).length > 0;
     const commercial = {
       name: editForm.name,
       tagline: editForm.tagline,
-      price: Number(editForm.price),
-      priceStatus: editForm.priceStatus,
+      price: hasVariants ? live.price : Number(editForm.price),
+      priceStatus: hasVariants ? (live.priceStatus === 'active' ? 'active' : 'missing') : editForm.priceStatus,
       isActive: editForm.isActive,
       sortOrder: Number(editForm.sortOrder)
     };
@@ -608,6 +613,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                       <div key={idx} className="flex justify-between gap-4 text-xs text-[#65412E]">
                         <span>
                           {l.quantity} &times; {l.kind === 'box' ? `Gift box of ${l.boxSize}` : l.productName || l.productId}
+                          {l.kind !== 'box' && variantDetail(l) && <span className="block text-[10px] text-[#79716B]">{variantDetail(l)}</span>}
                           {l.kind === 'box' && (
                             <span className="block text-[10px] text-[#79716B]">
                               {[(l.contents || []).map((c: any) => c.productName).join(', '), l.ribbon && `${l.ribbon} ribbon`, ...(l.addOns || []).map((a: any) => a.name)].filter(Boolean).join(' · ')}
@@ -723,6 +729,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                             min={0}
                             step="1"
                             value={editForm.price}
+                            disabled={(editingProduct.variants || []).length > 0}
+                            title={(editingProduct.variants || []).length > 0 ? 'Set prices per size and option in "Sizes × options" below.' : undefined}
                             onChange={(e) => setEditForm({ ...editForm, price: Number(e.target.value) })}
                             className="w-full px-3 py-2 rounded-xl border border-[#DBC4A9] bg-white text-xs text-[#1F1B18]"
                           />
@@ -794,6 +802,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                       </div>
 
                       {detailsForm && <ProductDetailsFields form={detailsForm} onChange={setDetailsForm} />}
+
+                      <VariantsEditor product={products.find((p) => p.id === editingProduct.id) || editingProduct} onMessage={(m) => setFeedback(m)} />
 
                       {editError && (
                         <p role="alert" className="text-[11px] text-rose-700">{editError}</p>
@@ -1083,16 +1093,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                       {reviews.map((rev) => (
                         <tr key={rev.id} className="hover:bg-[#FAF7F2] transition-colors">
                           <td className="py-3 px-4 font-bold text-[#1F1B18] capitalize">
-                            {rev.productId.replace(/-/g, ' ')}
+                            {(rev.productId || '').replace(/-/g, ' ')}
                           </td>
                           <td className="py-3 px-4 text-[#4A2F22]">
                             <p className="font-semibold">{rev.authorName}</p>
-                            <span className="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Verified buyer</span>
+                            <span className="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">{rev.source === 'owner-import' ? 'Owner-imported' : 'Verified buyer'}</span>
                           </td>
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-1 text-amber-500 font-bold font-sans">
                               <Star className="w-3.5 h-3.5 fill-current" />
-                              <span>{rev.rating}.0</span>
+                              <span>{typeof rev.rating === 'number' ? `${rev.rating}.0` : '—'}</span>
                             </div>
                           </td>
                           <td className="py-3 px-4 max-w-xs text-[#65412E]">

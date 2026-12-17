@@ -61,7 +61,7 @@ service cloud.firestore {
 
     // Taxonomy slugs (keep in sync with src/lib/taxonomy.ts)
     function collectionSlugs() {
-      return ['pillar-sculptural', 'jar-candles', 'coconut-shell', 'urli-centrepieces', 'floral-bouquets'];
+      return ['pillar-sculptural', 'jar-candles', 'coconut-shell', 'urli-centrepieces', 'floral-bouquets', 'flower-candles'];
     }
     function scentFamilySlugs() {
       return ['indian-botanical', 'floral', 'gourmand', 'spicy-resinous', 'luxury-woody', 'fresh-citrus'];
@@ -100,7 +100,17 @@ service cloud.firestore {
         && optStringList(d, 'tags', 30)
         && (!('occasions' in d) || (d.occasions is list && d.occasions.hasOnly(occasionSlugs())))
         && (!('boxEligible' in d) || d.boxEligible is bool)
-        && optNumber(d, 'mrp');
+        && optNumber(d, 'mrp')
+        // Phase 4G: sizes × options. Per-variant fields are checked by the admin editor and the
+        // server (which prices only from these docs); rules bound their shape and size.
+        && (!('optionLabel' in d) || d.optionLabel == null || d.optionLabel in ['Colour', 'Glass', 'Design', 'Message card'])
+        && optStringList(d, 'options', 20)
+        && optStringList(d, 'fragrances', 40)
+        && optString(d, 'cutoutImage', 1000)
+        && (!('optionImages' in d) || (d.optionImages is map && d.optionImages.size() <= 20))
+        && (!('variants' in d) || (d.variants is list && d.variants.size() <= 80))
+        // With variants, the card price must be one of them (lowest priced; 0 when none is priced).
+        && (!('variants' in d) || d.variants.size() == 0 || d.priceStatus == 'missing' || d.price > 0);
     }
 
     function isValidTaxonomy(d, slug) {

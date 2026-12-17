@@ -53,7 +53,7 @@
 .sf .chip-scent .dot { width: 56px; height: 56px; flex: none; border-radius: 28px; object-fit: cover; box-shadow: 0 10px 24px rgba(0,0,0,.45); background: var(--color-ink-2); }
 .sf .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(244,237,231,.2); background: rgba(244,237,231,.05); color: var(--color-ivory); font: inherit; font-size: 13px; letter-spacing: .06em; cursor: pointer; text-decoration: none; transition: background .25s, border-color .25s; }
 .sf .chip:hover { background: rgba(244,237,231,.12); border-color: rgba(244,237,231,.45); color: #fff; }
-.sf .chip.on { background: var(--color-ivory); color: var(--color-wine-deep); border-color: var(--color-ivory); }
+.sf .chip.on, .sf .chip.on:hover { background: var(--color-ivory); color: var(--color-wine-deep); border-color: var(--color-ivory); }
 .sf select.chip { appearance: none; -webkit-appearance: none; padding-right: 34px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
 .sf select.chip option { background: var(--color-ink-2); color: var(--color-ivory); }
 

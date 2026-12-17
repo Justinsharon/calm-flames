@@ -9,6 +9,7 @@ import { useDocumentMeta } from '../hooks/useMotion';
 import { payWithRazorpay, type RazorpayMethod } from '../lib/razorpay';
 import { Button, ButtonLink } from '../components/ui';
 import { useAuth } from '../../context/AuthContext';
+import { variantDetail } from '../../lib/lineDetail';
 import { getAddresses, saveAddress } from '../../services/accountService';
 
 type Pay = RazorpayMethod | 'cod';
@@ -343,14 +344,15 @@ export const CheckoutPage: React.FC = () => {
           <p className="eyebrow" style={{ margin: 0 }}>Order summary</p>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
             {lines.map((l, i) => {
-              const img = l.kind === 'box' ? l.products.find((p) => p.image)?.image : l.product.image;
+              const img = l.kind === 'box' ? l.products.find((p) => p.image)?.image : l.variant?.image || l.product.image;
               const name = l.kind === 'box' ? `Gift box of ${l.input.boxSize}` : l.product.name;
+              const detail = l.kind === 'product' && l.variant ? variantDetail({ size: l.variant.size, option: l.variant.option, fragrance: (l.input as { fragrance?: string }).fragrance }) : '';
               return (
                 <li key={l.key} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   {img ? <img src={img} alt="" style={{ width: 52, height: 52, borderRadius: 12, objectFit: 'cover', flex: 'none' }} /> : <span style={{ width: 52, height: 52, borderRadius: 12, background: 'var(--color-ink-2)', flex: 'none' }} />}
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span className="serif" style={{ display: 'block', fontSize: 18, lineHeight: 1.2 }}>{name}</span>
-                    <span style={{ fontSize: 13, color: 'var(--color-muted)' }}>Qty {l.quantity}</span>
+                    <span style={{ fontSize: 13, color: 'var(--color-muted)' }}>{detail ? `${detail} · ` : ''}Qty {l.quantity}</span>
                   </span>
                   <span>{quote?.items[i] ? formatInr(quote.items[i].totalPrice) : '…'}</span>
                 </li>

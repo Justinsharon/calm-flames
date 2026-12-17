@@ -11,7 +11,10 @@ export interface ProductReview {
   productId: string;
   customerId: string;
   authorName: string;
-  rating: number;
+  /** Owner-imported testimonials have no star rating. */
+  rating?: number;
+  city?: string;
+  source?: 'owner-import';
   title?: string;
   body: string;
   status: ReviewStatus;
@@ -23,7 +26,9 @@ const fromDoc = (id: string, d: any): ProductReview => ({
   productId: d.productId,
   customerId: d.customerId,
   authorName: d.authorName,
-  rating: d.rating,
+  rating: typeof d.rating === 'number' ? d.rating : undefined,
+  city: typeof d.city === 'string' ? d.city : undefined,
+  source: d.source === 'owner-import' ? 'owner-import' : undefined,
   title: d.title,
   body: d.body,
   status: d.status,
@@ -32,9 +37,19 @@ const fromDoc = (id: string, d: any): ProductReview => ({
 
 export const reviewId = (uid: string, productId: string) => `${uid}_${productId}`;
 
+/**
+ * Approved reviews of a product: verified-buyer reviews (productId) and owner-imported
+ * testimonials, which can name several products (productIds).
+ */
 export async function getApprovedReviews(productId: string, db: Firestore = appDb as Firestore): Promise<ProductReview[]> {
-  const snap = await getDocs(query(collection(db, 'reviews'), where('productId', '==', productId), where('status', '==', 'approved')));
-  return snap.docs.map((d) => fromDoc(d.id, d.data())).sort((a, b) => (b.createdAt > a.createdAt ? 1 : -1));
+  const col = collection(db, 'reviews');
+  const [one, many] = await Promise.all([
+    getDocs(query(col, where('productId', '==', productId), where('status', '==', 'approved'))),
+    getDocs(query(col, where('productIds', 'array-contains', productId), where('status', '==', 'approved')))
+  ]);
+  const byId = new Map<string, ProductReview>();
+  for (const d of [...one.docs, ...many.docs]) byId.set(d.id, fromDoc(d.id, d.data()));
+  return [...byId.values()].sort((a, b) => (b.createdAt > a.createdAt ? 1 : -1));
 }
 
 /** Can this signed-in customer review the product (bought it, not reviewed yet)? */

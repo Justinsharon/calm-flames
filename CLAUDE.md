@@ -23,7 +23,8 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
 4. ~~Server validates prices against the static catalogue.~~ Fixed in Phase 3 (`src/server/catalogService.ts`).
 5. ~~Product images bundled; admin cannot upload photos.~~ Fixed in Phase 3 (Storage + admin upload).
    One image stays bundled as the decorative home hero (`src/data/siteContent.ts`).
-6. 33 of 37 products unpriced (owner to fill in Firebase).
+6. 33 of 37 products unpriced (owner to fill in Firebase). Phase 4G: the launch pack prices 24 of 28 products;
+   the 4 bouquets launch as "Price coming soon" (owner decision).
 7. ~~`App.tsx` seeds the catalogue on every visitor load.~~ Fixed in Phase 3 (`scripts/migrate-catalog.ts`).
 8. ~~Phase 1.2.2 gaps (payment.failed amount/currency, orphan mapping, unfenced fallback writes).~~ Fixed in
    Phase 2; re-verified in Phase 4f: missing amount/currency → Razorpay API check or reconciliation
@@ -81,6 +82,14 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
   (everything else `noindex`; www → apex 301). Emails once per order: confirmation, `ORDER_NOTIFY_EMAIL` alert,
   "shipped" on the first tracking link (`POST /api/admin/orders/:id/tracking`). Support photos are uploaded
   through the server with a one-time ticket (`POST /api/support/:id/photo`); clients cannot write `support/`.
+- **Phase 4G — Catalogue with sizes × options (on `phase-4g-variants`):** products carry `optionLabel`
+  ('Colour' | 'Glass' | 'Design' | 'Message card' | null), `options`, `fragrances`, `cutoutImage`, `optionImages`
+  {option → URL}, `images` (gallery → `galleryImages`) and `variants` [{id, size, option, price|null, weight,
+  burnTime, image, fragrances?}] (`src/lib/variants.ts`). `price` = lowest priced variant, `priceStatus` =
+  'missing' when none is priced (never typed by hand for variant products). Cart lines carry `variantId` +
+  `fragrance`; `src/server/quote.ts` prices from the variant only and refuses unknown/unpriced variants and
+  fragrances outside the variant's (or product's) list. Stock stays per product. Owner assets in `launch-pack/`
+  (never served; excluded from Docker and the bundle) are imported with `npm run import:launch-pack`.
 - **Phase 4 — Go live:** owner enters prices/photos/settings in Firebase; owner sets Razorpay env vars +
   webhook; test payment; enable checkout; deploy to Cloud Run; point thecalmflames.com.
 - **Later:** UI polish.
@@ -95,6 +104,8 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
   (steps: `docs/catalog-migration.md`) · Rules deploy uses `firebase.deploy.json` (named database)
 - Catalogue import: `npm run import:catalog -- <file.xlsx|.csv> [--photos <dir>] [--apply]` (dry run by default)
 - Taxonomy seed (create-only): `npm run seed:taxonomy`
+- Launch pack import: `npm run import:launch-pack [-- --apply]` (dry run by default; idempotent; stock 100 only for new
+  inventory) · steps in `docs/catalog-migration.md`
 - Go-live readiness (read-only): `npm run golive:check [-- --url https://…]`
 - Maintenance sweep: `npm run expire-reservations` (also `POST /api/admin/maintenance/expire-reservations`)
 - Real checkout additionally requires `CHECKOUT_ENABLED=true` (Phase 4 only) and shipping set in `settings/store`.

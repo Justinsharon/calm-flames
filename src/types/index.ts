@@ -130,6 +130,13 @@ export interface Product {
   occasions?: import('../lib/taxonomy').OccasionSlug[];
   boxEligible?: boolean;
   mrp?: number;
+  // ---- Phase 4G: sizes × options (see src/lib/variants.ts) ----
+  optionLabel?: import('../lib/variants').OptionLabel;
+  options?: string[];
+  fragrances?: string[];
+  cutoutImage?: string;
+  optionImages?: Record<string, string>;
+  variants?: import('../lib/variants').ProductVariant[];
 }
 
 export interface BrandCategoryItem {
@@ -191,7 +198,7 @@ export interface OrderRecord {
   paymentStatus: PaymentStatus;
   fulfillmentStatus?: string;
   /** Priced lines as stored by the server (products and gift boxes). */
-  lines?: { kind: 'product' | 'box'; productId?: string; productName?: string; boxSize?: number; contents?: { productName: string }[]; ribbon?: string; addOns?: { name: string }[]; message?: string; quantity: number; totalPrice: number }[];
+  lines?: { kind: 'product' | 'box'; productId?: string; productName?: string; variantId?: string; size?: string; option?: string | null; fragrance?: string | null; boxSize?: number; contents?: { productName: string }[]; ribbon?: string; addOns?: { name: string }[]; message?: string; quantity: number; totalPrice: number }[];
   giftMessage?: string | null;
   codFee?: number;
   trackingUrl?: string | null;
