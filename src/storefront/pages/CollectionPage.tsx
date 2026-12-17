@@ -1,3 +1,7 @@
+import { Portal } from '../components/Room';
+import { fragranceOptions, formatInr as _formatInr } from '../../lib/storefront';
+import { useStoreSettings } from '../../context/StoreSettingsContext';
+import shopBackdrop from '../../assets/backdrops/x029.jpg';
 import React, { useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { useCatalog } from '../../context/CatalogContext';
@@ -17,7 +21,7 @@ import { useDocumentMeta } from '../hooks/useMotion';
 import { PageHero, HeroTitle } from '../components/PageHero';
 import { ProductGrid } from '../components/ProductCard';
 import { ArchTile } from '../components/Tiles';
-import { EmptyNote, SectionHead } from '../components/ui';
+import { ButtonLink, EmptyNote, SectionHead } from '../components/ui';
 import { NotFoundPage } from './NotFoundPage';
 
 const SORTS: { id: SortKey; label: string }[] = [
@@ -34,15 +38,28 @@ export function splitTitle(name: string): { before?: string; script: string } {
   return { before: words.slice(0, -1).join(' '), script: words[words.length - 1] };
 }
 
-export const CollectionPage: React.FC = () => {
+/** /collections/:slug, and /shop (every active product) with `all`. */
+export const CollectionPage: React.FC<{ all?: boolean }> = ({ all: shopAll = false }) => {
   const { slug = '' } = useParams();
   const { products, loading } = useCatalog();
   const { collections, scentFamilies } = useTaxonomy();
   const [params, setParams] = useSearchParams();
-  const collection = collections.find((c) => c.slug === slug);
-  useDocumentMeta(collection ? `${collection.name} collection` : 'Page not found', collection?.description);
+  const { buildABox } = useStoreSettings();
+  const formatInr = _formatInr;
+  const found = collections.find((c) => c.slug === slug);
+  const collection = shopAll ? { slug: '', name: 'Shop all', description: 'Every candle we pour, from pillars to bouquets.', sortOrder: 0 } : found;
+  useDocumentMeta(shopAll ? 'Shop all candles' : collection ? `${collection.name} collection` : 'Page not found', collection?.description);
 
-  const all = useMemo(() => inCollection(products, slug), [products, slug]);
+  const all = useMemo(() => (shopAll ? products.filter((p) => p.isActive !== false && !p.isHistorical) : inCollection(products, slug)), [products, slug, shopAll]);
+  const fragrances = fragranceOptions(all);
+  const priced = all.filter((p) => p.price > 0).map((p) => p.price);
+  const burns = all.flatMap((p) => (p.variants || []).map((v) => v.burnTime)).filter(Boolean);
+  const stats = [
+    { label: 'Designs', value: String(all.length) },
+    sizeOptions(all).length ? { label: 'Sizes', value: String(sizeOptions(all).length) } : null,
+    priced.length ? { label: 'From', value: formatInr(Math.min(...priced)) } : null,
+    burns.length ? { label: 'Burn', value: burnRange(burns) } : null
+  ].filter(Boolean) as { label: string; value: string }[];
   const buckets = useMemo(() => priceBuckets(all), [all]);
   const families = scentFamilies.filter((f) => inScentFamily(all, f.slug).length > 0);
   const sizes = sizeOptions(all);
@@ -50,12 +67,15 @@ export const CollectionPage: React.FC = () => {
     price: params.get('price') || undefined,
     scentFamily: params.get('scent') || undefined,
     size: params.get('size') || undefined,
+    fragrance: params.get('fragrance') || undefined,
     inStock: params.get('stock') === '1',
     sort: (params.get('sort') as SortKey) || 'featured'
   };
   const shown = filterAndSort(all, filters, buckets);
   const familyNames = Object.fromEntries(scentFamilies.map((f) => [f.slug, f.name]));
   const others = withProducts(collections, products, inCollection).filter((c) => c.slug !== slug);
+  const nextCol = others[0];
+  const nextProduct = nextCol ? inCollection(products, nextCol.slug)[0] : undefined;
 
   const set = (key: string, value?: string) => {
     const next = new URLSearchParams(params);
@@ -70,13 +90,23 @@ export const CollectionPage: React.FC = () => {
   return (
     <>
       <PageHero
-        image={tileImage(collection, all)}
-        crumbs={[{ label: 'Home', to: paths.home() }, { label: 'Collections' }, { label: collection.name }]}
-        eyebrow={`Collection${all.length ? ` · ${all.length} piece${all.length === 1 ? '' : 's'}` : ''}`}
+        image={shopAll ? shopBackdrop : tileImage(collection as any, all)}
+        crumbs={[{ label: 'Home', to: paths.home() }, ...(shopAll ? [{ label: 'Shop all' }] : [{ label: 'Shop all', to: paths.shop() }, { label: collection.name }])]}
         title={<HeroTitle before={t.before} script={t.script} />}
         sub={collection.description || undefined}
         minHeight={560}
-      />
+      >
+        {stats.length > 0 && (
+          <div className="hud-row hud fade-in" style={{ marginTop: 28, maxWidth: 560, animationDelay: '.8s' }} aria-label="About this collection">
+            {stats.map((x) => (
+              <div key={x.label}>
+                <span className="micro" style={{ margin: 0 }}>{x.label}</span>
+                <span className="v">{x.value}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </PageHero>
 
       {all.length > 0 && (
         <section className="wrap" style={{ paddingTop: 40 }}>
@@ -97,7 +127,13 @@ export const CollectionPage: React.FC = () => {
             {sizes.length > 1 && (
               <select className={`chip${filters.size ? ' on' : ''}`} aria-label="Size" value={filters.size || ''} onChange={(e) => set('size', e.target.value || undefined)}>
                 <option value="">Size</option>
-                {sizes.map((s) => <option key={s} value={s}>{s} cm</option>)}
+                {sizes.map((s) => <option key={s} value={s}>{/^[\d.]+$/.test(s) ? `${s} cm` : s}</option>)}
+              </select>
+            )}
+            {fragrances.length > 1 && (
+              <select className={`chip${filters.fragrance ? ' on' : ''}`} aria-label="Fragrance" value={filters.fragrance || ''} onChange={(e) => set('fragrance', e.target.value || undefined)}>
+                <option value="">Fragrance</option>
+                {fragrances.map((f) => <option key={f} value={f}>{f}</option>)}
               </select>
             )}
             <button type="button" className={`chip${filters.inStock ? ' on' : ''}`} aria-pressed={filters.inStock} onClick={() => set('stock', filters.inStock ? undefined : '1')}>
@@ -125,10 +161,30 @@ export const CollectionPage: React.FC = () => {
         )}
       </section>
 
+      {buildABox && all.some((p) => p.boxEligible) && (
+        <section className="wrap" style={{ paddingBottom: 90 }} aria-label="Build your own box">
+          <div className="hud" style={{ padding: 28, maxWidth: 420 }}>
+            <p className="micro">Gift it</p>
+            <h2 className="serif" style={{ margin: '0 0 10px', fontWeight: 400, fontSize: 30 }}>
+              Mix it in a <span className="script" style={{ color: 'var(--color-rose)' }}>box</span>
+            </h2>
+            <div className="hud-row" style={{ margin: '16px 0' }}>
+              {buildABox.sizes.map((z) => (
+                <div key={z.count}>
+                  <span className="v">{z.count}</span>
+                  <span className="micro" style={{ margin: 0 }}>+ {formatInr(z.price)}</span>
+                </div>
+              ))}
+            </div>
+            <ButtonLink to={paths.buildBox()} style={{ width: '100%' }}>Build your own box</ButtonLink>
+          </div>
+        </section>
+      )}
+
       {others.length > 0 && (
         <section style={{ background: 'var(--color-ink-2)' }}>
           <div className="wrap" style={{ paddingTop: 100, paddingBottom: 100 }}>
-            <SectionHead eyebrow="Keep browsing" before="Explore other" script="collections" />
+            <SectionHead eyebrow="Keep browsing" before="Other" script="collections" />
             <div className="p3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 26 }}>
               {others.map((c) => (
                 <ArchTile key={c.slug} to={paths.collection(c.slug)} name={c.name} image={tileImage(c, inCollection(products, c.slug))} cta="" />
@@ -137,6 +193,18 @@ export const CollectionPage: React.FC = () => {
           </div>
         </section>
       )}
+      {nextCol && (
+        <Portal to={paths.collection(nextCol.slug)} image={tileImage(nextCol, inCollection(products, nextCol.slug))} eyebrow={`Continue · ${nextCol.name}`} before={splitTitle(nextCol.name).before || ''} script={splitTitle(nextCol.name).script} text={nextCol.description || nextProduct?.shortDescription} />
+      )}
     </>
   );
 };
+
+/** "2–17 hrs" from variant burn times like "5–7 hrs", "15–17 hrs". */
+export function burnRange(burns: string[]): string {
+  const nums = burns.flatMap((b) => (b.match(/\d+(?:\.\d+)?/g) || []).map(Number));
+  if (!nums.length) return burns[0];
+  const lo = Math.min(...nums);
+  const hi = Math.max(...nums);
+  return lo === hi ? `${lo} hrs` : `${lo}–${hi} hrs`;
+}

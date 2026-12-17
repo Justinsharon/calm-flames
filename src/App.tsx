@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import React, { lazy, useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { AuthProvider } from './context/AuthContext';
@@ -9,21 +9,24 @@ import { TaxonomyProvider } from './context/TaxonomyContext';
 import { testFirestoreConnection } from './lib/firebase';
 import { INFO_PAGE_SLUGS } from './lib/routes';
 import { StorefrontLayout } from './storefront/StorefrontLayout';
-import { HomePage } from './storefront/pages/HomePage';
-import { CollectionPage } from './storefront/pages/CollectionPage';
-import { ProductPage } from './storefront/pages/ProductPage';
-import { ScentPage } from './storefront/pages/ScentPage';
-import { GiftingPage } from './storefront/pages/GiftingPage';
-import { ArticlePage, JournalPage } from './storefront/pages/JournalPages';
-import { InfoPage } from './storefront/pages/InfoPage';
-import { SupportPage } from './storefront/pages/SupportPage';
-import { NotFoundPage } from './storefront/pages/NotFoundPage';
-import { CartPage } from './storefront/pages/CartPage';
-import { BuildBoxPage } from './storefront/pages/BuildBoxPage';
-import { CheckoutPage } from './storefront/pages/CheckoutPage';
-import { ConfirmedPage } from './storefront/pages/ConfirmedPage';
-import { SignInPage } from './storefront/pages/SignInPage';
-import { AccountPage } from './storefront/pages/AccountPage';
+
+// Pages are split per route so a product page loads only what it needs.
+const HomePage = lazy(() => import('./storefront/pages/HomePage').then((m) => ({ default: m.HomePage })));
+const CollectionPage = lazy(() => import('./storefront/pages/CollectionPage').then((m) => ({ default: m.CollectionPage })));
+const ProductPage = lazy(() => import('./storefront/pages/ProductPage').then((m) => ({ default: m.ProductPage })));
+const ScentPage = lazy(() => import('./storefront/pages/ScentPage').then((m) => ({ default: m.ScentPage })));
+const GiftingPage = lazy(() => import('./storefront/pages/GiftingPage').then((m) => ({ default: m.GiftingPage })));
+const SupportPage = lazy(() => import('./storefront/pages/SupportPage').then((m) => ({ default: m.SupportPage })));
+const NotFoundPage = lazy(() => import('./storefront/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+const CartPage = lazy(() => import('./storefront/pages/CartPage').then((m) => ({ default: m.CartPage })));
+const BuildBoxPage = lazy(() => import('./storefront/pages/BuildBoxPage').then((m) => ({ default: m.BuildBoxPage })));
+const CheckoutPage = lazy(() => import('./storefront/pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })));
+const ConfirmedPage = lazy(() => import('./storefront/pages/ConfirmedPage').then((m) => ({ default: m.ConfirmedPage })));
+const SignInPage = lazy(() => import('./storefront/pages/SignInPage').then((m) => ({ default: m.SignInPage })));
+const InfoAllPage = lazy(() => import('./storefront/pages/InfoAllPage').then((m) => ({ default: m.InfoAllPage })));
+const AccountPage = lazy(() => import('./storefront/pages/AccountPage').then((m) => ({ default: m.AccountPage })));
+const JournalPage = lazy(() => import('./storefront/pages/JournalPages').then((m) => ({ default: m.JournalPage })));
+const ArticlePage = lazy(() => import('./storefront/pages/JournalPages').then((m) => ({ default: m.ArticlePage })));
 
 /** Route table mirrors src/lib/routes.ts (also used by the server for titles and 404s). */
 export function StorefrontRoutes() {
@@ -40,13 +43,15 @@ export function StorefrontRoutes() {
         <Route path="journal" element={<JournalPage />} />
         <Route path="journal/:slug" element={<ArticlePage />} />
         {INFO_PAGE_SLUGS.map((s) => (
-          <Route key={s} path={s} element={<InfoPage />} />
+          <Route key={s} path={s} element={<Navigate to={`/info#${s}`} replace />} />
         ))}
         <Route path="support" element={<SupportPage />} />
         <Route path="cart" element={<CartPage />} />
         <Route path="build-a-box" element={<BuildBoxPage />} />
         <Route path="checkout" element={<CheckoutPage />} />
         <Route path="order/:id/confirmed" element={<ConfirmedPage />} />
+        <Route path="shop" element={<CollectionPage all />} />
+        <Route path="info" element={<InfoAllPage />} />
         <Route path="sign-in" element={<SignInPage />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="*" element={<NotFoundPage />} />

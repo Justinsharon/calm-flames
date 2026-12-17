@@ -15,6 +15,8 @@ export interface PageMeta {
   title: string;
   description: string;
   image?: string;
+  /** LCP image to preload (product stage cut-out for the first priced variant). */
+  preload?: string;
   /** Set on product pages (for JSON-LD). */
   product?: import('../types').Product;
 }
@@ -34,6 +36,9 @@ export function injectMeta(template: string, meta: PageMeta, opts: { canonicalUr
     .replace(/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${d}" />`);
   if (meta.image && /^https?:\/\//.test(meta.image)) {
     html = html.replace('</head>', `    <meta property="og:image" content="${escapeHtml(meta.image)}" />\n  </head>`);
+  }
+  if (meta.preload && /^https?:\/\//.test(meta.preload) && meta.status === 200) {
+    html = html.replace('</head>', `    <link rel="preload" as="image" href="${escapeHtml(meta.preload)}" fetchpriority="high" />\n  </head>`);
   }
   if (opts.canonicalUrl && meta.status === 200) {
     const c = escapeHtml(opts.canonicalUrl);
@@ -90,7 +95,7 @@ export async function resolveMeta(pathname: string): Promise<PageMeta> {
         if (!snap) return notFound;
         const p = productFromDoc(snap.id, snap.data()!);
         if (!isActiveProduct(p)) return notFound;
-        return { status: 200, title: pageTitle(p.name), description: metaDescription(p.shortDescription || p.description || p.tagline), image: p.image || undefined, product: p };
+        return { status: 200, title: pageTitle(p.name), description: metaDescription(p.shortDescription || p.description || p.tagline), image: p.image || undefined, preload: productStageImage(p), product: p };
       }
       case 'collection':
         return taxonomyMeta('collections', m.params.slug, COLLECTION_SLUGS, ' collection');
@@ -118,6 +123,10 @@ export async function resolveMeta(pathname: string): Promise<PageMeta> {
         return base('Your cart');
       case 'checkout':
         return base('Checkout');
+      case 'shop':
+        return base('Shop all candles', 'Every candle we pour: pillars, jars, coconut shells, urlis, flower candles and bouquets.');
+      case 'infoAll':
+        return base('Our story & help', 'Our story, shipping, returns, privacy, terms, corporate gifting and FAQ.');
       case 'signIn':
         return base('Sign in', 'Sign in with Google to keep your favourites and orders in one place.');
       case 'account':
@@ -138,4 +147,11 @@ export async function resolveMeta(pathname: string): Promise<PageMeta> {
     return base();
   }
   return base();
+}
+
+/** Same image the product page puts on the stage first (see VariantPicker initialChoice + stageImage). */
+export function productStageImage(p: { variants?: { price: number | null; option?: string | null; image?: string }[]; optionImages?: Record<string, string>; cutoutImage?: string; image?: string }): string | undefined {
+  const vs = p.variants || [];
+  const v = vs.find((x) => x.price !== null) || vs[0];
+  return (v?.option && p.optionImages?.[v.option]) || v?.image || p.cutoutImage || p.image || undefined;
 }

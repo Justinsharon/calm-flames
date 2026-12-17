@@ -1,5 +1,8 @@
-import React from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import React, { useEffect } from 'react';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router';
+import { useApprovedReviews } from '../hooks/useReviews';
+import journalBackdrop from '../../assets/backdrops/x033.jpg';
+import { ReviewCard } from '../components/ReviewCard';
 import { useCatalog } from '../../context/CatalogContext';
 import { useTaxonomy } from '../../context/TaxonomyContext';
 import { readingMinutes } from '../../lib/pages';
@@ -12,25 +15,37 @@ import { ProductGrid } from '../components/ProductCard';
 import { EmptyNote } from '../components/ui';
 import { NotFoundPage } from './NotFoundPage';
 
+/** The Journal's filter chips (2027 board); "All" plus the owner's four categories. */
+export const JOURNAL_FILTERS = ['Scent guides', 'Styling', 'Gifting', 'Candle care'] as const;
+export function filterJournal<T extends { category?: string }>(pages: T[], cat: string): T[] {
+  return cat ? pages.filter((p) => p.category === cat) : pages;
+}
+
 export const JournalPage: React.FC = () => {
   useDocumentMeta('Journal', 'Slow living, scent and the botanical heritage behind every candle.');
   const { pages, loading } = usePublishedPages('journal');
   const [params, setParams] = useSearchParams();
   const cat = params.get('category') || '';
-  const categories = [...new Set(pages.map((p) => p.category).filter((c): c is string => Boolean(c)))];
-  const list = cat ? pages.filter((p) => p.category === cat) : pages;
+  const known = new Set(pages.map((p) => p.category));
+  const categories = JOURNAL_FILTERS.filter((c) => known.has(c));
+  const list = filterJournal(pages, cat);
+  const { reviews } = useApprovedReviews();
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === '#reviews' && reviews.length) document.getElementById('reviews')?.scrollIntoView({ block: 'start' });
+  }, [hash, reviews.length]);
   const [featured, ...rest] = list;
 
   return (
     <>
       <PageHero
-        image={pages.find((p) => p.heroImage)?.heroImage}
+        image={journalBackdrop}
         crumbs={[{ label: 'Home', to: paths.home() }, { label: 'Journal' }]}
         eyebrow="Stories & rituals"
         title={<HeroTitle before="The" script="Journal" />}
         sub="Slow living, scent and the botanical heritage behind every candle."
       />
-      {categories.length > 1 && (
+      {categories.length > 0 && (
         <section className="wrap" style={{ paddingTop: 48 }}>
           <div role="group" aria-label="Filter stories" style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
             <button type="button" className={`chip${!cat ? ' on' : ''}`} aria-pressed={!cat} onClick={() => setParams({}, { replace: true })}>All</button>
@@ -76,6 +91,19 @@ export const JournalPage: React.FC = () => {
           </>
         )}
       </section>
+      {reviews.length > 0 && (
+        <section id="reviews" className="wrap" style={{ paddingBottom: 110, scrollMarginTop: 90 }} aria-labelledby="h-reviews">
+          <p className="micro">Customer reviews · {reviews.length}</p>
+          <h2 id="h-reviews" className="h2x" style={{ marginBottom: 32 }}>
+            In their <span className="script">words</span>
+          </h2>
+          <ul style={{ margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
+            {reviews.map((r) => (
+              <ReviewCard key={r.id} review={r} />
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 };

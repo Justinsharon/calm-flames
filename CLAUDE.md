@@ -90,6 +90,13 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
   `fragrance`; `src/server/quote.ts` prices from the variant only and refuses unknown/unpriced variants and
   fragrances outside the variant's (or product's) list. Stock stays per product. Owner assets in `launch-pack/`
   (never served; excluded from Docker and the bundle) are imported with `npm run import:launch-pack`.
+- **Phase 4H — Storefront 2027 (on `phase-4h-storefront-2027`):** storefront rebuilt to `launch-pack/design/` boards:
+  backdrop "rooms" + portals, product stage (option swaps the cut-out, callouts follow size/option, fragrance chips),
+  heart with toast (signed out → Google modal), reviews 3 + expand, `/shop` (all products), `/info` (one page, anchors +
+  scrollspy; old info URLs redirect), journal filters + all reviews at `/journal#reviews`, Build your own box in 3D
+  (`three`, `src/storefront/lib/calmBox3d.ts`; still image without WebGL / with reduced motion). Footer studio details
+  come from the published Contact page. Decorative backdrops in `src/assets/backdrops/` are site imagery (like the home
+  hero), never product photos; product imagery stays in Firestore.
 - **Phase 4 — Go live:** owner enters prices/photos/settings in Firebase; owner sets Razorpay env vars +
   webhook; test payment; enable checkout; deploy to Cloud Run; point thecalmflames.com.
 - **Later:** UI polish.

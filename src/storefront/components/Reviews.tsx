@@ -1,7 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { type ProductReview, getApprovedReviews, reviewEligibility, submitReview } from '../../services/reviewsService';
-import { Button, SectionHead } from './ui';
+import { Button } from './ui';
+
+/** Product pages show 3 reviews; more expand in place (never a link to the all-reviews list). */
+export const REVIEWS_SHOWN = 3;
+export function visibleReviews<T>(reviews: T[], all: boolean): T[] {
+  return all ? reviews : reviews.slice(0, REVIEWS_SHOWN);
+}
 
 const Stars: React.FC<{ n: number }> = ({ n }) => (
   <span aria-label={`${n} out of 5`} style={{ color: 'var(--color-rose)', letterSpacing: 2 }}>
@@ -22,6 +28,7 @@ export const ProductReviews: React.FC<{ productId: string }> = ({ productId }) =
   const [rating, setRating] = useState(5);
   const [body, setBody] = useState('');
   const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'error'>('idle');
+  const [all, setAll] = useState(false);
 
   useEffect(() => {
     getApprovedReviews(productId).then(setReviews).catch(() => setReviews([]));
@@ -37,18 +44,28 @@ export const ProductReviews: React.FC<{ productId: string }> = ({ productId }) =
 
   return (
     <section className="wrap" style={{ paddingTop: 60 }} aria-label="Reviews">
-      <SectionHead eyebrow={reviews.length ? `${rated.length ? `${avg.toFixed(1)} · ` : ''}${reviews.length} review${reviews.length === 1 ? '' : 's'}` : undefined} before="Kind" script="words" />
+      <p className="micro">Customer reviews{rated.length ? ` · ${avg.toFixed(1)} of 5` : ''}</p>
+      <h2 className="h2x" style={{ marginBottom: 36 }}>
+        What customers <span className="script">say</span>
+      </h2>
       {reviews.length > 0 && (
-        <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 24px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
-          {reviews.map((r) => (
-            <li key={r.id} className="glass" style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <ul id={`reviews-${productId}`} style={{ listStyle: 'none', padding: 0, margin: '0 0 24px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
+          {visibleReviews(reviews, all).map((r) => (
+            <li key={r.id} className="hud" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 10 }}>
               {typeof r.rating === 'number' && <Stars n={r.rating} />}
-              {r.title && <strong>{r.title}</strong>}
-              <p style={{ margin: 0 }}>{r.body}</p>
+              {r.title && <strong className="serif" style={{ fontSize: 22, fontWeight: 400 }}>{r.title}</strong>}
+              <p style={{ margin: 0, fontSize: 15 }}>“{r.body}”</p>
               <span style={{ fontSize: 13, color: 'var(--color-taupe)' }}>{[r.authorName, r.city].filter(Boolean).join(', ')}{r.source === 'owner-import' ? '' : ' · Verified buyer'}</span>
             </li>
           ))}
         </ul>
+      )}
+      {reviews.length > REVIEWS_SHOWN && (
+        <p style={{ margin: '0 0 24px' }}>
+          <button type="button" className="btn btn-out" aria-expanded={all} aria-controls={`reviews-${productId}`} onClick={() => setAll((a) => !a)}>
+            {all ? 'Show fewer' : `All ${reviews.length} reviews`}
+          </button>
+        </p>
       )}
       {state === 'sent' ? (
         <p role="status" style={{ color: 'var(--color-muted)' }}>Thank you. Your review will appear once we've read it.</p>

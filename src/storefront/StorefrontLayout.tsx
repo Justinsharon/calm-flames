@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { SignInModal } from './components/SignInPanel';
 import { matchRoute, paths } from '../lib/routes';
-import { AdminDashboard } from '../components/admin/AdminDashboard';
+
+// Admin is owner-only: its code loads when the dashboard is opened.
+const AdminDashboard = lazy(() => import('../components/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
 
 /**
  * Every storefront route: header (overlaying the hero, or solid on product, cart, checkout,
@@ -32,13 +34,19 @@ export const StorefrontLayout: React.FC = () => {
         </a>
         <Header variant={variant} />
         <main id="main" tabIndex={-1} style={{ outline: 'none' }}>
-          <Outlet context={{ openAdmin: () => setIsAdminOpen(true) }} />
+          <Suspense fallback={<div style={{ minHeight: '100vh' }} aria-busy="true" />}>
+            <Outlet context={{ openAdmin: () => setIsAdminOpen(true) }} />
+          </Suspense>
         </main>
         <Footer />
         <SignInModal />
       </div>
 
-      <AdminDashboard isOpen={isAdminOpen} onClose={() => setIsAdminOpen(false)} />
+      {isAdminOpen && (
+        <Suspense fallback={null}>
+          <AdminDashboard isOpen onClose={() => setIsAdminOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 };

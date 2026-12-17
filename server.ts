@@ -1,4 +1,5 @@
 import express, { Request, Response } from 'express';
+import compression from 'compression';
 import path from 'path';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
@@ -2215,6 +2216,9 @@ async function startServer() {
     // source (tsx server.ts) and from the bundled server (dist-server/server.js) in the container.
     const staticDir = process.env.STATIC_DIR || path.resolve(process.cwd(), 'dist');
     const template = fs.readFileSync(path.resolve(staticDir, 'index.html'), 'utf8');
+    // Gzip text responses; Vite's hashed /assets/* never change, so they cache for a year.
+    app.use(compression());
+    app.use('/assets', express.static(path.resolve(staticDir, 'assets'), { index: false, maxAge: '1y', immutable: true }));
     app.use(express.static(staticDir, { index: false, maxAge: '1h' }));
     // Every non-API GET gets the SPA, with that URL's title/description (404 status if unknown).
     app.get('*', async (req, res) => {
