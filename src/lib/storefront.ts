@@ -3,6 +3,7 @@
  * data (products via CatalogContext, taxonomy docs, pages). No sample data; empty in = empty out,
  * and callers hide a section when its list is empty.
  */
+import { allowedFragrances as _allowedFragrances } from './variants';
 import type { Product } from '../types';
 import { hasVerifiedPrice } from './productMapping';
 import {
@@ -53,7 +54,9 @@ export function canAddToCart(p: Product): boolean {
 }
 
 export function priceLabel(p: Product): string {
-  return hasVerifiedPrice(p) ? formatInr(p.price) : 'Price coming soon';
+  if (!hasVerifiedPrice(p)) return 'Price coming soon';
+  const prices = new Set((p.variants || []).filter((v) => v.price !== null && v.price > 0).map((v) => v.price));
+  return prices.size > 1 ? `From ${formatInr(p.price)}` : formatInr(p.price);
 }
 
 // ---- product groupings ----
@@ -213,3 +216,20 @@ export function filterAndSort(products: Product[], f: ProductFilters, buckets: P
   }
   return sorted;
 }
+
+// ---- Phase 4G: variants ----
+
+/**
+ * What a one-tap "Add to cart" (cards, favourites) may add: the product itself when it has no
+ * variants, or its only priced variant when there is exactly one and no fragrance to choose.
+ * Anything else needs the product page (null).
+ */
+export function quickAddChoice(p: Product): { variantId?: string } | null {
+  if (!canAddToCart(p)) return null;
+  const variants = p.variants || [];
+  if (variants.length === 0) return {};
+  const priced = variants.filter((v) => v.price !== null && v.price > 0);
+  if (priced.length !== 1) return null;
+  return _allowedFragrances(p, priced[0]).length ? null : { variantId: priced[0].id };
+}
+

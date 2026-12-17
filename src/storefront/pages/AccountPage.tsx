@@ -5,7 +5,7 @@ import { useWishlist } from '../../context/WishlistContext';
 import { useCatalog } from '../../context/CatalogContext';
 import { useCart } from '../../context/CartContext';
 import { useTaxonomy } from '../../context/TaxonomyContext';
-import { canAddToCart, formatInr } from '../../lib/storefront';
+import { formatInr, quickAddChoice } from '../../lib/storefront';
 import { paths } from '../../lib/routes';
 import { INDIAN_STATES } from '../../lib/checkoutForm';
 import { type AccountOrder, type SavedAddress, deleteAddress, getAddresses, getMyOrders, saveAddress } from '../../services/accountService';
@@ -118,7 +118,8 @@ export const AccountPage: React.FC = () => {
   }, [user, tab, orders, addresses]);
 
   const favProducts = wishlist.map((id) => getProductById(id)).filter((p): p is NonNullable<typeof p> => Boolean(p));
-  const buyable = favProducts.filter(canAddToCart);
+  // One-tap add only for products with a single choice; the rest need their product page.
+  const buyable = favProducts.filter((p) => quickAddChoice(p));
   const recent = readRecentlyViewed().map((id) => getProductById(id)).filter((p): p is NonNullable<typeof p> => Boolean(p)).slice(0, 4);
 
   if (!user || !profile) return <div style={{ minHeight: '80vh' }} />;
@@ -179,7 +180,7 @@ export const AccountPage: React.FC = () => {
                   {buyable.length > 0 && (
                     <Button
                       onClick={() => {
-                        buyable.forEach((p) => addToCart(p, 1));
+                        buyable.forEach((p) => addToCart(p, 1, quickAddChoice(p)!));
                         setNote(`${buyable.length} added to your cart.`);
                       }}
                     >

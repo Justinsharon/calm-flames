@@ -15,7 +15,18 @@ import { NotFoundPage } from './NotFoundPage';
 
 /** Candles that may go in a box: priced, active, in stock and marked box-eligible by the owner. */
 export function boxEligibleProducts(products: Product[]): Product[] {
-  return products.filter((p) => canAddToCart(p) && p.boxEligible === true && p.inventoryStatus === 'in_stock');
+  return products.filter((p) => canAddToCart(p) && p.boxEligible === true && p.inventoryStatus === 'in_stock' && boxVariantId(p) !== undefined);
+}
+
+/**
+ * A box slot is one candle at one price, so products with variants qualify only when exactly one
+ * variant is priced (that variant goes in the box). null = product without variants.
+ */
+export function boxVariantId(p: Product): string | null | undefined {
+  const vs = p.variants || [];
+  if (vs.length === 0) return null;
+  const priced = vs.filter((v) => v.price !== null && v.price > 0);
+  return priced.length === 1 ? priced[0].id : undefined;
 }
 
 /**
@@ -212,7 +223,7 @@ export const BuildBoxPage: React.FC = () => {
             <Button
               disabled={!full}
               onClick={() => {
-                addBox({ boxSize: current, productIds: picks, ribbon: ribbon || undefined, addOns, message });
+                addBox({ boxSize: current, productIds: picks, ...(picks.some((id) => byId.get(id) && boxVariantId(byId.get(id)!)) ? { variantIds: picks.map((id) => (byId.get(id) ? boxVariantId(byId.get(id)!) ?? null : null)) } : {}), ribbon: ribbon || undefined, addOns, message });
                 navigate(paths.cart());
               }}
             >

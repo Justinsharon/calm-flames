@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import type { Product } from '../../types';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
-import { canAddToCart, priceLabel, productBadge, productSubtitle } from '../../lib/storefront';
+import { canAddToCart, quickAddChoice, priceLabel, productBadge, productSubtitle } from '../../lib/storefront';
 import { paths } from '../../lib/routes';
 import { HeartIcon, MatchAvatar } from './ui';
 
@@ -53,12 +53,17 @@ export const ProductCard: React.FC<{ product: Product; familyName?: string }> = 
       <span style={{ fontWeight: 700, letterSpacing: '.02em', color: canAddToCart(p) ? undefined : 'var(--color-muted)' }}>
         {p.inventoryStatus === 'out_of_stock' ? `${priceLabel(p)} · Out of stock` : priceLabel(p)}
       </span>
-      {canAddToCart(p) && (
+      {canAddToCart(p) && !quickAddChoice(p) && (
+        <Link to={paths.product(p)} className="btn btn-pri card-add" style={{ textDecoration: 'none' }}>
+          Choose options
+        </Link>
+      )}
+      {quickAddChoice(p) && (
         <button
           type="button"
           className="btn btn-pri card-add"
           onClick={() => {
-            if (addToCart(p, 1)) {
+            if (addToCart(p, 1, quickAddChoice(p)!)) {
               setAdded(true);
               setTimeout(() => setAdded(false), 1800);
             }

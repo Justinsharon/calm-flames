@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useCatalog } from './CatalogContext';
 import { hasVerifiedPrice } from '../lib/productMapping';
+import { type ProductVariant, allowedFragrances } from '../lib/variants';
 import type { Product } from '../types';
 import { type CartLineInput, type BoxLineInput, lineKey, MAX_BOX_QTY, MAX_LINE_QTY } from '../lib/cartLines';
 import { auth, db } from '../lib/firebase';
@@ -12,7 +13,7 @@ import { doc, getDocs, collection, setDoc, deleteDoc } from 'firebase/firestore'
  * money figure comes from the server quote (/api/cart/quote). Nothing is priced here.
  */
 export type CartLine =
-  | { key: string; kind: 'product'; input: CartLineInput; product: Product; quantity: number }
+  | { key: string; kind: 'product'; input: CartLineInput; product: Product; variant?: ProductVariant; quantity: number }
   | { key: string; kind: 'box'; input: BoxLineInput; products: Product[]; quantity: number };
 
 /** Server quote (see src/server/quote.ts). */
@@ -35,7 +36,8 @@ interface CartContextType {
   lines: CartLine[];
   /** Lines as sent to the server. */
   inputs: CartLineInput[];
-  addToCart: (product: Product, quantity?: number) => boolean;
+  /** Products with variants need the chosen variant (and fragrance when it offers one). */
+  addToCart: (product: Product, quantity?: number, choice?: { variantId?: string; fragrance?: string }) => boolean;
   addBox: (box: Omit<BoxLineInput, 'kind' | 'quantity'>, quantity?: number) => void;
   setQuantity: (key: string, quantity: number) => void;
   removeLine: (key: string) => void;
@@ -79,10 +81,15 @@ export function sanitize(raw: unknown): CartLineInput[] {
   for (const l of raw as any[]) {
     if (l?.kind === 'box') {
       if (Number.isInteger(l.boxSize) && Array.isArray(l.productIds) && l.productIds.every((x: unknown) => typeof x === 'string') && Number.isInteger(l.quantity) && l.quantity > 0) {
-        out.push({ kind: 'box', boxSize: l.boxSize, productIds: l.productIds, ribbon: typeof l.ribbon === 'string' ? l.ribbon : undefined, addOns: Array.isArray(l.addOns) ? l.addOns.filter((a: unknown) => typeof a === 'string') : [], message: typeof l.message === 'string' ? l.message : undefined, quantity: Math.min(MAX_BOX_QTY, l.quantity) });
+        out.push({ kind: 'box', boxSize: l.boxSize, productIds: l.productIds, ...(Array.isArray(l.variantIds) && l.variantIds.length === l.productIds.length ? { variantIds: l.variantIds.map((v: unknown) => (typeof v === 'string' ? v : null)) } : {}), ribbon: typeof l.ribbon === 'string' ? l.ribbon : undefined, addOns: Array.isArray(l.addOns) ? l.addOns.filter((a: unknown) => typeof a === 'string') : [], message: typeof l.message === 'string' ? l.message : undefined, quantity: Math.min(MAX_BOX_QTY, l.quantity) });
       }
     } else if (typeof l?.productId === 'string' && Number.isInteger(l.quantity) && l.quantity > 0) {
-      out.push({ productId: l.productId, quantity: Math.min(MAX_LINE_QTY, l.quantity) });
+      out.push({
+        productId: l.productId,
+        ...(typeof l.variantId === 'string' && l.variantId ? { variantId: l.variantId } : {}),
+        ...(typeof l.fragrance === 'string' && l.fragrance ? { fragrance: l.fragrance } : {}),
+        quantity: Math.min(MAX_LINE_QTY, l.quantity)
+      });
     }
   }
   return out;
@@ -90,10 +97,10 @@ export function sanitize(raw: unknown): CartLineInput[] {
 
 /** Short stable id for a Firestore cart doc. */
 function docIdFor(l: CartLineInput): string {
-  if (l.kind !== 'box') return l.productId;
+  if (l.kind !== 'box' && !l.variantId && !l.fragrance) return l.productId;
   let h = 5381;
   for (const ch of lineKey(l)) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0;
-  return `box_${h.toString(36)}`;
+  return `${l.kind === 'box' ? 'box' : 'line'}_${h.toString(36)}`;
 }
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -172,21 +179,33 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (products.every((p): p is Product => Boolean(p) && hasVerifiedPrice(p!))) out.push({ key: lineKey(l), kind: 'box', input: l, products, quantity: l.quantity });
       } else {
         const p = getProductById(l.productId);
-        if (p && hasVerifiedPrice(p)) out.push({ key: lineKey(l), kind: 'product', input: l, product: p, quantity: l.quantity });
+        if (!p || !hasVerifiedPrice(p)) continue;
+        // Products with variants: the stored variant must still exist and be priced.
+        const variant = l.variantId ? (p.variants || []).find((v) => v.id === l.variantId) : undefined;
+        if ((p.variants || []).length > 0 && (!variant || variant.price === null)) continue;
+        out.push({ key: lineKey(l), kind: 'product', input: l, product: p, variant, quantity: l.quantity });
       }
     }
     return out;
   }, [inputs, catalogLoading, catalogError, getProductById]);
   const liveInputs = useMemo(() => lines.map((l) => l.input), [lines]);
 
-  const addToCart = (product: Product, quantity = 1): boolean => {
+  const addToCart = (product: Product, quantity = 1, choice: { variantId?: string; fragrance?: string } = {}): boolean => {
     if (!product || !hasVerifiedPrice(product) || product.isActive === false || product.isHistorical) return false;
+    const variants = product.variants || [];
+    if (variants.length > 0) {
+      const v = variants.find((x) => x.id === choice.variantId);
+      if (!v || v.price === null) return false;
+      const frs = allowedFragrances(product, v);
+      if (frs.length > 0 ? !choice.fragrance || !frs.includes(choice.fragrance) : Boolean(choice.fragrance)) return false;
+    }
     const n = Math.max(1, Math.min(MAX_LINE_QTY, Math.floor(quantity)));
+    const line: CartLineInput = { productId: product.id, ...(choice.variantId ? { variantId: choice.variantId } : {}), ...(choice.fragrance ? { fragrance: choice.fragrance } : {}), quantity: n };
     setInputs((prev) => {
-      const i = prev.findIndex((l) => l.kind !== 'box' && l.productId === product.id);
+      const i = prev.findIndex((l) => lineKey(l) === lineKey(line));
       const next = [...prev];
       if (i >= 0) next[i] = { ...next[i], quantity: Math.min(MAX_LINE_QTY, next[i].quantity + n) };
-      else next.push({ productId: product.id, quantity: n });
+      else next.push(line);
       mirror(next[i >= 0 ? i : next.length - 1]);
       return next;
     });

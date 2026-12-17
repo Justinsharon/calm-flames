@@ -17,6 +17,8 @@ import { splitTitle } from './CollectionPage';
 import { NotFoundPage } from './NotFoundPage';
 import { ProductReviews } from '../components/Reviews';
 import { recordRecentlyViewed } from '../lib/recentlyViewed';
+import { VariantPicker, initialChoice, selectedVariant, type VariantChoice } from '../components/VariantPicker';
+import { allowedFragrances } from '../../lib/variants';
 
 export const ProductPage: React.FC = () => {
   const { slug = '' } = useParams();
@@ -33,10 +35,13 @@ export const ProductPage: React.FC = () => {
   const p = findProductBySlug(products, slug);
   const [photo, setPhoto] = useState(0);
   const [qty, setQty] = useState(1);
+  const [choice, setChoice] = useState<VariantChoice>({ size: '', option: null, fragrance: '' });
   useEffect(() => {
     setPhoto(0);
     setQty(1);
-  }, [slug]);
+    setChoice(p ? initialChoice(p) : { size: '', option: null, fragrance: '' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug, p?.id]);
   useEffect(() => {
     if (p?.id) recordRecentlyViewed(p.id);
   }, [p?.id]);
@@ -48,7 +53,13 @@ export const ProductPage: React.FC = () => {
   if (!p) return <NotFoundPage />;
 
   const photos = (p.galleryImages || []).filter(Boolean);
-  const main = photos[photo] || p.image;
+  // Phase 4G: the chosen size × option decides the price, photo and what goes in the cart.
+  const hasVariants = (p.variants || []).length > 0;
+  const variant = hasVariants ? selectedVariant(p, choice) : undefined;
+  const fragranceList = variant ? allowedFragrances(p, variant) : [];
+  const unitPrice = hasVariants ? variant?.price ?? null : p.price;
+  const variantPhoto = photo === 0 ? variant?.image || (choice.option ? p.optionImages?.[choice.option] : undefined) : undefined;
+  const main = variantPhoto || photos[photo] || p.image;
   const collection = collections.find((c) => c.slug === p.collection);
   const family = scentFamilies.find((f) => f.slug === p.scentFamilySlug);
   const familyNames = Object.fromEntries(scentFamilies.map((f) => [f.slug, f.name]));
@@ -132,9 +143,9 @@ export const ProductPage: React.FC = () => {
               {t.before ? `${t.before} ` : ''}<span className="script" style={{ color: 'var(--color-rose)', fontSize: '1.2em' }}>{t.script}</span>
             </h1>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, flexWrap: 'wrap' }}>
-              {priced ? (
+              {priced && unitPrice !== null ? (
                 <>
-                  <span className="serif" style={{ fontSize: 40 }}>{formatInr(p.price)}</span>
+                  <span className="serif" style={{ fontSize: 40 }}>{formatInr(unitPrice)}</span>
                   {p.originalPrice && p.originalPrice > p.price && <s style={{ color: 'var(--color-taupe)' }}>{formatInr(p.originalPrice)}</s>}
                 </>
               ) : (
@@ -167,14 +178,17 @@ export const ProductPage: React.FC = () => {
               </div>
             )}
 
-            {buyable && (
+            {hasVariants && <VariantPicker product={p} value={choice} onChange={setChoice} />}
+
+            {buyable && (!hasVariants || unitPrice !== null) && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
                 <QtyStepper value={qty} onChange={setQty} label={`Quantity of ${p.name}`} max={typeof p.availableStock === 'number' && p.availableStock > 0 ? Math.min(100, p.availableStock) : 100} />
                 <Button
                   style={{ flex: '1 1 200px' }}
-                  onClick={() => setAdded(addToCart(p, qty))}
+                  disabled={fragranceList.length > 0 && !choice.fragrance}
+                  onClick={() => setAdded(addToCart(p, qty, { variantId: variant?.id, fragrance: fragranceList.length ? choice.fragrance : undefined }))}
                 >
-                  Add to cart · {formatInr(p.price * qty)}
+                  {fragranceList.length > 0 && !choice.fragrance ? 'Choose a fragrance' : `Add to cart · ${formatInr((unitPrice || 0) * qty)}`}
                 </Button>
                 {added && (
                   <p role="status" style={{ margin: 0, flexBasis: '100%', color: 'var(--color-muted)' }}>
