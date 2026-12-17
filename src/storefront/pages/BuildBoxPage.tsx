@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { GiftBox3D, type GiftBox3DHandle } from '../components/GiftBox3D';
 import { useNavigate } from 'react-router';
 import { useCatalog } from '../../context/CatalogContext';
 import { useStoreSettings } from '../../context/StoreSettingsContext';
@@ -53,6 +54,8 @@ export const BuildBoxPage: React.FC = () => {
   const [ribbon, setRibbon] = useState('');
   const [addOns, setAddOns] = useState<string[]>([]);
   const [message, setMessage] = useState('');
+  const [closing, setClosing] = useState(false);
+  const boxRef = useRef<GiftBox3DHandle>(null);
 
   if (!cfg) return loading || settingsLoading ? <div style={{ minHeight: '80vh' }} /> : <NotFoundPage />;
 
@@ -157,11 +160,18 @@ export const BuildBoxPage: React.FC = () => {
 
           <aside className="glass" aria-label="Your box" style={{ padding: 28, display: 'flex', flexDirection: 'column', gap: 14 }}>
             <p className="eyebrow" style={{ margin: 0 }}>Your box</p>
-            {chosen.length > 0 && (
-              <div className="box-stack" aria-hidden="true" style={{ height: 260 }}>
-                {chosen.slice(-3).map((p, i) => (p.image ? <img key={`${p.id}${i}`} className={`b${i + 1}`} src={p.image} alt="" /> : null))}
-              </div>
-            )}
+            <GiftBox3D
+              ref={boxRef}
+              count={current}
+              items={chosen}
+              ribbon={ribbon}
+              note={message}
+              fallback={
+                <div className="box-stack" aria-hidden="true" style={{ height: '100%' }}>
+                  {chosen.slice(-3).map((p, i) => (p.image ? <img key={`${p.id}${i}`} className={`b${i + 1}`} src={p.image} alt="" /> : null))}
+                </div>
+              }
+            />
             <p className="serif" style={{ fontSize: 22, margin: 0 }} aria-live="polite">
               Box of {current} · {chosen.length} of {current} chosen
             </p>
@@ -221,8 +231,11 @@ export const BuildBoxPage: React.FC = () => {
           )}
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
             <Button
-              disabled={!full}
-              onClick={() => {
+              disabled={!full || closing}
+              onClick={async () => {
+                // The lid closes with a bow first (instant without WebGL / with reduced motion).
+                setClosing(true);
+                await boxRef.current?.close();
                 addBox({ boxSize: current, productIds: picks, ...(picks.some((id) => byId.get(id) && boxVariantId(byId.get(id)!)) ? { variantIds: picks.map((id) => (byId.get(id) ? boxVariantId(byId.get(id)!) ?? null : null)) } : {}), ribbon: ribbon || undefined, addOns, message });
                 navigate(paths.cart());
               }}
