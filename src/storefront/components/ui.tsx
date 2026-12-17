@@ -1,13 +1,11 @@
 /** Shared storefront primitives (DESIGN.md → Components). */
 import React from 'react';
 import { Link } from 'react-router';
+import logoUrl from '../../assets/brand/logo_cream.png';
 
+/** The owner's cream logo (src/assets/brand). */
 export const Wordmark: React.FC<{ size?: 'md' | 'lg' }> = ({ size = 'md' }) => (
-  <span className="wordmark" aria-hidden={false}>
-    <span className="script" style={{ fontSize: size === 'lg' ? 36 : 30 }}>the</span>
-    <span className="serif" style={{ fontSize: size === 'lg' ? 34 : 28, fontWeight: 500 }}>Calm</span>
-    <span style={{ fontSize: size === 'lg' ? 13 : 11, letterSpacing: '.28em', textTransform: 'uppercase' }}>flame</span>
-  </span>
+  <img src={logoUrl} alt="The Calm Flame" width={size === 'lg' ? 118 : 74} height={size === 'lg' ? 104 : 65} style={{ display: 'block', height: 'auto' }} />
 );
 
 /** Serif heading with one script-accent word, as in the wireframe. */

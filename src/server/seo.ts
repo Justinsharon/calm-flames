@@ -118,6 +118,10 @@ export async function resolveMeta(pathname: string): Promise<PageMeta> {
         return base('Your cart');
       case 'checkout':
         return base('Checkout');
+      case 'shop':
+        return base('Shop all candles', 'Every candle we pour: pillars, jars, coconut shells, urlis, flower candles and bouquets.');
+      case 'infoAll':
+        return base('Our story & help', 'Our story, shipping, returns, privacy, terms, corporate gifting and FAQ.');
       case 'signIn':
         return base('Sign in', 'Sign in with Google to keep your favourites and orders in one place.');
       case 'account':

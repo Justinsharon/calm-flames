@@ -78,6 +78,7 @@ export const Header: React.FC<{ variant: 'overlay' | 'solid' }> = ({ variant }) 
           {liveCollections.length > 0 && (
             <div>
               <p className="eyebrow" style={{ marginBottom: 8 }}>Collections</p>
+              <Link to={paths.shop()}>Shop all</Link>
               {liveCollections.map((c) => (
                 <Link key={c.slug} to={paths.collection(c.slug)}>{c.name}</Link>
               ))}
@@ -87,9 +88,9 @@ export const Header: React.FC<{ variant: 'overlay' | 'solid' }> = ({ variant }) 
             <p className="eyebrow" style={{ marginBottom: 8 }}>Explore</p>
             <Link to={paths.scent()}>Shop by Scent</Link>
             <Link to={paths.gifting()}>Gifting</Link>
-            {buildABox && <Link to={paths.buildBox()}>Build a Box</Link>}
+            {buildABox && <Link to={paths.buildBox()}>Build your own box</Link>}
             <Link to={paths.journal()}>Journal</Link>
-            <Link to={paths.info('our-story')}>Our Story</Link>
+            <Link to={paths.info('our-story')}>Our story</Link>
             <Link to={paths.support()}>Help &amp; Support</Link>
             {user ? <Link to={paths.account('favourites')}>Favourites</Link> : <Link to={paths.signIn('/account')}>Sign in · Favourites</Link>}
           </div>

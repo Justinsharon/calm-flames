@@ -33,7 +33,9 @@ export type RouteName =
   | 'checkout'
   | 'orderConfirmed'
   | 'signIn'
-  | 'account';
+  | 'account'
+  | 'shop'
+  | 'infoAll';
 
 /** Order matters only for readability: patterns do not overlap. */
 export const ROUTES: { name: RouteName; path: string }[] = [
@@ -53,7 +55,9 @@ export const ROUTES: { name: RouteName; path: string }[] = [
   { name: 'checkout', path: '/checkout' },
   { name: 'orderConfirmed', path: '/order/:id/confirmed' },
   { name: 'signIn', path: '/sign-in' },
-  { name: 'account', path: '/account' }
+  { name: 'account', path: '/account' },
+  { name: 'shop', path: '/shop' },
+  { name: 'infoAll', path: '/info' }
 ];
 
 export interface RouteMatch {
@@ -96,7 +100,10 @@ export const paths = {
   scent: (family?: string) => (family ? `/scent/${encodeURIComponent(family)}` : '/scent'),
   gifting: (occasion?: string) => (occasion ? `/gifting/${encodeURIComponent(occasion)}` : '/gifting'),
   journal: (slug?: string) => (slug ? `/journal/${encodeURIComponent(slug)}` : '/journal'),
-  info: (slug: InfoPageSlug) => `/${slug}`,
+  /** All info pages live on /info as anchored sections (the old /our-story etc. still work). */
+  info: (slug: InfoPageSlug | 'faq' | 'contact') => `/info#${slug}`,
+  infoAll: () => '/info',
+  shop: () => '/shop',
   support: () => '/support',
   cart: () => '/cart',
   buildBox: () => '/build-a-box',
