@@ -8,6 +8,10 @@ import { INDIAN_STATES, type CheckoutCustomer, type CustomerErrors, validateCust
 import { useDocumentMeta } from '../hooks/useMotion';
 import { payWithRazorpay, type RazorpayMethod } from '../lib/razorpay';
 import { Button, ButtonLink } from '../components/ui';
+import { Room } from '../components/Room';
+import { Ticks } from './CartPage';
+import { HERO_ASSET } from '../../data/siteContent';
+import type { ImageSource } from '../lib/backdrops';
 import { useAuth } from '../../context/AuthContext';
 import { variantDetail } from '../../lib/lineDetail';
 import { getAddresses, saveAddress } from '../../services/accountService';
@@ -28,21 +32,31 @@ function newAttemptKey(): string {
   return c?.randomUUID ? c.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
 }
 
-/** Shown instead of the form while CHECKOUT_ENABLED is off (Phase 4). */
-const OpeningSoon: React.FC = () => (
-  <section className="wrap" style={{ paddingTop: 150, paddingBottom: 110, minHeight: '60vh', maxWidth: 760 }}>
-    <p className="eyebrow">Checkout</p>
-    <h1 className="serif" style={{ fontSize: 'clamp(2.4rem, 5vw, 64px)', fontWeight: 400, margin: '0 0 18px', lineHeight: 1.05 }}>
-      Opening <span className="script">soon</span>
-    </h1>
-    <p style={{ color: 'var(--color-muted)', margin: '0 0 28px', fontSize: 18 }}>
-      We're putting the finishing touches on our online checkout. Your cart is saved on this device, so it will be waiting for you when we open.
-    </p>
-    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-      <ButtonLink to={paths.cart()}>Back to cart</ButtonLink>
-      <ButtonLink to={paths.support()} variant="out">Contact us</ButtonLink>
+/** Shown instead of the form while CHECKOUT_ENABLED is off (Phase 4), styled like the board. */
+const OpeningSoon: React.FC<{ image?: ImageSource }> = ({ image }) => (
+  <Room image={image || HERO_ASSET} soft eager label="Checkout">
+    <div className="wrap" style={{ paddingTop: 150, paddingBottom: 140, minHeight: '70vh' }}>
+      <h1 className="h2x">
+        Check<span className="script" style={{ fontSize: '1.15em' }}>out</span>
+      </h1>
+      <div className="hud" style={{ marginTop: 40, maxWidth: 680, padding: 'clamp(26px, 4vw, 44px)', display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span className="micro" style={{ margin: 0 }}>Online checkout</span>
+          <Ticks />
+        </div>
+        <p className="serif" style={{ margin: 0, fontSize: 'clamp(2rem, 4vw, 44px)', lineHeight: 1.05 }}>
+          Opening <span className="script" style={{ color: 'var(--color-rose)' }}>soon</span>
+        </p>
+        <p className="lede" style={{ maxWidth: 560 }}>
+          We're putting the finishing touches on our online checkout. Your cart is saved on this device, so it will be waiting for you when we open.
+        </p>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 6 }}>
+          <ButtonLink to={paths.cart()}>Back to cart</ButtonLink>
+          <ButtonLink to={paths.support()} variant="out">Contact us</ButtonLink>
+        </div>
+      </div>
     </div>
-  </section>
+  </Room>
 );
 
 const Field: React.FC<{
@@ -57,8 +71,9 @@ const Field: React.FC<{
   inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
   maxLength?: number;
   optional?: boolean;
-}> = ({ id, label, value, error, onChange, onBlur, type = 'text', autoComplete, inputMode, maxLength, optional }) => (
-  <label className="lab" htmlFor={`co-${id}`}>
+  wide?: boolean;
+}> = ({ id, label, value, error, onChange, onBlur, type = 'text', autoComplete, inputMode, maxLength, optional, wide }) => (
+  <label className={`lab${wide ? ' span-2' : ''}`} htmlFor={`co-${id}`}>
     {label}
     {optional && <span style={{ color: 'var(--color-taupe)' }}> (optional)</span>}
     <input
@@ -170,17 +185,20 @@ export const CheckoutPage: React.FC = () => {
   const set = (k: keyof CheckoutCustomer) => (v: string) => setForm((f) => ({ ...f, [k]: k === 'pincode' ? v.replace(/\D/g, '').slice(0, 6) : v }));
   const blur = (k: keyof CheckoutCustomer) => () => setTouched((t) => ({ ...t, [k]: true }));
 
+  const backdrop = lines.flatMap((l) => (l.kind === 'product' ? [l.product.image] : l.products.map((p) => p.image))).find(Boolean);
   if (enabled === null) return <div style={{ minHeight: '80vh' }} />;
-  if (!enabled) return <OpeningSoon />;
+  if (!enabled) return <OpeningSoon image={backdrop} />;
   if (lines.length === 0) {
     return (
-      <section className="wrap" style={{ paddingTop: 150, paddingBottom: 110, minHeight: '60vh' }}>
-        <h1 className="serif" style={{ fontSize: 'clamp(2.4rem, 5vw, 64px)', fontWeight: 400, margin: '0 0 18px' }}>
-          <span className="script">Checkout</span>
-        </h1>
-        <p style={{ color: 'var(--color-muted)' }}>Your cart is empty.</p>
-        <ButtonLink to={paths.home()}>Explore candles</ButtonLink>
-      </section>
+      <Room image={HERO_ASSET} soft eager label="Checkout">
+        <div className="wrap" style={{ paddingTop: 150, paddingBottom: 140, minHeight: '70vh' }}>
+          <h1 className="h2x">
+            Check<span className="script" style={{ fontSize: '1.15em' }}>out</span>
+          </h1>
+          <p className="lede" style={{ margin: '22px 0 32px' }}>Your cart is empty.</p>
+          <ButtonLink to={paths.shop()}>Explore candles</ButtonLink>
+        </div>
+      </Room>
     );
   }
 
@@ -254,37 +272,55 @@ export const CheckoutPage: React.FC = () => {
 
   const cta = busy ? 'Placing your order…' : quote ? (pay === 'cod' ? `Place order · ${formatInr(quote.total)}` : `Pay ${formatInr(quote.total)}`) : 'Place order';
 
+  const contactDone = !errors.fullName && !errors.email && !errors.phone;
+  const deliveryDone = !errors.addressLine1 && !errors.city && !errors.state && !errors.pincode;
+  const lineImage = (l: (typeof lines)[number]) =>
+    l.kind === 'box'
+      ? l.products.find((p) => p.cutoutImage)?.cutoutImage || l.products.find((p) => p.image)?.image
+      : (l.variant?.option && l.product.optionImages?.[l.variant.option]) || l.variant?.image || l.product.cutoutImage || l.product.image;
+
   return (
-    <section className="wrap" style={{ paddingTop: 150, paddingBottom: 110 }}>
-      <nav aria-label="Breadcrumb">
-        <p className="crumb">
-          <Link to={paths.cart()}>Cart</Link> · <span aria-current="page">Checkout</span>
-        </p>
-      </nav>
-      <h1 className="serif" style={{ fontSize: 'clamp(2.6rem, 6vw, 80px)', fontWeight: 400, margin: '0 0 36px', lineHeight: 1 }}>
-        <span className="script">Checkout</span>
-      </h1>
+    <Room image={backdrop || HERO_ASSET} soft eager label="Checkout">
       <form
         noValidate
-        className="two-col"
+        className="wrap co-grid"
+        style={{ paddingTop: 140, paddingBottom: 110 }}
         onSubmit={(e) => {
           e.preventDefault();
           void placeOrder();
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
-          <fieldset className="glass" style={{ padding: 'clamp(20px, 3vw, 32px)', margin: 0, display: 'grid', gap: 16 }}>
-            <legend className="serif" style={{ fontSize: 26, padding: 0, float: 'left', marginBottom: 4 }}>Contact</legend>
-            <Field id="email" label="Email" type="email" autoComplete="email" value={form.email} error={show('email')} onChange={set('email')} onBlur={blur('email')} />
-            <Field id="phone" label="Phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} error={show('phone')} onChange={set('phone')} onBlur={blur('phone')} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 40, minWidth: 0 }}>
+          <div>
+            <nav aria-label="Breadcrumb">
+              <p className="micro">
+                <Link to={paths.cart()} style={{ color: 'inherit' }}>Cart</Link> · <span aria-current="page">Checkout</span>
+              </p>
+            </nav>
+            <h1 className="h2x">
+              Check<span className="script" style={{ fontSize: '1.15em' }}>out</span>
+            </h1>
+            <ol aria-label="Steps" style={{ listStyle: 'none', padding: 0, margin: '24px 0 0', display: 'flex', flexWrap: 'wrap', gap: '12px 26px' }}>
+              {['Contact', 'Delivery', 'Payment'].map((t, i) => (
+                <li key={t} className={`step${i === 0 || (i === 1 && contactDone) || (i === 2 && contactDone && deliveryDone) ? ' on' : ''}`}>
+                  <b>{i + 1}</b>
+                  {t}
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <fieldset className="co-fields">
+            <legend className="micro">01 · Contact</legend>
+            <Field id="fullName" label="Full name" autoComplete="name" value={form.fullName} error={show('fullName')} onChange={set('fullName')} onBlur={blur('fullName')} />
+            <Field id="phone" label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} error={show('phone')} onChange={set('phone')} onBlur={blur('phone')} />
+            <Field id="email" label="Email for your receipt" type="email" autoComplete="email" wide value={form.email} error={show('email')} onChange={set('email')} onBlur={blur('email')} />
           </fieldset>
 
-          <fieldset className="glass" style={{ padding: 'clamp(20px, 3vw, 32px)', margin: 0, display: 'grid', gap: 16 }}>
-            <legend className="serif" style={{ fontSize: 26, padding: 0, float: 'left', marginBottom: 4 }}>Delivery address</legend>
-            <Field id="fullName" label="Full name" autoComplete="name" value={form.fullName} error={show('fullName')} onChange={set('fullName')} onBlur={blur('fullName')} />
+          <fieldset className="co-fields">
+            <legend className="micro">02 · Delivery address</legend>
+            <Field id="addressLine1" label="House, street and area" autoComplete="address-line1" wide value={form.addressLine1} error={show('addressLine1')} onChange={set('addressLine1')} onBlur={blur('addressLine1')} />
             <Field id="pincode" label="Pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={form.pincode} error={show('pincode')} onChange={set('pincode')} onBlur={blur('pincode')} />
-            <Field id="addressLine1" label="Address" autoComplete="address-line1" value={form.addressLine1} error={show('addressLine1')} onChange={set('addressLine1')} onBlur={blur('addressLine1')} />
-            <Field id="addressLine2" label="Landmark, apartment" optional autoComplete="address-line2" value={form.addressLine2 || ''} error={show('addressLine2')} onChange={set('addressLine2')} onBlur={blur('addressLine2')} />
             <Field id="city" label="City" autoComplete="address-level2" value={form.city} error={show('city')} onChange={set('city')} onBlur={blur('city')} />
             <label className="lab" htmlFor="co-state">
               State
@@ -305,79 +341,85 @@ export const CheckoutPage: React.FC = () => {
               </select>
               {show('state') && <p className="field-err" id="co-state-err">{show('state')}</p>}
             </label>
+            <Field id="addressLine2" label="Landmark" optional autoComplete="address-line2" value={form.addressLine2 || ''} error={show('addressLine2')} onChange={set('addressLine2')} onBlur={blur('addressLine2')} />
             {user ? (
-              <label style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 14 }}>
+              <label className="span-2" style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 14 }}>
                 <input type="checkbox" checked={saveForLater} onChange={(e) => setSaveForLater(e.target.checked)} /> Save this address to my account
               </label>
             ) : (
-              <p style={{ margin: 0, fontSize: 14, color: 'var(--color-muted)' }}>
+              <p className="span-2 muted" style={{ margin: 0, fontSize: 14 }}>
                 Checking out as a guest. <Link to={paths.signIn('/checkout')} className="lnk">Sign in</Link> to use saved addresses.
               </p>
             )}
           </fieldset>
 
-          <fieldset className="glass" style={{ padding: 'clamp(20px, 3vw, 32px)', margin: 0 }}>
-            <legend className="serif" style={{ fontSize: 26, padding: 0, float: 'left', marginBottom: 16 }}>Payment</legend>
-            <div role="radiogroup" aria-label="Payment method" style={{ clear: 'both', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+          <fieldset className="co-fields" style={{ display: 'block' }}>
+            <legend className="micro">03 · Payment</legend>
+            <div role="radiogroup" aria-label="Payment method" className="grid-2" style={{ gap: 12 }}>
               {PAY_OPTIONS.map((o) => (
-                <button key={o.id} type="button" role="radio" aria-checked={pay === o.id} className="glass opt" onClick={() => setPay(o.id)}>
-                  <span style={{ fontWeight: 700 }}>{o.label}</span>
-                  <span style={{ fontSize: 13, color: 'var(--color-muted)' }}>{o.sub}</span>
+                <button key={o.id} type="button" role="radio" aria-checked={pay === o.id} className="hud opt" style={{ borderRadius: 20 }} onClick={() => setPay(o.id)}>
+                  <span className="serif" style={{ fontSize: 24 }}>{o.label}</span>
+                  <span className="muted" style={{ fontSize: 13 }}>{o.sub}</span>
                 </button>
               ))}
               {codShown && (
-                <button type="button" role="radio" aria-checked={pay === 'cod'} className="glass opt" disabled={codBlocked} onClick={() => setPay('cod')}>
-                  <span style={{ fontWeight: 700 }}>Cash on delivery</span>
-                  <span style={{ fontSize: 13, color: 'var(--color-muted)' }}>
+                <button type="button" role="radio" aria-checked={pay === 'cod'} className="hud opt" style={{ borderRadius: 20 }} disabled={codBlocked} onClick={() => setPay('cod')}>
+                  <span className="serif" style={{ fontSize: 24 }}>Cash on delivery</span>
+                  <span className="muted" style={{ fontSize: 13 }}>
                     {codBlocked && quote?.cod.reason ? quote.cod.reason : `${formatInr(codCfg!.codFee)} handling fee`}
                   </span>
                 </button>
               )}
             </div>
-            <p style={{ margin: '16px 0 0', fontSize: 14, color: 'var(--color-muted)' }}>
-              {pay === 'cod' ? 'Pay in cash when your order arrives.' : "Secure payment by Razorpay. You'll confirm in a Razorpay window."}
+            <p className="muted" style={{ margin: '14px 0 0', fontSize: 13 }}>
+              {pay === 'cod' ? 'Pay in cash when your order arrives.' : 'Payments are processed by Razorpay. We never store card details.'}
             </p>
           </fieldset>
         </div>
 
-        <aside className="glass" aria-label="Order summary" style={{ padding: 28, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <p className="eyebrow" style={{ margin: 0 }}>Order summary</p>
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <aside className="hud summary" aria-label="Your order">
+          <span className="micro" style={{ margin: 0 }}>Your order</span>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
             {lines.map((l, i) => {
-              const img = l.kind === 'box' ? l.products.find((p) => p.image)?.image : l.variant?.image || l.product.image;
-              const name = l.kind === 'box' ? `Gift box of ${l.input.boxSize}` : l.product.name;
-              const detail = l.kind === 'product' && l.variant ? variantDetail({ size: l.variant.size, option: l.variant.option, fragrance: (l.input as { fragrance?: string }).fragrance }) : '';
+              const img = lineImage(l);
+              const name = l.kind === 'box' ? `Build your own box · ${l.input.boxSize} candles` : l.product.name;
+              const detail = l.kind === 'product' && l.variant ? variantDetail({ size: l.variant.size, option: l.variant.option, fragrance: (l.input as { fragrance?: string }).fragrance }) : l.kind === 'box' ? l.products.map((p) => p.name).join(', ') : '';
               return (
-                <li key={l.key} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  {img ? <img src={img} alt="" style={{ width: 52, height: 52, borderRadius: 12, objectFit: 'cover', flex: 'none' }} /> : <span style={{ width: 52, height: 52, borderRadius: 12, background: 'var(--color-ink-2)', flex: 'none' }} />}
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    <span className="serif" style={{ display: 'block', fontSize: 18, lineHeight: 1.2 }}>{name}</span>
-                    <span style={{ fontSize: 13, color: 'var(--color-muted)' }}>{detail ? `${detail} · ` : ''}Qty {l.quantity}</span>
+                <li key={l.key} style={{ display: 'grid', gridTemplateColumns: '64px minmax(0, 1fr) auto', gap: 14, alignItems: 'center' }}>
+                  <span className="mini-room" style={{ width: 64, height: 64, borderRadius: 14 }} aria-hidden="true">
+                    {img ? <img src={img} alt="" loading="lazy" decoding="async" style={{ padding: 6 }} /> : null}
                   </span>
-                  <span>{quote?.items[i] ? formatInr(quote.items[i].totalPrice) : '…'}</span>
+                  <span style={{ fontSize: 15, lineHeight: 1.35, minWidth: 0 }}>
+                    {name}
+                    <br />
+                    <span className="muted" style={{ fontSize: 13 }}>{detail ? `${detail} · ` : ''}Qty {l.quantity}</span>
+                  </span>
+                  <span className="num" style={{ fontWeight: 700 }}>{quote?.items[i] ? formatInr(quote.items[i].totalPrice) : '…'}</span>
                 </li>
               );
             })}
           </ul>
+          <hr className="hair" />
           {quoteError ? (
             <p role="alert" style={{ margin: 0, color: '#F3B7AE' }}>{quoteError}</p>
           ) : (
-            <div aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: 8, borderTop: '1px solid rgba(244,237,231,.14)', paddingTop: 12 }}>
-              <p className="sum-row"><span>Subtotal</span><span>{quote ? formatInr(quote.subtotal) : '…'}</span></p>
-              {quote && quote.discount > 0 && <p className="sum-row"><span>Discount ({quote.couponCode})</span><span>−{formatInr(quote.discount)}</span></p>}
-              <p className="sum-row"><span>Shipping</span><span>{quote ? (quote.shipping === 0 ? 'Free' : formatInr(quote.shipping)) : '…'}</span></p>
-              {quote && quote.codFee > 0 && <p className="sum-row"><span>COD handling</span><span>{formatInr(quote.codFee)}</span></p>}
+            <div aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <p className="sum-row"><span className="muted">Subtotal</span><span className="num">{quote ? formatInr(quote.subtotal) : '…'}</span></p>
+              {quote && quote.discount > 0 && <p className="sum-row"><span className="muted">Discount ({quote.couponCode})</span><span className="num">−{formatInr(quote.discount)}</span></p>}
+              <p className="sum-row"><span className="muted">Shipping</span><span className="num">{quote ? (quote.shipping === 0 ? 'Free' : formatInr(quote.shipping)) : '…'}</span></p>
+              {quote && quote.codFee > 0 && <p className="sum-row"><span className="muted">Cash on delivery fee</span><span className="num">{formatInr(quote.codFee)}</span></p>}
             </div>
           )}
-          <p className="serif sum-row" style={{ fontSize: 26, marginTop: 4 }}>
-            <span>Total</span>
-            <span>{quote ? formatInr(quote.total) : '…'}</span>
+          <hr className="hair" />
+          <p className="sum-row" style={{ alignItems: 'baseline' }}>
+            <span className="serif" style={{ fontSize: 24 }}>Total</span>
+            <span className="serif num" style={{ fontSize: 36 }}>{quote ? formatInr(quote.total) : '…'}</span>
           </p>
           {error && <p role="alert" style={{ margin: 0, color: '#F3B7AE' }}>{error}</p>}
           <Button type="submit" disabled={busy || !quote}>{cta}</Button>
           <Link to={paths.cart()} className="lnk" style={{ textAlign: 'center' }}>Back to cart</Link>
         </aside>
       </form>
-    </section>
+    </Room>
   );
 };

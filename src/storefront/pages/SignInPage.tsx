@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { HERO_ASSET } from '../../data/siteContent';
 import { useDocumentMeta } from '../hooks/useMotion';
 import { SignInPanel } from '../components/SignInPanel';
+import { Room } from '../components/Room';
 import { safeNext } from '../lib/recentlyViewed';
 import { PENDING_FAVOURITE_KEY } from '../../context/WishlistContext';
 
@@ -19,13 +20,11 @@ export const SignInPage: React.FC = () => {
   }, [user, loading, next, navigate]);
 
   return (
-    <section className="hero" style={{ minHeight: '100vh' }}>
-      <div className="hero-media" aria-hidden="true">
-        <img className="drift" src={HERO_ASSET} alt="" />
-      </div>
-      <div className="hero-fade" aria-hidden="true" style={{ background: 'rgba(20,8,11,.72)' }} />
-      <div className="wrap" style={{ position: 'relative', zIndex: 10, minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 110, paddingBottom: 60 }}>
+    <Room image={HERO_ASSET} eager className="signin-room" label="Sign in">
+      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 50%, rgba(30,11,15,.35), rgba(30,11,15,.85))' }} />
+      <div className="wrap" style={{ position: 'relative', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 140, paddingBottom: 80 }}>
         <SignInPanel
+          onClose={() => navigate(safeNext(params.get('next'), '/'))}
           onGuest={() => {
             try {
               sessionStorage.removeItem(PENDING_FAVOURITE_KEY);
@@ -36,6 +35,6 @@ export const SignInPage: React.FC = () => {
           }}
         />
       </div>
-    </section>
+    </Room>
   );
 };

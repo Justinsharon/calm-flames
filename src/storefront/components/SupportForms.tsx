@@ -24,7 +24,7 @@ export const TrackOrder: React.FC = () => {
   const [res, setRes] = useState<{ status: string; trackingUrl: string | null; orderNumber: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   return (
-    <div className="glass" style={{ display: 'flex', flexWrap: 'wrap', gap: 48, padding: 'clamp(28px, 4vw, 52px)', background: 'linear-gradient(135deg, rgba(123,30,46,.5), rgba(92,22,34,.2))' }}>
+    <div className="hud" style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(28px, 5vw, 56px)', padding: 'clamp(24px, 5vw, 52px)', background: 'rgba(92,22,34,.3)' }}>
       <form
         style={{ flex: '1 1 320px', display: 'flex', flexDirection: 'column', gap: 16 }}
         onSubmit={async (e) => {
@@ -46,9 +46,9 @@ export const TrackOrder: React.FC = () => {
           }
         }}
       >
-        <p className="eyebrow" style={{ margin: 0 }}>Order status</p>
-        <h2 className="serif" style={{ margin: 0, fontWeight: 400, fontSize: 'clamp(2.2rem, 5vw, 48px)', lineHeight: 1.05 }}>
-          Track your <span className="script" style={{ color: 'var(--color-rose)', fontSize: '1.2em' }}>order</span>
+        <p className="micro" style={{ margin: 0 }}>Order status</p>
+        <h2 className="h2x" style={{ fontSize: 'clamp(2.2rem, 5vw, 54px)' }}>
+          Track your <span className="script" style={{ fontSize: '1.15em' }}>order</span>
         </h2>
         <label className="lab">Order number<input className="in" value={num} onChange={(e) => setNum(e.target.value)} autoComplete="off" placeholder="TCF-" /></label>
         <label className="lab">Phone used at checkout<input className="in" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="+91" /></label>
@@ -59,16 +59,17 @@ export const TrackOrder: React.FC = () => {
           <p role="alert" style={{ margin: 0, color: '#F3B7AE' }}>{err}</p>
         ) : res ? (
           <>
-            <span className="serif" style={{ fontSize: 26 }}>{res.orderNumber}</span>
-            <span>{STATUS[res.status] || res.status}</span>
+            <p className="serif" style={{ margin: 0, fontSize: 28 }}>
+              {res.orderNumber} · <span style={{ color: 'var(--color-rose)' }}>{STATUS[res.status] || res.status}</span>
+            </p>
             {res.trackingUrl ? (
               <a href={res.trackingUrl} target="_blank" rel="noopener noreferrer" className="btn btn-out">Track parcel</a>
             ) : (
-              <span style={{ fontSize: 14, color: 'var(--color-taupe)' }}>We'll add the courier tracking link when it ships.</span>
+              <span className="muted" style={{ fontSize: 14 }}>We'll add the courier tracking link when it ships.</span>
             )}
           </>
         ) : (
-          <span style={{ color: 'var(--color-taupe)' }}>Your order status appears here.</span>
+          <span className="muted">Enter your order number and phone,<br />then press Track order.</span>
         )}
       </div>
     </div>
@@ -87,8 +88,8 @@ export const SupportForm: React.FC = () => {
 
   if (state === 'sent') {
     return (
-      <div className="glass" role="status" style={{ padding: 'clamp(28px, 4vw, 48px)', maxWidth: 920, margin: '0 auto', textAlign: 'center' }}>
-        <p className="script" style={{ fontSize: 40, margin: 0 }}>Thank you</p>
+      <div className="hud" role="status" style={{ padding: 'clamp(28px, 5vw, 44px)', maxWidth: 940, textAlign: 'center' }}>
+        <p className="script" style={{ fontSize: 'clamp(44px, 9vw, 60px)', margin: 0, lineHeight: 1 }}>Thank you</p>
         <p style={{ color: 'var(--color-muted)' }}>We've got your request and will call you back soon.</p>
         {photoNote && <p style={{ color: '#F3B7AE' }}>{photoNote}</p>}
       </div>
@@ -96,8 +97,8 @@ export const SupportForm: React.FC = () => {
   }
   return (
     <form
-      className="glass"
-      style={{ padding: 'clamp(28px, 4vw, 48px)', maxWidth: 920, margin: '0 auto' }}
+      className="hud"
+      style={{ padding: 'clamp(24px, 5vw, 44px)', maxWidth: 940 }}
       onSubmit={async (e) => {
         e.preventDefault();
         setErr(null);
@@ -122,7 +123,7 @@ export const SupportForm: React.FC = () => {
         }
       }}
     >
-      <h3 className="serif" style={{ margin: '0 0 22px', fontWeight: 400, fontSize: 34 }}>
+      <h3 className="serif" style={{ margin: '0 0 22px', fontWeight: 400, fontSize: 'clamp(28px, 5vw, 36px)' }}>
         Request a <span className="script" style={{ color: 'var(--color-rose)' }}>call back</span>
       </h3>
       <div role="radiogroup" aria-label="What do you need?" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>
