@@ -13,7 +13,7 @@ import { checkViewToken, hashViewToken, newViewToken, orderSummaryForViewer } fr
 import { getMailer, sendOrderConfirmation, confirmationEmail } from '../server/mailer';
 import { matchRoute, paths } from '../lib/routes';
 import { lineKey, normalizeLines } from '../lib/cartLines';
-import { boxEstimate, boxEligibleProducts } from '../storefront/pages/BuildBoxPage';
+import { boxEstimate, boxEligibleProducts, boxEntries, boxLineContents } from '../storefront/pages/BuildBoxPage';
 import { shippingMessage } from '../storefront/pages/CartPage';
 import { readViewToken } from '../storefront/pages/ConfirmedPage';
 import type { StoreSettings } from '../lib/storeSettings';
@@ -21,13 +21,13 @@ import type { StoreSettings } from '../lib/storeSettings';
 const prod = (id: string, over: Partial<Product> = {}): Product =>
   ({
     id, slug: id, name: id.toUpperCase(), price: 500, priceStatus: 'active', isActive: true, isHistorical: false,
-    inStock: true, inventoryStatus: 'in_stock', availableStock: 10, boxEligible: true, categories: [], moods: [], ...over
+    inStock: true, inventoryStatus: 'in_stock', availableStock: 10, boxEligible: true, boxSize: 'One candle', categories: [], moods: [], ...over
   }) as Product;
 
 const catalog = new Map<string, Product>([
   ['a', prod('a', { price: 450 })],
   ['b', prod('b', { price: 650 })],
-  ['noBox', prod('noBox', { boxEligible: false })],
+  ['noBox', prod('noBox', { boxEligible: false, boxSize: null })],
   ['unpriced', prod('unpriced', { price: 0, priceStatus: 'missing' })],
   ['low', prod('low', { availableStock: 2 })],
   ['unknownStock', prod('unknownStock', { inStock: false, inventoryStatus: 'unknown' as any })]
@@ -49,13 +49,13 @@ describe('priceCart: products and boxes', () => {
     expect(r).toMatchObject({ ok: true, subtotal: 900, demand: [{ productId: 'a', quantity: 2 }] });
   });
 
-  it('prices a box as box price + candles + add-ons, × quantity, and expands its demand', () => {
+  it('prices a box FLAT: box size price + add-ons (candles not charged), × quantity, and expands its demand', () => {
     const r = priceCart(
       [{ kind: 'box', boxSize: 3, productIds: ['a', 'a', 'b'], ribbon: 'Gold', addOns: ['Matchbox'], message: ' For you ', quantity: 2 }, { productId: 'a', quantity: 1 }],
       catalog, SETTINGS, { checkStock: true }
     );
     if (!r.ok) throw new Error(r.error);
-    const unit = 450 + 450 + 450 + 650 + 99;
+    const unit = 450 + 99; // the size price is the whole box; candles inside are not added
     expect(r.lines[0]).toMatchObject({ kind: 'box', boxSize: 3, boxPrice: 450, unitPrice: unit, totalPrice: unit * 2, ribbon: 'Gold', message: 'For you' });
     expect(r.subtotal).toBe(unit * 2 + 450);
     expect(r.demand).toEqual([{ productId: 'a', quantity: 5 }, { productId: 'b', quantity: 2 }]);
@@ -230,10 +230,17 @@ describe('cart lines and page helpers', () => {
     expect(shippingMessage(1000, 1500)).toEqual({ text: "You're ₹500 away from free shipping.", progress: 1000 / 1500 });
     expect(shippingMessage(1500, 1500)).toMatchObject({ text: 'Your order ships free.' });
   });
-  it('Build a Box shows only priced, in-stock, box-eligible candles; estimate uses owner prices', () => {
+  it('Build a Box shows only priced, in-stock candles with a box size; estimate is the flat owner price', () => {
     expect(boxEligibleProducts([...catalog.values()]).map((p) => p.id)).toEqual(['a', 'b', 'low']);
-    expect(boxEstimate(SETTINGS.buildABox!, 2, [catalog.get('a')!, catalog.get('b')!], ['Matchbox'])).toBe(300 + 450 + 650 + 99);
-    expect(boxEstimate(SETTINGS.buildABox!, 5, [], [])).toBeNull();
+    expect(boxEstimate(SETTINGS.buildABox!, 2, ['Matchbox'])).toBe(300 + 99);
+    expect(boxEstimate(SETTINGS.buildABox!, 3, [])).toBe(450);
+    expect(boxEstimate(SETTINGS.buildABox!, 5, [])).toBeNull();
+    expect(boxLineContents([{ productId: 'a', variantId: null, fragrance: null }])).toEqual({ productIds: ['a'] });
+    expect(boxLineContents([{ productId: 'a', variantId: 'v', fragrance: null }, { productId: 'b', variantId: null, fragrance: 'Rose' }])).toEqual({ productIds: ['a', 'b'], variantIds: ['v', null], fragrances: [null, 'Rose'] });
+    // Designs of one candle (same collection + box size, no options) share one card.
+    const shell = (id: string) => prod(id, { collection: 'coconut-shell', boxSize: '100 g' } as any);
+    const e = boxEntries([shell('c1'), shell('c2'), prod('a', { collection: 'jar-candles' } as any)]);
+    expect(e.map((x) => [x.key, x.designs.map((d) => d.id)])).toEqual([['fam:coconut-shell|100 g', ['c1', 'c2']], ['a', ['a']]]);
   });
 });
 

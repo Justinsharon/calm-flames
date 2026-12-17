@@ -39,8 +39,15 @@ export GOOGLE_APPLICATION_CREDENTIALS="$HOME/keys/calm-flames-admin.json"
 
 ## 3. Dry run (writes nothing)
 
+Phase 4H2 removed the old catalogue photos from `src/assets/images` (nothing in the app used them).
+The one-time migration now reads them from a folder you pass with `--images`. Restore them first:
+
 ```bash
-npm run migrate:catalog -- --dry-run
+mkdir -p /tmp/old-catalogue && git archive 06e14b4 src/assets/images | tar -x -C /tmp/old-catalogue
+```
+
+```bash
+npm run migrate:catalog -- --images /tmp/old-catalogue/src/assets/images --dry-run
 ```
 
 Check the first line names project `groovy-patrol-413416`, the `ai-studio-…` database and the
@@ -51,7 +58,7 @@ confirm its price in the admin dashboard.
 ## 4. Run the migration
 
 ```bash
-npm run migrate:catalog
+npm run migrate:catalog -- --images /tmp/old-catalogue/src/assets/images
 ```
 
 Expect on a first run: `Images: 22 uploaded`, `Products: … created`, `Inventory docs created: …`.
@@ -60,7 +67,7 @@ Products that already exist only gain the fields they are missing (listed at the
 ## 5. Run it again to confirm nothing changes
 
 ```bash
-npm run migrate:catalog
+npm run migrate:catalog -- --images /tmp/old-catalogue/src/assets/images
 ```
 
 Expect `Images: 0 uploaded, 22 unchanged` and `0 created, 0 updated`.

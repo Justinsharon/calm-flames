@@ -6,6 +6,9 @@ import {defineConfig} from 'vite';
 export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
+    // Phase 4H2: the server reads dist/.vite/manifest.json to preload the first screen's
+    // bundled backdrop (hashed file names) on routes that open on one.
+    build: { manifest: true },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

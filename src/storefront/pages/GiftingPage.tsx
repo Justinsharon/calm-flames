@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { GiftGuide } from '../components/GiftGuide';
 import { Link } from 'react-router';
-import giftingBackdrop from '../../assets/backdrops/x026.jpg';
+import { BACKDROPS } from '../lib/backdrops.generated';
+const giftingBackdrop = BACKDROPS.x026;
 import { useParams } from 'react-router';
 import { useCatalog } from '../../context/CatalogContext';
 import { useTaxonomy } from '../../context/TaxonomyContext';

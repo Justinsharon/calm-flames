@@ -3,21 +3,25 @@ import { Link } from 'react-router';
 import { useAuth } from '../../context/AuthContext';
 import { useWishlist, rememberPendingFavourite } from '../../context/WishlistContext';
 import { HeartIcon } from './ui';
+import { Picture } from './Picture';
+import type { ImageSource } from '../lib/backdrops';
 
 /** A section over a full-bleed photo with the wine colour grade (sharp hero, or soft section). */
-export const Room: React.FC<{ image?: string; soft?: boolean; className?: string; style?: React.CSSProperties; children: React.ReactNode; as?: 'section' | 'div'; label?: string }> = ({
+export const Room: React.FC<{ image?: ImageSource; soft?: boolean; eager?: boolean; className?: string; style?: React.CSSProperties; children: React.ReactNode; as?: 'section' | 'div'; label?: string; id?: string }> = ({
   image,
   soft,
   className = '',
   style,
   children,
   as: Tag = 'section',
-  label
+  label,
+  eager,
+  id
 }) => (
-  <Tag className={`room ${className}`} style={style} aria-label={label}>
+  <Tag id={id} className={`room ${className}`} style={style} aria-label={label}>
     {image && (
       <div className={`backdrop${soft ? ' soft' : ''}`} aria-hidden="true">
-        <img src={image} alt="" fetchPriority={soft ? 'low' : 'high'} loading={soft ? 'lazy' : 'eager'} decoding="async" />
+        <Picture image={image} eager={eager ?? !soft} />
       </div>
     )}
     {children}
@@ -25,10 +29,10 @@ export const Room: React.FC<{ image?: string; soft?: boolean; className?: string
 );
 
 /** The last block of every page: the next page's opening photo, as a card. */
-export const Portal: React.FC<{ to: string; image?: string; eyebrow: string; before: string; script: string; text?: string; cta?: string }> = ({ to, image, eyebrow, before, script, text, cta = 'Step inside' }) => (
+export const Portal: React.FC<{ to: string; image?: ImageSource; eyebrow: string; before: string; script: string; text?: string; cta?: string }> = ({ to, image, eyebrow, before, script, text, cta = 'Step inside' }) => (
   <section className="wrap" style={{ paddingTop: 40, paddingBottom: 110 }}>
     <Link to={to} className="portal" aria-label={`${eyebrow}: ${before} ${script}`}>
-      {image && <img src={image} alt="" loading="lazy" decoding="async" />}
+      {image && <Picture image={image} />}
       <span className="inner">
         <span className="micro" style={{ margin: 0 }}>{eyebrow}</span>
         <span className="h2x">

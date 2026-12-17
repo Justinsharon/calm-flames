@@ -15,7 +15,7 @@ interface Form {
   codFee: string;
   codMaxOrder: string;
   boxEnabled: boolean;
-  sizes: { count: string; price: string }[];
+  sizes: { count: string; price: string; name: string }[];
   ribbons: string;
   addOns: { name: string; price: string }[];
 }
@@ -31,7 +31,7 @@ function toForm(s: StoreSettings): Form {
     codFee: str(s.codFee),
     codMaxOrder: str(s.codMaxOrder),
     boxEnabled: Boolean(s.buildABox),
-    sizes: (s.buildABox?.sizes || []).map((z) => ({ count: String(z.count), price: String(z.price) })),
+    sizes: (s.buildABox?.sizes || []).map((z) => ({ count: String(z.count), price: String(z.price), name: z.name || '' })),
     ribbons: (s.buildABox?.ribbons || []).join(', '),
     addOns: (s.buildABox?.addOns || []).map((a) => ({ name: a.name, price: String(a.price) }))
   };
@@ -51,7 +51,7 @@ export function settingsFromForm(f: Form): StoreSettings {
   if (cm !== undefined) out.codMaxOrder = cm;
   if (f.boxEnabled) {
     out.buildABox = {
-      sizes: f.sizes.map((z) => ({ count: Number(z.count), price: Number(z.price) })),
+      sizes: f.sizes.map((z) => ({ count: Number(z.count), price: Number(z.price), ...(z.name.trim() ? { name: z.name.trim() } : {}) })),
       ribbons: splitList(f.ribbons),
       addOns: f.addOns.filter((a) => a.name.trim()).map((a) => ({ name: a.name.trim(), price: Number(a.price) }))
     };
@@ -119,18 +119,19 @@ export const StoreSettingsEditor: React.FC<{ onMessage: (m: string) => void }> =
 
       <section className="p-4 rounded-2xl bg-white border border-[#E5DCCE] space-y-3">
         <div className="flex justify-between items-center"><h5 className="text-sm font-serif font-bold">Build-a-box</h5><Status on={Boolean(buildABox)} /></div>
-        <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={form.boxEnabled} onChange={(e) => setForm({ ...form, boxEnabled: e.target.checked, sizes: form.sizes.length ? form.sizes : [{ count: '', price: '' }] })} />Enable build-a-box</label>
+        <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={form.boxEnabled} onChange={(e) => setForm({ ...form, boxEnabled: e.target.checked, sizes: form.sizes.length ? form.sizes : [{ count: '', price: '', name: '' }] })} />Enable build-a-box</label>
         {form.boxEnabled && (
           <>
             <span className={label}>Box sizes</span>
             {form.sizes.map((z, i) => (
-              <div key={i} className="grid grid-cols-5 gap-2 items-center">
+              <div key={i} className="grid grid-cols-7 gap-2 items-center">
                 <input aria-label="Candles per box" placeholder="Candles" type="number" min={1} value={z.count} onChange={(e) => setForm({ ...form, sizes: form.sizes.map((x, k) => (k === i ? { ...x, count: e.target.value } : x)) })} className={`${input} col-span-2`} />
-                <input aria-label="Box price" placeholder="Price ₹" type="number" min={0} value={z.price} onChange={(e) => setForm({ ...form, sizes: form.sizes.map((x, k) => (k === i ? { ...x, price: e.target.value } : x)) })} className={`${input} col-span-2`} />
+                <input aria-label="Box name" placeholder="Name (e.g. Petite box)" value={z.name} onChange={(e) => setForm({ ...form, sizes: form.sizes.map((x, k) => (k === i ? { ...x, name: e.target.value } : x)) })} className={`${input} col-span-2`} />
+                <input aria-label="Box price (whole filled box)" placeholder="Price ₹ (whole box)" type="number" min={0} value={z.price} onChange={(e) => setForm({ ...form, sizes: form.sizes.map((x, k) => (k === i ? { ...x, price: e.target.value } : x)) })} className={`${input} col-span-2`} />
                 <button type="button" aria-label="Remove size" onClick={() => setForm({ ...form, sizes: form.sizes.filter((_, k) => k !== i) })} className="text-rose-600 p-1"><Trash2 className="w-3.5 h-3.5" /></button>
               </div>
             ))}
-            <button type="button" onClick={() => setForm({ ...form, sizes: [...form.sizes, { count: '', price: '' }] })} className="text-[11px] text-[#9E6D47] flex items-center gap-1"><Plus className="w-3 h-3" />Add size</button>
+            <button type="button" onClick={() => setForm({ ...form, sizes: [...form.sizes, { count: '', price: '', name: '' }] })} className="text-[11px] text-[#9E6D47] flex items-center gap-1"><Plus className="w-3 h-3" />Add size</button>
             <div><label className={label}>Ribbons (comma separated)</label><input value={form.ribbons} onChange={(e) => setForm({ ...form, ribbons: e.target.value })} className={input} /></div>
             <span className={label}>Add-ons</span>
             {form.addOns.map((a, i) => (

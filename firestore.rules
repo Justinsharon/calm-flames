@@ -100,6 +100,7 @@ service cloud.firestore {
         && optStringList(d, 'tags', 30)
         && (!('occasions' in d) || (d.occasions is list && d.occasions.hasOnly(occasionSlugs())))
         && (!('boxEligible' in d) || d.boxEligible is bool)
+        && (!('boxSize' in d) || d.boxSize == null || (d.boxSize is string && d.boxSize.size() > 0 && d.boxSize.size() <= 60))
         && optNumber(d, 'mrp')
         // Phase 4G: sizes × options. Per-variant fields are checked by the admin editor and the
         // server (which prices only from these docs); rules bound their shape and size.

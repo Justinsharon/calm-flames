@@ -14,7 +14,7 @@ import { quickAddChoice, priceLabel } from '../lib/storefront';
 import { lineKey } from '../lib/cartLines';
 import { variantDetail } from '../lib/lineDetail';
 import { readLaunchPack, validatePack, htmlToMarkdown, journalArticle, slugify, COLLECTION_BY_NAME } from '../../scripts/catalog/importLaunchPack';
-import { boxVariantId } from '../storefront/pages/BuildBoxPage';
+import { boxVariants } from '../storefront/pages/BuildBoxPage';
 
 const V = (id: string, size: string, option: string | null, price: number | null, fragrances: string[] | null = null) => ({ id, size, option, price, weight: '', burnTime: '', image: '', fragrances });
 // Fixture products (test values, not shop data).
@@ -102,8 +102,9 @@ describe('storefront helpers', () => {
     expect(quickAddChoice(bouquet)).toBeNull();
     expect(priceLabel(pillar)).toBe('From ₹499');
     expect(priceLabel(bouquet)).toBe('Price coming soon');
-    expect(boxVariantId(coconut)).toBeUndefined();
-    expect(boxVariantId(plain)).toBeNull();
+    expect(boxVariants(coconut)).toEqual([]); // no box size set
+    expect(boxVariants({ ...pillar, boxSize: 'Small' }).every((v) => v.size === 'Small' && v.price! > 0)).toBe(true);
+    expect(boxVariants(plain)).toEqual([]);
   });
 });
 

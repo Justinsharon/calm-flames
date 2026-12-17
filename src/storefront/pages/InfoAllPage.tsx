@@ -7,7 +7,8 @@ import { useDocumentMeta } from '../hooks/useMotion';
 import { usePublishedPages } from '../hooks/usePages';
 import { PageHero, HeroTitle } from '../components/PageHero';
 import { Accordion, EmptyNote } from '../components/ui';
-import infoBackdrop from '../../assets/backdrops/x040.jpg';
+import { BACKDROPS } from '../lib/backdrops.generated';
+const infoBackdrop = BACKDROPS.x040;
 
 /** Section order on /info (only the owner's published pages are shown). */
 export const INFO_ORDER = ['our-story', 'shipping', 'returns', 'faq', 'contact', 'corporate', 'privacy', 'terms'];

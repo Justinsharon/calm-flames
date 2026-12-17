@@ -67,6 +67,8 @@ export interface ProductDetailsUpdate {
   badges: string[];
   occasions: string[];
   boxEligible: boolean;
+  /** Phase 4H2: the size it goes into gift boxes at (null = not in boxes). */
+  boxSize: string | null;
   mrp: number | null;
 }
 
@@ -86,6 +88,7 @@ export function validateProductDetails(u: ProductDetailsUpdate): string | null {
     const v = u[k];
     if (v !== null && (typeof v !== 'number' || !Number.isFinite(v) || v < 0)) return `${k} must be a number of 0 or more.`;
   }
+  if (u.boxSize !== null && (!u.boxSize.trim() || u.boxSize.length > 60)) return 'Box size must be one of the product\'s sizes (max 60 characters).';
   if (u.sizeCm !== null && u.sizeCm.length > 40) return 'Size is too long (max 40 characters).';
   if (u.ingredients !== null && u.ingredients.length > 2000) return 'Ingredients are too long.';
   if (u.shortDescription !== null && u.shortDescription.length > 500) return 'Short description is too long (max 500).';

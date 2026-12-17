@@ -11,8 +11,10 @@ import { INDIAN_STATES } from '../../lib/checkoutForm';
 import { type AccountOrder, type SavedAddress, deleteAddress, getAddresses, getMyOrders, saveAddress } from '../../services/accountService';
 import { useDocumentMeta } from '../hooks/useMotion';
 import { ProductGrid } from '../components/ProductCard';
-import { Button, ButtonLink, EmptyNote, SectionHead } from '../components/ui';
+import { Button, ButtonLink, EmptyNote } from '../components/ui';
 import { readRecentlyViewed } from '../lib/recentlyViewed';
+import { Room } from '../components/Room';
+import { HERO_ASSET } from '../../data/siteContent';
 
 type Tab = 'favourites' | 'orders' | 'addresses';
 const TABS: { id: Tab; label: string }[] = [
@@ -47,8 +49,8 @@ const AddressForm: React.FC<{ initial?: SavedAddress; onDone: () => void; uid: s
   );
   return (
     <form
-      className="glass"
-      style={{ padding: 24, display: 'grid', gap: 14 }}
+      className="hud co-fields"
+      style={{ padding: 'clamp(22px, 4vw, 32px)', maxWidth: 760 }}
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
@@ -67,7 +69,7 @@ const AddressForm: React.FC<{ initial?: SavedAddress; onDone: () => void; uid: s
       {field('fullName', 'Full name', { autoComplete: 'name' })}
       {field('phone', 'Phone', { type: 'tel', inputMode: 'tel', autoComplete: 'tel' })}
       {field('pincode', 'Pincode', { inputMode: 'numeric', autoComplete: 'postal-code' })}
-      {field('addressLine1', 'Address', { autoComplete: 'address-line1' })}
+      {field('addressLine1', 'House, street and area', { autoComplete: 'address-line1' })}
       {field('addressLine2', 'Landmark, apartment (optional)', { autoComplete: 'address-line2' })}
       {field('city', 'City', { autoComplete: 'address-level2' })}
       <label className="lab">
@@ -79,11 +81,11 @@ const AddressForm: React.FC<{ initial?: SavedAddress; onDone: () => void; uid: s
           ))}
         </select>
       </label>
-      <label style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+      <label className="span-2" style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
         <input type="checkbox" checked={f.isDefault} onChange={(e) => setF({ ...f, isDefault: e.target.checked })} /> Use as my default address at checkout
       </label>
-      {error && <p role="alert" className="field-err">{error}</p>}
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+      {error && <p role="alert" className="field-err span-2">{error}</p>}
+      <div className="span-2" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save address'}</Button>
         <Button variant="out" onClick={onDone}>Cancel</Button>
       </div>
@@ -126,28 +128,29 @@ export const AccountPage: React.FC = () => {
   const first = profile.fullName.split(/\s+/)[0] || 'there';
   const reloadAddresses = () => getAddresses(user.uid).then(setAddresses).catch(() => setAddresses([]));
 
+  const backdrop = favProducts.find((p) => p.image)?.image || recent.find((p) => p.image)?.image;
   return (
     <>
-      <section className="wrap" style={{ paddingTop: 140, paddingBottom: 80 }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 20, marginBottom: 36 }}>
-          <span className="serif" aria-hidden="true" style={{ width: 64, height: 64, borderRadius: 32, border: '1px solid rgba(235,201,191,.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30 }}>
-            {first.charAt(0).toUpperCase()}
-          </span>
+      <Room image={backdrop || HERO_ASSET} soft eager label="Your account">
+        <div className="wrap acct-head">
+          <span className="serif acct-av" aria-hidden="true">{first.charAt(0).toUpperCase()}</span>
           <div style={{ flex: '1 1 260px', minWidth: 0 }}>
-            <p className="eyebrow" style={{ margin: '0 0 6px', overflowWrap: 'anywhere' }}>Signed in with Google · {profile.email}</p>
-            <h1 className="serif" style={{ fontSize: 'clamp(2.4rem, 5vw, 64px)', fontWeight: 400, margin: 0, lineHeight: 1.05 }}>
-              Hello, <span className="script">{first}</span>
+            <p className="micro" style={{ margin: '0 0 8px', overflowWrap: 'anywhere' }}>Signed in with Google · {profile.email}</p>
+            <h1 className="h1x" style={{ fontSize: 'clamp(2.6rem, 7vw, 84px)' }}>
+              Hello, <span className="script" style={{ fontSize: '1.15em', color: 'var(--color-rose)' }}>{first}</span>
             </h1>
           </div>
-          <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
             {isAdmin && <Button variant="out" onClick={openAdmin}>Admin</Button>}
-            <button type="button" className="lnk" style={{ background: 'none', border: 0, cursor: 'pointer', font: 'inherit' }} onClick={() => signOut().then(() => navigate(paths.home()))}>
+            <button type="button" className="q" onClick={() => signOut().then(() => navigate(paths.home()))}>
               Sign out
             </button>
           </div>
         </div>
+      </Room>
 
-        <div role="tablist" aria-label="Your account" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 28 }}>
+      <section className="wrap" aria-label="Your account" style={{ paddingTop: 30, paddingBottom: 110 }}>
+        <div role="tablist" aria-label="Your account" className="acct-tabs">
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -156,7 +159,7 @@ export const AccountPage: React.FC = () => {
               type="button"
               aria-selected={tab === t.id}
               aria-controls={`panel-${t.id}`}
-              className={`chip${tab === t.id ? ' on' : ''}`}
+              className={`tabb${tab === t.id ? ' on' : ''}`}
               onClick={() => setParams({ tab: t.id }, { replace: true })}
             >
               {t.label}
@@ -168,15 +171,15 @@ export const AccountPage: React.FC = () => {
         <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
           {tab === 'favourites' &&
             (favProducts.length === 0 ? (
-              <div className="glass" style={{ padding: 36, textAlign: 'center' }}>
-                <p className="script" style={{ fontSize: 38, margin: 0 }}>Nothing saved yet</p>
-                <p style={{ color: 'var(--color-muted)' }}>Tap the heart on any candle to keep it here.</p>
-                <ButtonLink to={paths.home()}>Explore candles</ButtonLink>
+              <div className="hud" style={{ padding: '64px 24px', textAlign: 'center' }}>
+                <p className="script" style={{ fontSize: 'clamp(38px, 8vw, 54px)', margin: 0, lineHeight: 1 }}>Nothing saved yet</p>
+                <p className="muted" style={{ margin: '14px 0 26px' }}>Tap the heart on any candle to keep it here.</p>
+                <ButtonLink to={paths.shop()}>Explore collections</ButtonLink>
               </div>
             ) : (
               <>
-                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-                  <p style={{ margin: 0, color: 'var(--color-muted)' }}>Saved to your account, on every device.</p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 28 }}>
+                  <p className="muted" style={{ margin: 0 }}>Saved to your account, on every device.</p>
                   {buyable.length > 0 && (
                     <Button
                       onClick={() => {
@@ -201,20 +204,20 @@ export const AccountPage: React.FC = () => {
             ) : (
               <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {orders.map((o) => (
-                  <li key={o.orderNumber} className="glass" style={{ padding: '18px 22px', display: 'flex', flexWrap: 'wrap', gap: '8px 24px', alignItems: 'center' }}>
+                  <li key={o.orderNumber} className="hud order-row">
                     <span style={{ flex: '1 1 240px', minWidth: 0 }}>
-                      <span className="serif" style={{ fontSize: 22, display: 'block' }}>{o.orderNumber}</span>
-                      <span style={{ fontSize: 14, color: 'var(--color-muted)' }}>
+                      <span className="serif" style={{ fontSize: 24, display: 'block' }}>{o.orderNumber}</span>
+                      <span className="muted" style={{ fontSize: 13 }}>
                         {o.createdAt ? new Date(o.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}
                         {o.summary ? ` · ${o.summary}` : ''}
                       </span>
                     </span>
-                    <span>{STATUS_LABEL[o.status] || o.status}</span>
-                    <span style={{ fontWeight: 700 }}>{formatInr(o.total)}</span>
+                    <span className="micro" style={{ margin: 0, color: 'var(--color-rose)' }}>{STATUS_LABEL[o.status] || o.status}</span>
+                    <span className="num" style={{ fontWeight: 700 }}>{formatInr(o.total)}</span>
                     {o.trackingUrl ? (
-                      <a href={o.trackingUrl} target="_blank" rel="noopener noreferrer" className="lnk">Track →</a>
+                      <a href={o.trackingUrl} target="_blank" rel="noopener noreferrer" className="q">Track →</a>
                     ) : (
-                      <span style={{ fontSize: 13, color: 'var(--color-taupe)' }}>Tracking link when shipped</span>
+                      <span className="muted" style={{ fontSize: 13 }}>Tracking link when shipped</span>
                     )}
                   </li>
                 ))}
@@ -235,10 +238,10 @@ export const AccountPage: React.FC = () => {
                 }}
               />
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 16 }}>
+              <div className="grid-2" style={{ gap: 20 }}>
                 {addresses.map((a) => (
-                  <div key={a.id} className="glass" style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <p className="eyebrow" style={{ margin: 0 }}>{[a.label, a.isDefault && 'Default'].filter(Boolean).join(' · ') || 'Address'}</p>
+                  <div key={a.id} className="hud" style={{ padding: 28, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <p className="micro" style={{ margin: 0 }}>{[a.label, a.isDefault && 'Default'].filter(Boolean).join(' · ') || 'Address'}</p>
                     <p style={{ margin: 0 }}>
                       {a.fullName}
                       <br />
@@ -250,7 +253,7 @@ export const AccountPage: React.FC = () => {
                       +91 {a.phone}
                     </p>
                     <div style={{ display: 'flex', gap: 16 }}>
-                      <button type="button" className="lnk" style={{ background: 'none', border: 0, cursor: 'pointer', font: 'inherit' }} onClick={() => setEditing(a)}>Edit</button>
+                      <button type="button" className="q" onClick={() => setEditing(a)}>Edit</button>
                       <button
                         type="button"
                         className="lnk"
@@ -263,7 +266,7 @@ export const AccountPage: React.FC = () => {
                     </div>
                   </div>
                 ))}
-                <button type="button" className="glass opt" style={{ alignItems: 'center', justifyContent: 'center', minHeight: 140 }} onClick={() => setEditing('new')}>
+                <button type="button" className="hud opt" style={{ alignItems: 'center', justifyContent: 'center', minHeight: 170, fontWeight: 700 }} onClick={() => setEditing('new')}>
                   + Add a new address
                 </button>
               </div>
@@ -272,12 +275,15 @@ export const AccountPage: React.FC = () => {
       </section>
 
       {recent.length > 0 && (
-        <section style={{ background: 'var(--color-ink-2)', padding: '90px 0' }}>
-          <div className="wrap">
-            <SectionHead before="Recently" script="viewed" />
+        <Room image={recent.find((p) => p.image)?.image} soft label="Recently viewed">
+          <div className="wrap" style={{ paddingTop: 100, paddingBottom: 100 }}>
+            <p className="micro">Picked up where you left off</p>
+            <h2 className="h2x" style={{ marginBottom: 48 }}>
+              Recently <span className="script" style={{ fontSize: '1.15em' }}>viewed</span>
+            </h2>
             <ProductGrid products={recent} familyNames={familyNames} />
           </div>
-        </section>
+        </Room>
       )}
     </>
   );

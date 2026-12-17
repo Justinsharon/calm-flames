@@ -1,6 +1,6 @@
 # The Calm Flame · Launch build prompts (17 Dec 2026)
 
-Run these in Claude Code **in order**, one branch and one PR each. After each PR, send me the PR link and I review it before you merge. Every prompt ends with `npm run lint && npm test && npm run build`.
+Run these in Claude Code **in order** (1, 2, 2b, 2c, 3, 4), one branch and one PR each. After each PR, send me the PR link and I review it before you merge. Every prompt ends with `npm run lint && npm test && npm run build`.
 
 **No zip needed:** the launch pack is already on GitHub, on branch `launch-pack` (folder `launch-pack/`: catalogue.json, content/, design/, images/). Prompt 1 starts from that branch; each later prompt starts from main after the previous PR is merged.
 
@@ -70,10 +70,56 @@ Tests: component tests for variant selection (price/image/callouts), heart toggl
 
 ---
 
+## Prompt 2b · Phase 4H2: finish the storefront (branch `phase-4h2-finish`)
+
+```
+First: git fetch origin && git checkout -b phase-4h2-finish origin/launch-pack-box (main + launch-pack/box.json + updated prompts). Read CLAUDE.md and its hard rules.
+
+Follow-up to Phase 4H (PR #16). Fix these four things:
+
+1. Restyle the remaining pages to the approved boards in launch-pack/design/ (same tokens, components and motion as the pages done in 4H; real data only, never board sample content):
+   - ScentPage → Scent.dc.html, CartPage → Cart.dc.html, CheckoutPage → Checkout.dc.html (keep the 'Opening soon' state when checkout is disabled, styled to match), ConfirmedPage → Confirmed.dc.html, SignInPage → SignIn.dc.html (and the sign-in modal), AccountPage favourites tab → Favourites.dc.html (orders and addresses tabs in the same style), SupportPage → Support.dc.html (order lookup, support form with photo upload, FAQ).
+   Keep all existing behaviour, validation, rate limits and tests; only the presentation changes. Responsive to 360 px, accessible as in 4H.
+
+2. Build your own box. The owner's rules are in launch-pack/box.json:
+   - Pricing is FLAT: the box size price (5 → ₹1,250, 7 → ₹2,000, 10 → ₹3,000) is the whole price of the filled box. Candles inside are not charged on top. Change src/server/quote.ts and boxEstimate accordingly (plus add-ons if any are configured). The server still validates every item.
+   - Box items are specific variants, not whole products: each listed product at the listed size; the customer picks the colour/design option where the product has options; for coconut and urli the customer also picks the design (one of the listed productIds). Add `boxSize: string | null` on products (null = not in boxes; replaces relying on boxEligible alone) and set it in scripts/import-launch-pack.ts from box.json (keep the importer idempotent; dry run first). Admin product editor: a field to set/clear boxSize.
+   - Fragrance: optional, per candle, from that product's own list.
+   - Quote refuses: wrong count for the chosen box size, item not allowed, wrong size, option not in the product, unpriced product.
+   - Do NOT write box sizes, prices or ribbons into settings/store from code: the owner enters them in Admin → Store settings. Print the exact values from box.json in the importer report so the owner can copy them.
+   - Tests (unit + emulator): flat price, tampered price ignored, wrong count/size/item refused.
+
+3. Bundled page backgrounds: keep them bundled (they are decoration, not product photos) but make them light: convert to AVIF + WebP with a JPEG fallback, generate 640/1280/1920 widths with srcset/sizes, target ≤ 180 KB for the 1920 version, lazy-load everything below the first screen, and preload only the first screen's background. Delete every file under src/assets/ that nothing imports any more (about 25 MB of old static catalogue photos are still in git); list what you deleted in the PR.
+
+4. Re-measure Lighthouse mobile on /, one collection and one product page, and report the numbers (no target in this PR; server rendering comes next).
+
+Run npm run lint && npm test && npm run build. Say which tests use mocks and which the emulator. Small commits, PR to main, do not merge.
+```
+
+---
+
+## Prompt 2c · Phase 4H3: server-rendered pages for mobile speed (branch `phase-4h3-ssr`)
+
+```
+Start from main after Phase 4H2 is merged. Read CLAUDE.md.
+
+Goal: Lighthouse mobile ≥ 90 performance on /, /collections/:slug and /products/:slug (today ≈ 70), without changing how the pages look.
+
+1. Server rendering in server.ts (Express) with React 19 streaming (renderToPipeableStream) for public read-only routes: /, /shop, /collections/:slug, /products/:slug, /scent, /gifting, /journal, /journal/:slug, /info. The client hydrates with hydrateRoot. Cart, checkout, account, sign-in, admin and build-a-box stay client-only.
+2. Data: the server reads the catalogue and pages with firebase-admin (src/server/catalogService.ts), keeps a short in-memory cache (e.g. 60 s, invalidated on admin product/page writes), and inlines the exact data the page needs as JSON in the HTML. CatalogContext starts from that snapshot and then attaches the realtime Firestore listener, so prices stay live and the first paint never waits for Firestore. Prices shown are still only from Firestore data; checkout is still priced by the server quote.
+3. Keep the existing per-URL title/meta, canonical, JSON-LD, robots and sitemap behaviour; unknown paths still 404 with the 404 page.
+4. Load the Firebase client SDK (auth, firestore) after first paint; inline critical CSS for the first screen; fonts with font-display: swap and preload only the two fonts used above the fold.
+5. Tests: SSR output contains product name and price from a seeded emulator product; hydration has no mismatch warnings; an unpriced product renders 'Price coming soon'; 404 still works.
+
+Report Lighthouse mobile scores before and after for the three pages. Run npm run lint && npm test && npm run build. PR to main, do not merge.
+```
+
+---
+
 ## Prompt 3 · Phase 4I: Shiprocket (branch `phase-4i-shiprocket`)
 
 ```
-Read CLAUDE.md and the plan below. Checkout stays disabled. Secrets only from env vars (Secret Manager): SHIPROCKET_EMAIL, SHIPROCKET_PASSWORD, SHIPROCKET_WEBHOOK_TOKEN. All optional: without them the site works and shipping falls back to the current manual tracking-link flow.
+Read CLAUDE.md and the plan below. Checkout stays disabled. Secrets only from env vars (Secret Manager): SHIPROCKET_EMAIL, SHIPROCKET_PASSWORD, SHIPROCKET_WEBHOOK_TOKEN (already created in Secret Manager under exactly these names, without a _PROD suffix, and readable by the runtime account). Shiprocket has no test mode, so in docs/deploy.md mount them on the PRODUCTION service only, never on staging. All optional: without them the site works and shipping falls back to the current manual tracking-link flow. Note: the owner uses live Razorpay keys only (RAZORPAY_KEY_ID_PROD / RAZORPAY_KEY_SECRET_PROD); staging has no Razorpay keys, so checkout there stays 'Opening soon'.
 
 Build src/server/shiprocket.ts (base https://apiv2.shiprocket.in/v1/external):
 - getToken(): POST /auth/login, cache in Firestore system/shiprocket {token, issuedAt}; refresh after 8 days or on any 401.

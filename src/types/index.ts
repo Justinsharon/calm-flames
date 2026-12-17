@@ -129,6 +129,8 @@ export interface Product {
   images?: string[];
   occasions?: import('../lib/taxonomy').OccasionSlug[];
   boxEligible?: boolean;
+  /** Phase 4H2: the size this product goes into gift boxes at (null/absent = not in boxes). */
+  boxSize?: string | null;
   mrp?: number;
   // ---- Phase 4G: sizes × options (see src/lib/variants.ts) ----
   optionLabel?: import('../lib/variants').OptionLabel;

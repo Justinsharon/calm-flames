@@ -47,7 +47,7 @@ async function seed() {
 }
 
 const jpeg = () => {
-  const buf = fs.readFileSync(path.resolve(__dirname, '../../assets/images/peony_bloom_candle_1791107531344.jpg'));
+  const buf = fs.readFileSync(path.resolve(__dirname, '../fixtures/photo.jpg'));
   return Object.assign(new Blob([buf], { type: 'image/jpeg' }), { name: 'New Peony Photo.JPG' });
 };
 

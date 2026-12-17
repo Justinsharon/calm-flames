@@ -97,6 +97,13 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
   (`three`, `src/storefront/lib/calmBox3d.ts`; still image without WebGL / with reduced motion). Footer studio details
   come from the published Contact page. Decorative backdrops in `src/assets/backdrops/` are site imagery (like the home
   hero), never product photos; product imagery stays in Firestore.
+- **Phase 4H2 — Finish storefront, flat-price box (on `phase-4h2-finish`):** Scent, Cart, Checkout ('Opening soon'
+  kept), Confirmed, Sign-in (+ modal), Account and Support restyled to the boards. Products carry `boxSize`
+  (string|null; set by the launch-pack importer, editable in admin); a box is one flat price per size (+ add-ons),
+  each slot a variant at that size with an optional fragrance; box sizes/prices/ribbons stay owner-entered in
+  `settings/store` (the importer only prints them). Backgrounds: originals in `scripts/backdrops/originals/`,
+  `npm run build:backdrops` writes AVIF/WebP/JPEG to `src/assets/backdrops/` + `src/storefront/lib/backdrops.generated.ts`;
+  `<Picture>` renders them; the server preloads only the first-screen background.
 - **Phase 4 — Go live:** owner enters prices/photos/settings in Firebase; owner sets Razorpay env vars +
   webhook; test payment; enable checkout; deploy to Cloud Run; point thecalmflames.com.
 - **Later:** UI polish.
@@ -107,10 +114,11 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
 - Build: `npm run build` (Vite storefront → `dist/`, bundled server → `dist-server/server.js`) · Prod: `npm start`
 - Container: `Dockerfile` (Node 22, listens on `$PORT`); deploy steps in `docs/deploy.md`
 - Emulator tests: `npm run test:emulator` (Firestore + Storage emulators; needs Java)
-- Catalogue migration: `npm run migrate:catalog [-- --dry-run]` · Admin: `npm run grant-admin -- <email>`
+- Catalogue migration (one-time; photos restored from git, see doc): `npm run migrate:catalog -- --images <dir> [--dry-run]` · Admin: `npm run grant-admin -- <email>`
   (steps: `docs/catalog-migration.md`) · Rules deploy uses `firebase.deploy.json` (named database)
 - Catalogue import: `npm run import:catalog -- <file.xlsx|.csv> [--photos <dir>] [--apply]` (dry run by default)
 - Taxonomy seed (create-only): `npm run seed:taxonomy`
+- Backgrounds: `npm run build:backdrops` (after changing `scripts/backdrops/originals/`)
 - Launch pack import: `npm run import:launch-pack [-- --apply]` (dry run by default; idempotent; stock 100 only for new
   inventory) · steps in `docs/catalog-migration.md`
 - Go-live readiness (read-only): `npm run golive:check [-- --url https://…]`

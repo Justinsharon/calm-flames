@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { useApprovedReviews } from '../hooks/useReviews';
-import journalBackdrop from '../../assets/backdrops/x033.jpg';
+import { BACKDROPS } from '../lib/backdrops.generated';
+const journalBackdrop = BACKDROPS.x033;
 import { ReviewCard } from '../components/ReviewCard';
 import { useCatalog } from '../../context/CatalogContext';
 import { useTaxonomy } from '../../context/TaxonomyContext';
@@ -63,7 +64,7 @@ export const JournalPage: React.FC = () => {
         ) : (
           <>
             <Link to={paths.journal(featured.slug)} className="glass tilt" style={{ display: 'flex', flexWrap: 'wrap', overflow: 'hidden', padding: 0, marginBottom: 36 }}>
-              {featured.heroImage && <img src={featured.heroImage} alt="" style={{ flex: '1 1 480px', minWidth: 0, height: 420, objectFit: 'cover', display: 'block' }} />}
+              {featured.heroImage && <img src={featured.heroImage} alt="" loading="lazy" decoding="async" style={{ flex: '1 1 480px', minWidth: 0, height: 420, objectFit: 'cover', display: 'block' }} />}
               <span style={{ flex: '1 1 340px', padding: 'clamp(28px, 4vw, 56px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 14 }}>
                 <span className="eyebrow" style={{ margin: 0 }}>{['Featured', featured.category, `${readingMinutes(featured)} min read`].filter(Boolean).join(' · ')}</span>
                 <span className="serif" style={{ fontSize: 'clamp(2rem, 4vw, 44px)', lineHeight: 1.1 }}>{featured.title}</span>

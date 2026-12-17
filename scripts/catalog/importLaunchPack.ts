@@ -9,7 +9,10 @@
  *    or reservations on a re-run);
  *  - imports the reviews as approved, owner-imported testimonials (source 'owner-import');
  *  - imports journal articles and info pages into `pages` as published docs (HTML → safe Markdown);
- *  - creates missing collection docs with the catalogue's names.
+ *  - creates missing collection docs with the catalogue's names;
+ *  - Phase 4H2: sets `boxSize` on products from box.json (null for products not in boxes) and
+ *    prints the box sizes/prices/ribbons for the owner to enter in Admin → Store settings (it
+ *    never writes settings/store).
  * Dry run by default; `apply` writes. Idempotent: a second run reports everything unchanged.
  */
 import crypto from 'crypto';
@@ -79,6 +82,35 @@ export interface PackVariant {
   fragrances: string[] | null;
   image: string | null;
 }
+/** Owner rules for Build your own box (launch-pack/box.json). */
+export interface BoxRules {
+  pricing: string;
+  sizes: { count: number; name: string; price: number }[];
+  ribbons: string[];
+  items: { productId: string | string[]; size: string; label?: string }[];
+}
+
+export function readBoxRules(dir: string): BoxRules {
+  const b = readJson(path.join(dir, 'box.json'));
+  return { pricing: b.pricing, sizes: b.sizes, ribbons: b.ribbons || [], items: b.items || [] };
+}
+
+/** productId → the size it goes into boxes at (products not listed are not in boxes). */
+export function boxSizeByProduct(rules: BoxRules): Map<string, string> {
+  const m = new Map<string, string>();
+  for (const it of rules.items) for (const id of Array.isArray(it.productId) ? it.productId : [it.productId]) m.set(id, it.size);
+  return m;
+}
+
+/** The exact values the owner copies into Admin → Store settings → Build-a-box. */
+export function formatBoxSettingsForOwner(rules: BoxRules): string {
+  return [
+    `Build-a-box (enter in Admin → Store settings; pricing: ${rules.pricing} = the size price is the whole box):`,
+    ...rules.sizes.map((s) => `  ${s.count} candles · ${s.name} · ₹${s.price}`),
+    `  Ribbons: ${rules.ribbons.join(', ') || '(none)'}`
+  ].join('\n');
+}
+
 export interface LaunchPack {
   products: PackProduct[];
   variants: PackVariant[];
@@ -87,6 +119,8 @@ export interface LaunchPack {
   infoPages: { id: string; html: string }[];
   blobMap: Record<string, { key: string; file: string | null }>;
   imagesDir: string;
+  /** Phase 4H2: box.json (absent in older packs = boxSize left unset). */
+  box?: BoxRules;
 }
 
 const readJson = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -100,7 +134,8 @@ export function readLaunchPack(dir: string): LaunchPack {
     journal: readJson(path.join(dir, 'content', 'journal.json')),
     infoPages: readJson(path.join(dir, 'content', 'info-pages.json')),
     blobMap: readJson(path.join(dir, 'design', 'blob-map.json')),
-    imagesDir: path.join(dir, 'images')
+    imagesDir: path.join(dir, 'images'),
+    ...(fs.existsSync(path.join(dir, 'box.json')) ? { box: readBoxRules(dir) } : {})
   };
 }
 
@@ -126,6 +161,13 @@ export function validatePack(pack: LaunchPack): string[] {
   }
   for (const p of pack.products) if (!pack.variants.some((v) => v.productId === p.id)) errors.push(`Product ${p.id} has no variants.`);
   for (const r of pack.reviews) for (const pid of r.productIds || []) if (!ids.has(pid)) errors.push(`Review ${r.id}: unknown product ${pid}.`);
+  if (pack.box) {
+    if (pack.box.pricing !== 'flat') errors.push(`box.json: pricing "${pack.box.pricing}" is not supported (only "flat").`);
+    for (const [pid, size] of boxSizeByProduct(pack.box)) {
+      if (!ids.has(pid)) errors.push(`box.json: unknown product ${pid}.`);
+      else if (!pack.variants.some((v) => v.productId === pid && v.size === size)) errors.push(`box.json: ${pid} has no ${size} variant.`);
+    }
+  }
   for (const f of imagesUsed(pack)) {
     const full = path.join(pack.imagesDir, f);
     if (!fs.existsSync(full)) errors.push(`Image not found: images/${f}`);
@@ -263,6 +305,8 @@ export interface LaunchPackReport {
   collections: { create: string[]; existing: string[] };
   reviews: Counts;
   pages: Counts;
+  /** Phase 4H2: products that go in boxes (id → size) and the owner settings text. */
+  box: { products: Record<string, string>; ownerSettings: string | null };
 }
 
 const md5 = (b: Buffer) => crypto.createHash('md5').update(b).digest('base64');
@@ -284,7 +328,8 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
     inventory: { create: [], existing: [] },
     collections: { create: [], existing: [] },
     reviews: counts(),
-    pages: counts()
+    pages: counts(),
+    box: { products: o.pack.box ? Object.fromEntries(boxSizeByProduct(o.pack.box)) : {}, ownerSettings: o.pack.box ? formatBoxSettingsForOwner(o.pack.box) : null }
   };
   if (report.errors.length) return { ...report, applied: false };
   const { db, pack } = o;
@@ -335,7 +380,8 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
   }
 
   // ---- products + variants + inventory ----
-  const PRODUCT_KEYS = ['name', 'slug', 'collection', 'shortDescription', 'description', 'fragrances', 'optionLabel', 'options', 'cutoutImage', 'optionImages', 'images', 'variants', 'price', 'priceStatus', 'isActive', 'isHistorical', 'sortOrder'];
+  const PRODUCT_KEYS = ['name', 'slug', 'collection', 'shortDescription', 'description', 'fragrances', 'optionLabel', 'options', 'cutoutImage', 'optionImages', 'images', 'variants', 'price', 'priceStatus', 'isActive', 'isHistorical', 'sortOrder', ...(pack.box ? ['boxSize'] : [])];
+  const boxSizes = pack.box ? boxSizeByProduct(pack.box) : null;
   for (const [i, p] of pack.products.entries()) {
     const dir = `products/${p.id}`;
     const variants: ProductVariant[] = [];
@@ -376,7 +422,8 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
       priceStatus: price > 0 ? 'active' : 'missing',
       isActive: true,
       isHistorical: false,
-      sortOrder: i
+      sortOrder: i,
+      ...(boxSizes ? { boxSize: boxSizes.get(p.id) ?? null } : {})
     };
     const ref = db.collection('products').doc(p.id);
     const snap = await ref.get();
@@ -477,6 +524,9 @@ export function formatLaunchPackReport(r: LaunchPackReport): string {
     `Inventory    create ${r.inventory.create.length} (stock ${LAUNCH_STOCK}) · existing ${r.inventory.existing.length} (left as is)`,
     `Collections  create ${r.collections.create.length} · existing ${r.collections.existing.length}`,
     line('Reviews', r.reviews),
-    line('Pages', r.pages)
+    line('Pages', r.pages),
+    ...(r.box.ownerSettings
+      ? ['', `Box items   ${Object.keys(r.box.products).length} products get a boxSize (all others: none)`, ...Object.entries(r.box.products).map(([id, s]) => `             ${id} → ${s}`), '', r.box.ownerSettings, '(Not written by this script: settings/store is entered by the owner.)']
+      : [])
   ].join('\n');
 }

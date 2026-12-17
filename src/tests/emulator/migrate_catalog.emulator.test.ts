@@ -1,14 +1,27 @@
 /**
  * scripts/migrate-catalog.ts against the Firestore + Storage emulators (no mocks).
  */
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, beforeAll } from 'vitest';
+import fs from 'fs';
+import os from 'os';
 import path from 'path';
+import sharp from 'sharp';
 import { migrateCatalog } from '../../../scripts/catalog/migrate';
 import { getAdminDb, getAdminBucket } from '../../server/firestoreAdmin';
 import { clearFirestore, realFetch } from './helpers';
 import { CANONICAL_PRODUCTS, HISTORICAL_PRODUCTS } from '../../../scripts/catalog/canonicalCatalog';
+import { PRODUCT_IMAGE_FILES } from '../../../scripts/catalog/productImages';
 
-const imagesDir = path.resolve(__dirname, '../../assets/images');
+// Phase 4H2: the old static catalogue photos are no longer in src/assets/, so the migration runs
+// on small generated stand-in JPEGs with the same file names (one colour per file).
+const imagesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'calm-catalogue-'));
+beforeAll(async () => {
+  const names = [...new Set(Object.values(PRODUCT_IMAGE_FILES).flat())];
+  for (const [i, n] of names.entries()) {
+    const buf = await sharp({ create: { width: 8, height: 8, channels: 3, background: { r: (i * 37) % 256, g: (i * 71) % 256, b: (i * 113) % 256 } } }).jpeg().toBuffer();
+    fs.writeFileSync(path.join(imagesDir, n), buf);
+  }
+});
 
 async function clearBucket() {
   const [files] = await getAdminBucket().getFiles({ prefix: 'products/' });

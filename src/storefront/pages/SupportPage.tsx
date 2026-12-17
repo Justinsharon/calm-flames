@@ -7,7 +7,9 @@ import { TrackOrder, SupportForm } from '../components/SupportForms';
 import { useDocumentMeta } from '../hooks/useMotion';
 import { usePage } from '../hooks/usePages';
 import { PageHero, HeroTitle } from '../components/PageHero';
-import { Accordion, Button, RingIcon, SectionHead } from '../components/ui';
+import { Accordion, RingIcon } from '../components/ui';
+import { Room, Portal } from '../components/Room';
+import { BACKDROPS } from '../lib/backdrops.generated';
 
 /**
  * Help & Support layout. FAQ and contact details come from the owner's published `pages/faq` and
@@ -34,62 +36,75 @@ export const SupportPage: React.FC = () => {
     <>
       <PageHero
         crumbs={[{ label: 'Home', to: paths.home() }, { label: 'Help & Support' }]}
+        image={BACKDROPS.x029}
         eyebrow="We're here to help"
         title={<HeroTitle before="Help &" script="support" />}
         sub="Track an order, find an answer, or talk to a real person in our studio."
       >
         {faq.length > 0 && (
-          <form role="search" onSubmit={(e) => e.preventDefault()} className="glass fade-in" style={{ animationDelay: '.8s', marginTop: 28, maxWidth: 620, display: 'flex', gap: 8, padding: '8px 8px 8px 20px', borderRadius: 999, alignItems: 'center' }}>
+          <form role="search" onSubmit={(e) => e.preventDefault()} className="hud fade-in" style={{ animationDelay: '.8s', marginTop: 30, maxWidth: 620, display: 'flex', gap: 8, padding: '8px 8px 8px 20px', borderRadius: 999, alignItems: 'center' }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EBC9BF" strokeWidth="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
             <input className="in" type="search" aria-label="Search help" placeholder="Search the questions below" value={q} onChange={(e) => setQ(e.target.value)} style={{ border: 0, background: 'transparent', minHeight: 44 }} />
           </form>
         )}
       </PageHero>
 
-      <section className="wrap" style={{ paddingTop: 64 }}>
-        <div className="p3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+      <section className="wrap" aria-label="Help topics" style={{ paddingTop: 70 }}>
+        <div className="grid-4" style={{ gap: 14 }}>
           {topics.map((t) => {
-            const inner = (<><RingIcon>{t.icon}</RingIcon><span className="serif" style={{ fontSize: 22, lineHeight: 1.2 }}>{t.title}</span><span style={{ fontSize: 13, color: 'var(--color-muted)' }}>{t.sub}</span></>);
-            const style: React.CSSProperties = { padding: '26px 22px', borderRadius: 20, display: 'flex', flexDirection: 'column', gap: 10 };
+            const inner = (<><RingIcon>{t.icon}</RingIcon><span className="serif" style={{ fontSize: 22, lineHeight: 1.15 }}>{t.title}</span><span className="muted" style={{ fontSize: 13 }}>{t.sub}</span></>);
+            const style: React.CSSProperties = { padding: '24px 20px', borderRadius: 22, display: 'flex', flexDirection: 'column', gap: 10, textDecoration: 'none' };
             return t.to.startsWith('#') ? (
-              <a key={t.title} href={t.to} className="glass tilt" style={style}>{inner}</a>
+              <a key={t.title} href={t.to} className="hud opt" style={style}>{inner}</a>
             ) : (
-              <Link key={t.title} to={t.to} className="glass tilt" style={style}>{inner}</Link>
+              <Link key={t.title} to={t.to} className="hud opt" style={style}>{inner}</Link>
             );
           })}
         </div>
       </section>
 
-      <section id="track" className="wrap" style={{ paddingTop: 90, paddingBottom: 90 }}>
-        <TrackOrder />
-      </section>
+      <Room id="track" image={BACKDROPS.x026} soft label="Track your order" style={{ marginTop: 70 }}>
+        <div className="wrap" style={{ paddingTop: 100, paddingBottom: 100 }}>
+          <TrackOrder />
+        </div>
+      </Room>
 
       {faq.length > 0 && (
-        <section style={{ background: 'var(--color-ink-2)' }}>
-          <div className="wrap" style={{ paddingTop: 100, paddingBottom: 100, display: 'flex', flexWrap: 'wrap', gap: 56 }}>
-            <div style={{ flex: '1 1 300px' }}>
-              <SectionHead eyebrow="FAQ" before="Common" script="questions" />
+        <section aria-labelledby="h-faq">
+          <div className="wrap fam-split" style={{ paddingTop: 100, paddingBottom: 100, alignItems: 'start' }}>
+            <div>
+              <p className="micro">FAQ</p>
+              <h2 className="h2x" id="h-faq">
+                Common <span className="script" style={{ fontSize: '1.15em' }}>questions</span>
+              </h2>
+              <p className="muted" style={{ margin: '20px 0 0' }}>Can't find your answer? Call or email our studio team.</p>
             </div>
-            <div style={{ flex: '2 1 520px', minWidth: 0 }}>
+            <div style={{ minWidth: 0 }}>
               {shownFaq.length ? (
                 <Accordion items={shownFaq.map((f, i) => ({ title: f.question, content: <Markdown source={f.answer} />, open: i === 0 }))} />
               ) : (
-                <p style={{ color: 'var(--color-muted)' }} role="status">No questions match “{q}”.</p>
+                <p className="muted" role="status">No questions match “{q}”.</p>
               )}
             </div>
           </div>
         </section>
       )}
 
-      <section className="wrap" style={{ paddingTop: 100, paddingBottom: 110 }}>
-        <SectionHead center eyebrow="Contact" before="Talk to" script="us" />
-        {contact && (
-          <div className="glass" style={{ padding: 'clamp(26px, 3.5vw, 40px)', maxWidth: 920, margin: '0 auto 40px' }}>
-            <Markdown source={contact.body} />
-          </div>
-        )}
-        <SupportForm />
-      </section>
+      <Room id="contact" image={BACKDROPS.x040} soft label="Talk to us">
+        <div className="wrap" style={{ paddingTop: 100, paddingBottom: 100 }}>
+          <p className="micro">Contact</p>
+          <h2 className="h2x" style={{ marginBottom: 40 }}>
+            Talk to <span className="script" style={{ fontSize: '1.15em' }}>us</span>
+          </h2>
+          {contact && (
+            <div className="hud" style={{ padding: 'clamp(24px, 4vw, 36px)', maxWidth: 940, marginBottom: 28 }}>
+              <Markdown source={contact.body} />
+            </div>
+          )}
+          <SupportForm />
+        </div>
+      </Room>
+      <Portal to={paths.infoAll()} image={BACKDROPS.x040} eyebrow="Continue · Help & info" before="Shipping, returns" script="& care" text="Everything about your order, your candles and the people who make them." />
     </>
   );
 };

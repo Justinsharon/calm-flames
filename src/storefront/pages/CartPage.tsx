@@ -9,8 +9,10 @@ import { paths } from '../../lib/routes';
 import { MAX_BOX_QTY, MAX_MESSAGE } from '../../lib/cartLines';
 import { variantDetail } from '../../lib/lineDetail';
 import { useDocumentMeta } from '../hooks/useMotion';
-import { ProductGrid } from '../components/ProductCard';
-import { Button, ButtonLink, QtyStepper, SectionHead } from '../components/ui';
+import { ProductCard } from '../components/ProductCard';
+import { Room, Portal } from '../components/Room';
+import { HERO_ASSET } from '../../data/siteContent';
+import { Button, ButtonLink, QtyStepper } from '../components/ui';
 
 /** Free-shipping line under the title (no box). Shown only when shipping is configured. */
 export function shippingMessage(subtotal: number, threshold: number | null): { text: string; progress: number } | null {
@@ -21,8 +23,11 @@ export function shippingMessage(subtotal: number, threshold: number | null): { t
 
 const Line: React.FC<{ line: CartLine; total?: number; familyNames: Record<string, string> }> = ({ line, total, familyNames }) => {
   const { setQuantity, removeLine } = useCart();
-  const title = line.kind === 'box' ? `Gift box of ${line.input.boxSize}` : line.product.name;
-  const image = line.kind === 'box' ? line.products.find((p) => p.image)?.image : line.variant?.image || line.product.image;
+  const title = line.kind === 'box' ? `Build your own box · ${line.input.boxSize} candles` : line.product.name;
+  const image =
+    line.kind === 'box'
+      ? line.products.find((p) => p.cutoutImage || p.image)?.cutoutImage || line.products.find((p) => p.image)?.image
+      : (line.variant?.option && line.product.optionImages?.[line.variant.option]) || line.variant?.image || line.product.cutoutImage || line.product.image;
   const sub =
     line.kind === 'box'
       ? [line.products.map((p) => p.name).join(', '), line.input.ribbon && `${line.input.ribbon} ribbon`, ...(line.input.addOns || [])].filter(Boolean).join(' · ')
@@ -30,42 +35,55 @@ const Line: React.FC<{ line: CartLine; total?: number; familyNames: Record<strin
         ? variantDetail({ size: line.variant.size, option: line.variant.option, fragrance: (line.input as { fragrance?: string }).fragrance })
         : productSubtitle(line.product, line.product.scentFamilySlug ? familyNames[line.product.scentFamilySlug] : undefined);
   const max = line.kind === 'box' ? MAX_BOX_QTY : typeof line.product.availableStock === 'number' && line.product.availableStock > 0 ? Math.min(100, line.product.availableStock) : 100;
+  const photo = (
+    <span className="mini-room" aria-hidden="true">
+      <span className="glow" />
+      {image ? <img src={image} alt="" loading="lazy" decoding="async" /> : null}
+    </span>
+  );
   return (
-    <li className="glass cart-line">
+    <li className="hud line-hud">
       {line.kind === 'product' ? (
-        <Link to={paths.product(line.product)} aria-hidden="true" tabIndex={-1}>
-          {image ? <img src={image} alt="" /> : <span className="noimg" />}
+        <Link to={paths.product(line.product)} aria-hidden="true" tabIndex={-1} style={{ display: 'block' }}>
+          {photo}
         </Link>
-      ) : image ? (
-        <img src={image} alt="" />
       ) : (
-        <span className="noimg" />
+        photo
       )}
       <div className="meta">
         {line.kind === 'product' ? (
-          <Link to={paths.product(line.product)} className="serif" style={{ fontSize: 22, textDecoration: 'none', lineHeight: 1.2 }}>
+          <Link to={paths.product(line.product)} className="serif nm" style={{ textDecoration: 'none' }}>
             {title}
           </Link>
         ) : (
-          <span className="serif" style={{ fontSize: 22, lineHeight: 1.2 }}>{title}</span>
+          <span className="serif nm">{title}</span>
         )}
-        {sub && <span style={{ fontSize: 13, color: 'var(--color-muted)' }}>{sub}</span>}
-        {line.kind === 'box' && line.input.message && <span style={{ fontSize: 13, color: 'var(--color-muted)', fontStyle: 'italic' }}>“{line.input.message}”</span>}
+        {sub && <span className="muted" style={{ fontSize: 14 }}>{sub}</span>}
+        {line.kind === 'box' && line.input.message && <span className="muted" style={{ fontSize: 13, fontStyle: 'italic' }}>“{line.input.message}”</span>}
+        <span className="line-acts">
+          <QtyStepper value={line.quantity} max={max} onChange={(n) => setQuantity(line.key, n)} label={`Quantity of ${title}`} />
+          <button type="button" className="q" onClick={() => removeLine(line.key)} aria-label={`Remove ${title}`}>
+            Remove
+          </button>
+        </span>
       </div>
-      <div className="acts">
-        <QtyStepper value={line.quantity} max={max} onChange={(n) => setQuantity(line.key, n)} label={`Quantity of ${title}`} />
-        <span style={{ fontWeight: 700, minWidth: 80, textAlign: 'right' }}>{total !== undefined ? formatInr(total) : '…'}</span>
-        <button type="button" className="lnk" onClick={() => removeLine(line.key)} aria-label={`Remove ${title}`} style={{ background: 'none', border: 0, cursor: 'pointer', font: 'inherit' }}>
-          Remove
-        </button>
-      </div>
+      <span className="serif num line-total">{total !== undefined ? formatInr(total) : '…'}</span>
     </li>
   );
 };
 
+/** Decorative tick marks on the summary card (as on the board). */
+export const Ticks: React.FC = () => (
+  <span className="ticks" aria-hidden="true">
+    {[14, 9, 9, 6, 6, 4, 9, 14, 4].map((h, i) => (
+      <i key={i} style={{ height: h }} />
+    ))}
+  </span>
+);
+
 export const CartPage: React.FC = () => {
   useDocumentMeta('Your cart', 'Your cart at The Calm Flame.');
-  const { lines, giftMessage, setGiftMessage, quote, quoteError, quoting, couponCode, setCouponCode } = useCart();
+  const { lines, giftMessage, setGiftMessage, quote, quoteError, quoting, couponCode, setCouponCode, totalItems } = useCart();
   const { products, loading } = useCatalog();
   const { cod, buildABox } = useStoreSettings();
   const { scentFamilies } = useTaxonomy();
@@ -78,72 +96,92 @@ export const CartPage: React.FC = () => {
     const first = lines.find((l) => l.kind === 'product');
     const inCart = new Set(lines.flatMap((l) => (l.kind === 'product' ? [l.product.id] : l.products.map((p) => p.id))));
     const base = first?.kind === 'product' ? relatedProducts(products, first.product, 12) : products;
-    return base.filter((p) => canAddToCart(p) && !inCart.has(p.id)).slice(0, 4);
+    return base.filter((p) => canAddToCart(p) && !inCart.has(p.id)).slice(0, 3);
   }, [lines, products]);
+  const backdrop = lines.flatMap((l) => (l.kind === 'product' ? [l.product.image] : l.products.map((p) => p.image))).find(Boolean);
 
   if (!loading && lines.length === 0) {
     return (
-      <section className="wrap" style={{ paddingTop: 150, paddingBottom: 110, minHeight: '60vh' }}>
-        <h1 className="serif" style={{ fontSize: 'clamp(2.6rem, 6vw, 80px)', fontWeight: 400, margin: '0 0 16px', lineHeight: 1 }}>
-          Your <span className="script">cart</span>
-        </h1>
-        <p style={{ color: 'var(--color-muted)', margin: '0 0 28px' }}>Your cart is empty.</p>
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <ButtonLink to={paths.home()}>Explore candles</ButtonLink>
-          {buildABox && <ButtonLink to={paths.buildBox()} variant="out">Build a box</ButtonLink>}
+      <Room image={HERO_ASSET} soft eager className="cart-room" label="Your cart">
+        <div className="wrap" style={{ paddingTop: 160, paddingBottom: 140, minHeight: '70vh' }}>
+          <p className="micro">Your cart · 0 items</p>
+          <h1 className="h2x">
+            Your <span className="script">cart</span>
+          </h1>
+          <p className="lede" style={{ margin: '22px 0 32px' }}>Your cart is empty.</p>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <ButtonLink to={paths.shop()}>Explore candles</ButtonLink>
+            {buildABox && <ButtonLink to={paths.buildBox()} variant="out">Build your own box</ButtonLink>}
+          </div>
         </div>
-      </section>
+      </Room>
     );
   }
 
   return (
     <>
-      <section className="wrap" style={{ paddingTop: 150, paddingBottom: 80 }}>
-        <h1 className="serif" style={{ fontSize: 'clamp(2.6rem, 6vw, 80px)', fontWeight: 400, margin: '0 0 14px', lineHeight: 1 }}>
-          Your <span className="script">cart</span>
-        </h1>
-        {ship && (
-          <div style={{ maxWidth: 520, margin: '0 0 36px' }}>
-            <p style={{ margin: '0 0 10px', color: 'var(--color-muted)' }}>{ship.text}</p>
-            <span className="bar" aria-hidden="true">
-              <span style={{ transform: `scaleX(${ship.progress})` }} />
-            </span>
-          </div>
-        )}
-        <div className="two-col" style={{ marginTop: ship ? 0 : 36 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 16 }} aria-label="Items in your cart">
+      <Room image={backdrop || HERO_ASSET} soft eager className="cart-room" label="Your cart">
+        <div className="wrap cart-grid" style={{ paddingTop: 140, paddingBottom: 100 }}>
+          <div style={{ minWidth: 0 }}>
+            <p className="micro">
+              Your cart · <span className="num">{totalItems}</span> item{totalItems === 1 ? '' : 's'}
+            </p>
+            <h1 className="h2x">
+              Your <span className="script">cart</span>
+            </h1>
+            <ul style={{ listStyle: 'none', margin: '40px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 18 }} aria-label="Items in your cart">
               {lines.map((l, i) => (
                 <Line key={l.key} line={l} total={quote?.items[i]?.totalPrice} familyNames={familyNames} />
               ))}
             </ul>
-            <label className="lab" style={{ marginTop: 8 }}>
+            <label className="lab" style={{ marginTop: 28 }}>
               Gift message (optional)
               <textarea className="in" rows={3} maxLength={MAX_MESSAGE} value={giftMessage} onChange={(e) => setGiftMessage(e.target.value)} placeholder="We'll handwrite it on a card." />
             </label>
             {buildABox && (
-              <div className="glass" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '22px 26px' }}>
+              <div className="hud" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '22px 26px', marginTop: 18 }}>
                 <div>
                   <p className="serif" style={{ fontSize: 24, margin: 0 }}>
-                    Make it a <span className="script">gift box?</span>
+                    Make it a <span className="script" style={{ color: 'var(--color-rose)' }}>gift box?</span>
                   </p>
-                  <p style={{ margin: 0, color: 'var(--color-muted)' }}>Choose candles for a hand-wrapped box.</p>
+                  <p className="muted" style={{ margin: 0 }}>One price for the box, whichever candles you choose.</p>
                 </div>
-                <ButtonLink to={paths.buildBox()} variant="out">Build a box</ButtonLink>
+                <ButtonLink to={paths.buildBox()} variant="out">Build your own box</ButtonLink>
+              </div>
+            )}
+            {suggestions.length > 0 && (
+              <div style={{ marginTop: 60 }}>
+                <p className="micro" style={{ margin: '0 0 18px' }}>Add a little extra</p>
+                <div className="grid-3">
+                  {suggestions.map((p) => (
+                    <ProductCard key={p.id} product={p} familyName={p.scentFamilySlug ? familyNames[p.scentFamilySlug] : undefined} />
+                  ))}
+                </div>
               </div>
             )}
           </div>
 
-          <aside className="glass" aria-label="Order summary" style={{ padding: 28, display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <p className="eyebrow" style={{ margin: 0 }}>Order summary</p>
+          <aside className="hud summary" aria-label="Order summary">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span className="micro" style={{ margin: 0 }}>Order summary</span>
+              <Ticks />
+            </div>
             {quoteError ? (
               <p role="alert" style={{ margin: 0, color: '#F3B7AE' }}>{quoteError}</p>
             ) : (
-              <div aria-live="polite" aria-busy={quoting} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <p className="sum-row"><span>Subtotal</span><span>{quote ? formatInr(quote.subtotal) : '…'}</span></p>
-                {quote && quote.discount > 0 && <p className="sum-row"><span>Discount ({quote.couponCode})</span><span>−{formatInr(quote.discount)}</span></p>}
-                <p className="sum-row"><span>Shipping</span><span>{quote ? (quote.shipping === 0 ? 'Free' : formatInr(quote.shipping)) : '…'}</span></p>
-                <p className="sum-row" style={{ color: 'var(--color-muted)' }}><span>GST</span><span>Included</span></p>
+              <div aria-live="polite" aria-busy={quoting} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <p className="sum-row"><span className="muted">Subtotal</span><span className="num" style={{ fontWeight: 700 }}>{quote ? formatInr(quote.subtotal) : '…'}</span></p>
+                {quote && quote.discount > 0 && <p className="sum-row"><span className="muted">Discount ({quote.couponCode})</span><span className="num">−{formatInr(quote.discount)}</span></p>}
+                <p className="sum-row"><span className="muted">Shipping</span><span className="num">{quote ? (quote.shipping === 0 ? 'Free' : formatInr(quote.shipping)) : '…'}</span></p>
+                <p className="sum-row"><span className="muted">GST</span><span>Included</span></p>
+                {ship && (
+                  <div>
+                    <span className="bar" aria-hidden="true">
+                      <span style={{ transform: `scaleX(${ship.progress})` }} />
+                    </span>
+                    <p className="muted" style={{ margin: '8px 0 0', fontSize: 13 }}>{ship.text}</p>
+                  </div>
+                )}
               </div>
             )}
             <form
@@ -153,7 +191,7 @@ export const CartPage: React.FC = () => {
                 setCouponCode(codeDraft.trim().toUpperCase());
               }}
             >
-              <label htmlFor="coupon" className="sr-only" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>Coupon code</label>
+              <label htmlFor="coupon" className="sr-only">Coupon code</label>
               <input id="coupon" className="in" style={{ flex: 1, minWidth: 0 }} placeholder="Coupon code" value={codeDraft} onChange={(e) => setCodeDraft(e.target.value)} autoComplete="off" />
               {couponCode ? (
                 <button type="button" className="chip" onClick={() => { setCouponCode(''); setCodeDraft(''); }}>Remove</button>
@@ -164,27 +202,20 @@ export const CartPage: React.FC = () => {
             {couponCode && quote?.couponMessage && (
               <p role="status" style={{ margin: 0, fontSize: 13, color: quote.discount > 0 ? 'var(--color-muted)' : '#F3B7AE' }}>{quote.couponMessage}</p>
             )}
-            <p className="serif sum-row" style={{ fontSize: 26, marginTop: 6 }}>
-              <span>Total</span>
-              <span>{quote ? formatInr(quote.total) : '…'}</span>
+            <hr className="hair" />
+            <p className="sum-row" style={{ alignItems: 'baseline' }}>
+              <span className="serif" style={{ fontSize: 24 }}>Total</span>
+              <span className="serif num" style={{ fontSize: 36 }}>{quote ? formatInr(quote.total) : '…'}</span>
             </p>
-            {quote && !quoteError ? <ButtonLink to={paths.checkout()}>Checkout</ButtonLink> : <Button disabled>Checkout</Button>}
-            <Link to={paths.home()} className="lnk" style={{ textAlign: 'center' }}>Continue shopping</Link>
-            <p style={{ margin: 0, fontSize: 12, letterSpacing: '.08em', color: 'var(--color-taupe)', textAlign: 'center' }}>
+            {quote && !quoteError ? <ButtonLink to={paths.checkout()}>Checkout securely</ButtonLink> : <Button disabled>Checkout securely</Button>}
+            <Link to={paths.shop()} className="lnk" style={{ textAlign: 'center' }}>Continue shopping</Link>
+            <p className="muted" style={{ margin: 0, fontSize: 13, textAlign: 'center' }}>
               UPI · Cards · Netbanking{cod ? ' · Cash on delivery' : ''}
             </p>
           </aside>
         </div>
-      </section>
-
-      {suggestions.length > 0 && (
-        <section style={{ background: 'var(--color-ink-2)', padding: '90px 0' }}>
-          <div className="wrap">
-            <SectionHead eyebrow="Often bought together" before="Complete the" script="ritual" />
-            <ProductGrid products={suggestions} familyNames={familyNames} />
-          </div>
-        </section>
-      )}
+      </Room>
+      <Portal to={paths.checkout()} image={backdrop || HERO_ASSET} eyebrow="Continue · Checkout" before="Check" script="out" text={`UPI, cards, netbanking${cod ? ' or cash on delivery' : ''}.`} />
     </>
   );
 };

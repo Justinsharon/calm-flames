@@ -1,0 +1,108 @@
+{
+ "_source": "Owner decisions T13, T50, T51 (Owner tasks sheet) and the approved BuildBox wireframe board. Prices are owner-entered, incl. GST.",
+ "pricing": "flat",
+ "pricingNote": "The box size price is the full price of the filled box. Candles inside are not charged separately.",
+ "sizes": [
+  {
+   "count": 5,
+   "name": "Petite box",
+   "price": 1250
+  },
+  {
+   "count": 7,
+   "name": "Classic box",
+   "price": 2000
+  },
+  {
+   "count": 10,
+   "name": "Grand box",
+   "price": 3000
+  }
+ ],
+ "ribbons": [
+  "Blush",
+  "Ivory",
+  "Wine"
+ ],
+ "ribbonsNote": "Shown in the approved wireframe; owner still to confirm the colours. Editable in Admin → Store settings.",
+ "giftNote": true,
+ "fragrance": "per candle, optional, from that product's own fragrance list (default until the owner says otherwise)",
+ "items": [
+  {
+   "productId": "spiral-pillar",
+   "size": "Small",
+   "label": "Spiral Pillar Candle"
+  },
+  {
+   "productId": "classic-pillar",
+   "size": "Small",
+   "label": "Classic Pillar · small"
+  },
+  {
+   "productId": "single-teddy",
+   "size": "One candle",
+   "label": "Single Teddy Bear Candle"
+  },
+  {
+   "productId": "carousel",
+   "size": "One candle",
+   "label": "Carousel Candle"
+  },
+  {
+   "productId": "classic-jar",
+   "size": "100 g",
+   "label": "Classic Glass Jar · 100 g"
+  },
+  {
+   "productId": "teddy-jar",
+   "size": "150 g",
+   "label": "Teddy Bear Candle in Jar"
+  },
+  {
+   "productId": [
+    "cinnamon-coconut",
+    "babys-breath-coconut",
+    "rosebud-coconut",
+    "petal-confetti-coconut",
+    "rose-gold-coconut"
+   ],
+   "size": "100 g",
+   "label": "Coconut Shell · 100 g · any design"
+  },
+  {
+   "productId": [
+    "rose-bloom-urli",
+    "gold-leaf-urli",
+    "rose-petal-urli"
+   ],
+   "size": "3.5 inch",
+   "label": "Urli Candle · 3.5 inch"
+  },
+  {
+   "productId": "rose-flower",
+   "size": "One flower",
+   "label": "Heart Rose Flower Candle"
+  },
+  {
+   "productId": "daisy-flower",
+   "size": "One flower",
+   "label": "Daisy Flower Candle"
+  },
+  {
+   "productId": "tulip-flower",
+   "size": "One flower",
+   "label": "Tulip Flower Candle"
+  },
+  {
+   "productId": "sunflower-flower",
+   "size": "One flower",
+   "label": "Sunflower Flower Candle"
+  },
+  {
+   "productId": "lily-flower",
+   "size": "One flower",
+   "label": "Peony Flower Candle"
+  }
+ ],
+ "itemsNote": "The customer may pick the colour/design option of each item where the product has options; size is fixed as listed. A list of productIds means the customer chooses which design."
+}

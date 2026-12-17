@@ -17,8 +17,34 @@ export interface PageMeta {
   image?: string;
   /** LCP image to preload (product stage cut-out for the first priced variant). */
   preload?: string;
+  /** Phase 4H2: bundled backdrop that opens this page (its AVIF srcset is preloaded). */
+  backdrop?: BackdropName;
   /** Set on product pages (for JSON-LD). */
   product?: import('../types').Product;
+}
+
+/** Bundled first-screen backdrops (file stem in src/assets/backdrops). */
+export type BackdropName = 'lotus-urli' | 'x029' | 'x033' | 'x040';
+
+/**
+ * name → AVIF srcset ("/assets/x029-640-hash.avif 640w, …") from Vite's build manifest
+ * (dist/.vite/manifest.json). Pure: the manifest JSON is passed in.
+ */
+export function backdropSrcsets(manifest: Record<string, { file?: string; assets?: string[] }>): Map<string, string> {
+  const files = new Set<string>();
+  for (const e of Object.values(manifest)) {
+    if (e.file) files.add(e.file);
+    for (const a of e.assets || []) files.add(a);
+  }
+  const by = new Map<string, { w: number; f: string }[]>();
+  for (const f of files) {
+    const m = /^assets\/(.+)-(\d+)-[A-Za-z0-9_-]+\.avif$/.exec(f);
+    if (!m) continue;
+    const list = by.get(m[1]) || [];
+    list.push({ w: Number(m[2]), f });
+    by.set(m[1], list);
+  }
+  return new Map([...by].map(([k, v]) => [k, v.sort((a, b) => a.w - b.w).map((x) => `/${x.f} ${x.w}w`).join(', ')]));
 }
 
 export function escapeHtml(s: string): string {
@@ -26,7 +52,7 @@ export function escapeHtml(s: string): string {
 }
 
 /** Replace title/description/og tags in the built index.html (pure). */
-export function injectMeta(template: string, meta: PageMeta, opts: { canonicalUrl?: string } = {}): string {
+export function injectMeta(template: string, meta: PageMeta, opts: { canonicalUrl?: string; backdrops?: Map<string, string> } = {}): string {
   const t = escapeHtml(meta.title);
   const d = escapeHtml(meta.description);
   let html = template
@@ -39,6 +65,11 @@ export function injectMeta(template: string, meta: PageMeta, opts: { canonicalUr
   }
   if (meta.preload && /^https?:\/\//.test(meta.preload) && meta.status === 200) {
     html = html.replace('</head>', `    <link rel="preload" as="image" href="${escapeHtml(meta.preload)}" fetchpriority="high" />\n  </head>`);
+  }
+  const set = meta.backdrop && meta.status === 200 ? opts.backdrops?.get(meta.backdrop) : undefined;
+  if (set) {
+    // Only the first screen's background; browsers without AVIF skip it (type) and use <picture>.
+    html = html.replace('</head>', `    <link rel="preload" as="image" type="image/avif" imagesrcset="${escapeHtml(set)}" imagesizes="100vw" fetchpriority="high" />\n  </head>`);
   }
   if (opts.canonicalUrl && meta.status === 200) {
     const c = escapeHtml(opts.canonicalUrl);
@@ -83,7 +114,7 @@ export async function resolveMeta(pathname: string): Promise<PageMeta> {
   try {
     switch (m.name) {
       case 'home':
-        return base();
+        return { ...base(), backdrop: 'lotus-urli' };
       case 'product': {
         const db = getAdminDb();
         const slug = m.params.slug;
@@ -108,7 +139,7 @@ export async function resolveMeta(pathname: string): Promise<PageMeta> {
       case 'occasion':
         return taxonomyMeta('occasions', m.params.occasion, OCCASION_SLUGS, ' gifts');
       case 'journal':
-        return base('Journal');
+        return { ...base('Journal'), backdrop: 'x033' };
       case 'article':
       case 'info': {
         const slug = m.params.slug;
@@ -124,11 +155,11 @@ export async function resolveMeta(pathname: string): Promise<PageMeta> {
       case 'checkout':
         return base('Checkout');
       case 'shop':
-        return base('Shop all candles', 'Every candle we pour: pillars, jars, coconut shells, urlis, flower candles and bouquets.');
+        return { ...base('Shop all candles', 'Every candle we pour: pillars, jars, coconut shells, urlis, flower candles and bouquets.'), backdrop: 'x029' };
       case 'infoAll':
-        return base('Our story & help', 'Our story, shipping, returns, privacy, terms, corporate gifting and FAQ.');
+        return { ...base('Our story & help', 'Our story, shipping, returns, privacy, terms, corporate gifting and FAQ.'), backdrop: 'x040' };
       case 'signIn':
-        return base('Sign in', 'Sign in with Google to keep your favourites and orders in one place.');
+        return { ...base('Sign in', 'Sign in with Google to keep your favourites and orders in one place.'), backdrop: 'lotus-urli' };
       case 'account':
         return base('Your account');
       case 'orderConfirmed':
