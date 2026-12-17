@@ -219,7 +219,7 @@
 @keyframes m-glow { to { opacity: 1; } }
 @keyframes m-char { to { background: #2A1410; } }
 
-/* ==== 2027 "Immersive" layer (launch-pack/design/DESIGN.md) ==== */
+/* ==== 2027 "Immersive" layer (the owner's approved 2027 design, DESIGN.md) ==== */
 .sf .micro { font-size: 11px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--color-taupe); margin: 0 0 12px; font-variant-numeric: lining-nums tabular-nums; }
 .sf .lede { font-size: 18px; line-height: 1.6; color: var(--color-ivory-2); max-width: 520px; margin: 0; }
 .sf .h1x { font-family: var(--font-serif); font-weight: 400; font-size: clamp(3rem, 6.4vw, 96px); line-height: .94; letter-spacing: -.02em; margin: 0; color: var(--color-ivory); }
