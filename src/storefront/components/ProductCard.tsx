@@ -6,6 +6,7 @@ import { useWishlist } from '../../context/WishlistContext';
 import { canAddToCart, quickAddChoice, priceLabel, productSizes, productBadge, productSubtitle } from '../../lib/storefront';
 import { paths } from '../../lib/routes';
 import { HeartIcon, MatchAvatar } from './ui';
+import { CARD_SIZES, CARD_WIDTHS, imageSrcSet, isStorePhoto, sizedImage } from '../../lib/imageUrl';
 
 /**
  * Product card: hover swaps to the second photo, glass heart (wishlist), Add to cart slides up
@@ -27,8 +28,8 @@ export const ProductCard: React.FC<{ product: Product; familyName?: string }> = 
         {badge && <span className="badge">{badge}</span>}
         {p.image ? (
           <>
-            <img src={p.image} alt={p.name} loading="lazy" />
-            {second && <img className="alt" src={second} alt="" loading="lazy" />}
+            <img src={sizedImage(p.image, 640)} srcSet={imageSrcSet(p.image, CARD_WIDTHS)} sizes={isStorePhoto(p.image) ? CARD_SIZES : undefined} alt={p.name} loading="lazy" />
+            {second && <img className="alt" src={sizedImage(second, 640)} srcSet={imageSrcSet(second, CARD_WIDTHS)} sizes={isStorePhoto(second) ? CARD_SIZES : undefined} alt="" loading="lazy" />}
           </>
         ) : (
           <span className="card-noimg" aria-hidden="true">

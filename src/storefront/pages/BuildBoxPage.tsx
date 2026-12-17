@@ -15,6 +15,7 @@ import { useDocumentMeta } from '../hooks/useMotion';
 import { PageHero } from '../components/PageHero';
 import { Button, EmptyNote } from '../components/ui';
 import { NotFoundPage } from './NotFoundPage';
+import { sizedImage } from '../../lib/imageUrl';
 
 /**
  * Phase 4H2 (owner rules for the box). A product goes in boxes at ONE size, its
@@ -108,7 +109,7 @@ const EntryCard: React.FC<{ entry: BoxEntry; count: number; full: boolean; onAdd
   const id = `box-${entry.key.replace(/[^a-z0-9-]/gi, '-')}`;
   return (
     <li className={`glass pick${count ? ' on' : ''}`}>
-      {img ? <img src={img} alt="" loading="lazy" decoding="async" /> : <span className="noimg" />}
+      {img ? <img src={sizedImage(img, 480)} alt="" loading="lazy" decoding="async" /> : <span className="noimg" />}
       <span className="serif" style={{ fontSize: 19, lineHeight: 1.2 }}>{entry.designs.length > 1 ? entry.label : p.name}</span>
       <span className="micro" style={{ color: 'var(--color-taupe, #C9A396)' }}>{p.boxSize}</span>
       {entry.designs.length > 1 && (
@@ -277,7 +278,7 @@ export const BuildBoxPage: React.FC = () => {
               note={message}
               fallback={
                 <div className="box-stack" aria-hidden="true" style={{ height: '100%' }}>
-                  {chosen.slice(-3).map((p, i) => (p.image ? <img key={`${p.id}${i}`} className={`b${i + 1}`} src={p.image} alt="" /> : null))}
+                  {chosen.slice(-3).map((p, i) => (p.image ? <img key={`${p.id}${i}`} className={`b${i + 1}`} src={sizedImage(p.image, 640)} alt="" /> : null))}
                 </div>
               }
             />

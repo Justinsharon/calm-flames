@@ -5,6 +5,7 @@ import { useWishlist, rememberPendingFavourite } from '../../context/WishlistCon
 import { HeartIcon } from './ui';
 import { Picture } from './Picture';
 import type { ImageSource } from '../lib/backdrops';
+import { SOFT_BACKDROP_WIDTH } from '../../lib/imageUrl';
 
 /** A section over a full-bleed photo with the wine colour grade (sharp hero, or soft section). */
 export const Room: React.FC<{ image?: ImageSource; soft?: boolean; eager?: boolean; className?: string; style?: React.CSSProperties; children: React.ReactNode; as?: 'section' | 'div'; label?: string; id?: string }> = ({
@@ -21,7 +22,7 @@ export const Room: React.FC<{ image?: ImageSource; soft?: boolean; eager?: boole
   <Tag id={id} className={`room ${className}`} style={style} aria-label={label}>
     {image && (
       <div className={`backdrop${soft ? ' soft' : ''}`} aria-hidden="true">
-        <Picture image={image} eager={eager ?? !soft} />
+        <Picture image={image} eager={eager ?? !soft} widths={soft ? [SOFT_BACKDROP_WIDTH] : undefined} />
       </div>
     )}
     {children}

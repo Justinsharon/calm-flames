@@ -10,6 +10,7 @@ import { ProductGrid } from '../components/ProductCard';
 import { Room, Portal } from '../components/Room';
 import { EmptyNote } from '../components/ui';
 import { NotFoundPage } from './NotFoundPage';
+import { sizedImage } from '../../lib/imageUrl';
 
 /**
  * /scent and /scent/:family, on the Scent board (2027): hero with live counts, family picker,
@@ -80,7 +81,7 @@ export const ScentPage: React.FC = () => {
                 const on = selected?.slug === f.slug;
                 return (
                   <Link key={f.slug} to={paths.scent(f.slug)} className={`hud opt fam-opt${on ? ' on' : ''}`} aria-current={on ? 'page' : undefined}>
-                    {img ? <img src={img} alt="" loading="lazy" decoding="async" /> : <span className="noimg" />}
+                    {img ? <img src={sizedImage(img, 480)} alt="" loading="lazy" decoding="async" /> : <span className="noimg" />}
                     <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3, minWidth: 0 }}>
                       <span className="serif" style={{ fontSize: 24 }}>{f.name}</span>
                       {commonNotes(ps, 3).length > 0 && <span className="muted" style={{ fontSize: 13 }}>{commonNotes(ps, 3).join(' · ')}</span>}
