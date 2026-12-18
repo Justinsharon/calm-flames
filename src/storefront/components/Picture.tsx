@@ -1,11 +1,13 @@
 import React from 'react';
 import { isBackdrop, type ImageSource } from '../lib/backdrops';
-import { FULL_WIDTHS, imageSrcSet, sizedImage, type ImageWidth } from '../../lib/imageUrl';
+import { FULL_WIDTHS, type ImageWidth } from '../../lib/imageUrl';
+import { ProductImage } from './ProductImage';
 
 /**
  * <picture> for a bundled backdrop (AVIF → WebP → JPEG, responsive widths) or a plain <img> for a
  * URL. `eager` marks the first screen's image (high priority, not lazy); everything else is lazy.
- * Store photos (Firebase Storage) come resized (`widths`; one width = a single fixed size).
+ * Store photos (Firebase Storage) use their pre-generated sizes (Phase 4K-2) up to the largest of
+ * `widths`, else the /img resizer at `widths` (one width = a single fixed size).
  */
 export const Picture: React.FC<{
   image: ImageSource;
@@ -25,8 +27,9 @@ export const Picture: React.FC<{
     fetchPriority: eager ? ('high' as const) : ('low' as const)
   };
   if (!isBackdrop(image)) {
-    const set = widths.length > 1 ? imageSrcSet(image, widths) : undefined;
-    return <img src={sizedImage(image, widths[widths.length - 1])} srcSet={set} sizes={set ? sizes : undefined} {...common} />;
+    return (
+      <ProductImage src={image} eager={eager} sizes={sizes} maxWidth={Math.max(...widths)} fallbackWidths={widths} alt={alt} className={className} style={style} />
+    );
   }
   return (
     <picture>

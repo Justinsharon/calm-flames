@@ -24,6 +24,8 @@ import {
   type TaxonomyKind
 } from '../../src/lib/taxonomy';
 import type { BucketLike } from './migrate';
+import { ensureImageSet, mergeImageSets } from '../../src/server/imageVariants';
+import { parseImageSets, productPhotoUrls, type ImageSet } from '../../src/lib/imageSets';
 import { downloadUrl } from './migrate';
 
 export const IMPORT_COLUMNS = [
@@ -396,9 +398,20 @@ export async function importCatalog(opts: ImportOptions): Promise<ImportReport> 
 
     // ---- apply ----
     let imageUrls: string[] | undefined;
+    // Phase 4K-2: each uploaded photo also gets its fixed sizes (src/server/imageVariants.ts).
+    const freshSets: ImageSet[] = [];
     if (photosChange) {
       imageUrls = [];
-      for (const f of photoPlan!.files) imageUrls.push(await uploadPhoto(opts.bucket!, f, opts.storageEmulatorHost));
+      for (const f of photoPlan!.files) {
+        const url = await uploadPhoto(opts.bucket!, f, opts.storageEmulatorHost);
+        imageUrls.push(url);
+        // Best effort: a photo sharp cannot read still imports and is served through /img.
+        try {
+          freshSets.push((await ensureImageSet(opts.bucket as any, fs.readFileSync(f.file), row.id, url, true)).set);
+        } catch (e) {
+          console.warn(`  ${row.id}: no sizes for ${path.basename(f.file)} (${(e as Error).message})`);
+        }
+      }
     }
 
     await opts.db.runTransaction(async (tx) => {
@@ -410,6 +423,7 @@ export async function importCatalog(opts: ImportOptions): Promise<ImportReport> 
         updates.images = imageUrls;
         updates.imageUrl = imageUrls[0];
         updates.galleryImageUrls = imageUrls;
+        updates.imageSets = mergeImageSets(parseImageSets(cur?.imageSets), freshSets, productPhotoUrls({ ...(cur || {}), ...updates }));
       }
       if (row.stock !== undefined) {
         const reserved = invSnap?.exists ? Number(invSnap.data()!.reservedQuantity) || 0 : 0;

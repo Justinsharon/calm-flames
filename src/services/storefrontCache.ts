@@ -15,6 +15,34 @@ export async function notifyStorefrontChanged(): Promise<void> {
   }
 }
 
+/**
+ * Phase 4K-2: after a product's photos change, the server makes the fixed sizes of any new photo
+ * (AVIF/WebP/JPEG or PNG, 400–1600 px) with firebase-admin, records them on the product and then
+ * refreshes the snapshot. Runs in the background: until it finishes the storefront shows the photo
+ * through the /img resizer, so nothing waits on it.
+ */
+export async function refreshProductImageSets(productId: string): Promise<void> {
+  if (typeof window === 'undefined' || typeof fetch !== 'function') return;
+  try {
+    const { auth } = await import('../lib/firebase');
+    const token = await auth.currentUser?.getIdToken();
+    if (!token) return;
+    await fetch(`/api/admin/products/${encodeURIComponent(productId)}/image-sets`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+  } catch {
+    /* images:backfill catches anything missed */
+  }
+}
+
+/** Like afterWrite, for writes that change a product's photos (`productId` is the first argument's id). */
+export function afterPhotoWrite<F extends (...args: any[]) => Promise<any>>(f: F, productIdOf: (...args: Parameters<F>) => string): F {
+  return (async (...args: Parameters<F>) => {
+    const r = await f(...args);
+    void notifyStorefrontChanged();
+    void refreshProductImageSets(productIdOf(...args));
+    return r;
+  }) as F;
+}
+
 /** Wrap an admin write so a successful write refreshes the storefront snapshot. */
 export function afterWrite<F extends (...args: any[]) => Promise<any>>(f: F): F {
   return (async (...args: Parameters<F>) => {

@@ -3,6 +3,7 @@
  * type. Shared by the browser, the server and the migration script so all three agree on what
  * "priced", "active" and "buyable" mean.
  */
+import { parseImageSets } from './imageSets';
 import { parseVariants, lowestVariantPrice, parseOptionLabel, parseStringList, parseOptionImages } from './variants';
 import type { Product, BrandCategoryKey, MoodKey } from '../types';
 import {
@@ -198,6 +199,10 @@ export function productFromDoc(id: string, d: Record<string, any>): Product {
     fragrances: parseStringList(d.fragrances),
     cutoutImage: typeof d.cutoutImage === 'string' && d.cutoutImage ? d.cutoutImage : undefined,
     optionImages: parseOptionImages(d.optionImages),
+    ...(() => {
+      const sets = parseImageSets(d.imageSets);
+      return sets.length ? { imageSets: sets } : {};
+    })(),
     variants
   };
 }

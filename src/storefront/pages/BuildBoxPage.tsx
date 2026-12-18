@@ -16,7 +16,7 @@ import { PageHero } from '../components/PageHero';
 import { Button, EmptyNote } from '../components/ui';
 import { NotFoundPage } from './NotFoundPage';
 import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
-import { sizedImage } from '../../lib/imageUrl';
+import { ProductImage } from '../components/ProductImage';
 
 /**
  * Phase 4H2 (owner rules for the box). A product goes in boxes at ONE size, its
@@ -113,7 +113,7 @@ const EntryRow: React.FC<{ entry: BoxEntry; count: number; full: boolean; onAdd:
   const name = entry.designs.length > 1 ? `${collName} · ${p.boxSize}` : p.name;
   return (
     <li className={`pick-row${count ? ' on' : ''}`}>
-      {img ? <img src={sizedImage(img, 320)} alt="" loading="lazy" decoding="async" /> : <span className="noimg" />}
+      {img ? <ProductImage src={img} sizes="64px" maxWidth={400} fallbackWidths={[320]} /> : <span className="noimg" />}
       <span className="pick-main">
         <span className="serif pick-name">{name}</span>
         <span className="micro pick-sub">{[collName, entry.designs.length > 1 ? null : p.boxSize].filter(Boolean).join(' · ')}</span>
@@ -279,7 +279,7 @@ export const BuildBoxPage: React.FC = () => {
               note={message}
               fallback={
                 <div className="box-stack" aria-hidden="true" style={{ height: '100%' }}>
-                  {chosen.slice(-3).map((p, i) => (p.image ? <img key={`${p.id}${i}`} className={`b${i + 1}`} src={sizedImage(p.image, 640)} alt="" /> : null))}
+                  {chosen.slice(-3).map((p, i) => (p.image ? <ProductImage key={`${p.id}${i}`} className={`b${i + 1}`} src={p.image} sizes="(min-width: 900px) 20vw, 50vw" maxWidth={800} /> : null))}
                 </div>
               }
             />

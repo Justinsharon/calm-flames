@@ -1,12 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router';
 import { MatchAvatar } from './ui';
+import { ProductImage } from './ProductImage';
 
 /** Arch tile (collections). */
 export const ArchTile: React.FC<{ to: string; name: string; image?: string; cta?: string }> = ({ to, name, image, cta = 'Explore →' }) => (
   <Link to={to} className="tilt" style={{ borderRadius: '200px 200px 18px 18px' }}>
     <div className="arch">
-      {image ? <img src={image} alt="" loading="lazy" /> : <div style={{ height: 340 }} />}
+      {image ? <ProductImage src={image} sizes="(min-width: 1100px) 25vw, (min-width: 700px) 33vw, 50vw" maxWidth={800} /> : <div style={{ height: 340 }} />}
       <div className="arch-fade" aria-hidden="true" />
       <span className="shine" aria-hidden="true" />
     </div>
@@ -20,7 +21,7 @@ export const ArchTile: React.FC<{ to: string; name: string; image?: string; cta?
 /** Occasion tile: 3:4 photo, script name. */
 export const OccasionTile: React.FC<{ to: string; name: string; image?: string }> = ({ to, name, image }) => (
   <Link to={to} className="tilt occ">
-    {image ? <img src={image} alt="" loading="lazy" /> : <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 50% 40%, rgba(123,30,46,.6), transparent 70%)' }} />}
+    {image ? <ProductImage src={image} sizes="(min-width: 900px) 33vw, 50vw" maxWidth={800} /> : <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 50% 40%, rgba(123,30,46,.6), transparent 70%)' }} />}
     <span className="occ-fade" aria-hidden="true" />
     <span className="shine" aria-hidden="true" />
     <span className="lift" style={{ position: 'absolute', left: 20, right: 20, bottom: 20, padding: 0 }}>
@@ -33,7 +34,7 @@ export const OccasionTile: React.FC<{ to: string; name: string; image?: string }
 /** Scent family chip with round photo. Rendered as a link (or a button when `onClick`). */
 export const ScentChip: React.FC<{ to: string; name: string; notes: string[]; image?: string; active?: boolean }> = ({ to, name, notes, image, active }) => (
   <Link to={to} className={`chip-scent glass${active ? ' on' : ''}`} aria-current={active ? 'page' : undefined}>
-    {image ? <img className="dot" src={image} alt="" loading="lazy" /> : <span className="dot" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}><MatchAvatar size={40} /></span>}
+    {image ? <ProductImage className="dot" src={image} sizes="64px" maxWidth={400} fallbackWidths={[320]} /> : <span className="dot" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}><MatchAvatar size={40} /></span>}
     <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3, minWidth: 0 }}>
       <span className="serif" style={{ fontSize: 22 }}>{name}</span>
       {notes.length > 0 && <span style={{ fontSize: 13, color: 'var(--color-muted)' }}>{notes.join(' · ')}</span>}

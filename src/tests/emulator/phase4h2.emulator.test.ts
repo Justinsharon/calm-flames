@@ -111,7 +111,7 @@ describe('boxSize under the security rules', () => {
 
 describe('import:launch-pack sets boxSize from box.json and never writes settings/store', () => {
   const pack = readLaunchPack(path.resolve(__dirname, '../../../launch-pack'));
-  const run = (apply: boolean) => importLaunchPack({ db: getAdminDb(), bucket: getAdminBucket(), pack, apply, storageEmulatorHost: process.env.FIREBASE_STORAGE_EMULATOR_HOST });
+  const run = (apply: boolean) => importLaunchPack({ db: getAdminDb(), bucket: getAdminBucket(), pack, apply, imageSizes: false, storageEmulatorHost: process.env.FIREBASE_STORAGE_EMULATOR_HOST });
 
   it('dry run first, then apply, then apply again (idempotent)', async () => {
     const dry = await run(false);

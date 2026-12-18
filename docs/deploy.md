@@ -511,6 +511,49 @@ Running it again is safe: it then reports nothing to fix. Each fixed order also 
 reservation committed (`stock committed`); an order whose stock was already released says
 `stock not-held`. Check those items' stock in Admin → Inventory.
 
+### 6.9 Phase 4K-2: sharper photos and pre-made sizes (once, then automatic)
+
+The launch pack now carries the owner's 2x photos (`launch-pack/images-2x/`). Every product photo
+also gets fixed copies (400/800/1200/1600 px; AVIF, WebP and JPEG, or WebP and PNG for cut-outs)
+stored next to it in Storage, so pages load the right size instead of the full photo. New photos
+uploaded in Admin get their copies automatically a few seconds after the upload.
+
+1. Redeploy (step 4 for staging, then 6.2 for production).
+2. From the checkout in step 4 (`git checkout main && git pull`), install packages:
+
+```bash
+npm ci
+```
+
+Replace the photos with the 2x set and make their sizes (photos only: prices, stock and text are
+not touched). Dry run first:
+
+```bash
+npm run import:launch-pack -- --images-only
+```
+
+```bash
+npm run import:launch-pack -- --images-only --apply
+```
+
+This takes several minutes (every photo is encoded in three formats). Then give any other photo
+already in Storage (for example ones uploaded in Admin before this release) its sizes:
+
+```bash
+npm run images:backfill
+```
+
+```bash
+npm run images:backfill -- --apply
+```
+
+Both are safe to run again; a second run reports nothing to do.
+
+**Optional CDN:** set `IMAGE_CDN_BASE` on the service (for example a Cloud CDN load balancer in
+front of the bucket) and photo sizes are loaded from `<IMAGE_CDN_BASE>/products/<id>/v/<hash>/<w>.<ext>`.
+Unset, they load from the public Storage URL (products are publicly readable by the Storage
+rules). Nothing else changes either way.
+
 ## What is NOT done here
 
 - Nothing in this file turns real checkout on except the explicit command in 6.4.

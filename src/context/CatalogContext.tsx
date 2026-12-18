@@ -9,6 +9,7 @@ import { useSnapshot } from '../lib/snapshotContext';
 import { productFromDoc } from '../lib/productMapping';
 import { sortProducts } from '../lib/catalogOrder';
 import { Product } from '../types';
+import type { ImageSet } from '../lib/imageSets';
 
 interface CatalogContextType {
   /** Active, non-historical products in display order. */
@@ -16,6 +17,8 @@ interface CatalogContextType {
   loading: boolean;
   error: string | null;
   getProductById: (id: string) => Product | undefined;
+  /** Phase 4K-2: pre-generated sizes of a product photo, by its URL. */
+  getImageSet: (url: string | undefined | null) => ImageSet | undefined;
 }
 
 const CatalogContext = createContext<CatalogContextType | undefined>(undefined);
@@ -54,11 +57,19 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const value = useMemo<CatalogContextType>(() => {
     const byId = new Map(products.map((p) => [p.id, p]));
-    return { products, loading, error, getProductById: (id) => byId.get(id) };
+    // Phase 4K-2: photo URL → its pre-generated sizes (same data on server and client).
+    const sets = new Map<string, ImageSet>();
+    for (const p of products) for (const s of p.imageSets || []) if (!sets.has(s.src)) sets.set(s.src, s);
+    return { products, loading, error, getProductById: (id) => byId.get(id), getImageSet: (url) => (url ? sets.get(url) : undefined) };
   }, [products, loading, error]);
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 };
+
+/** Phase 4K-2: the sizes recorded for a photo URL, if any (works outside the provider too). */
+export function useImageSet(url: string | undefined | null): ImageSet | undefined {
+  return useContext(CatalogContext)?.getImageSet(url);
+}
 
 export function useCatalog(): CatalogContextType {
   const ctx = useContext(CatalogContext);

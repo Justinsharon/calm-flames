@@ -37,6 +37,8 @@ export function imageSrcSet(url: string | undefined, widths: readonly ImageWidth
 /** Sizes used by the storefront (kept here so the server preloads exactly what the page loads). */
 export const STAGE_WIDTHS: readonly ImageWidth[] = [640, 1080];
 export const STAGE_SIZES = '(min-width: 700px) 520px, 78vw';
+/** Phase 4K-2: largest pre-generated copy offered on the product stage (520 css px × 2). */
+export const STAGE_MAX_WIDTH = 1200;
 /** The product page's soft backdrop is blurred 26px: a small copy looks the same. */
 export const SOFT_BACKDROP_WIDTH: ImageWidth = 480;
 export const CARD_WIDTHS: readonly ImageWidth[] = [320, 640];

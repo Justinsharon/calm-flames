@@ -96,7 +96,7 @@ describe('admin variant editing under the security rules', () => {
 
 describe('import:launch-pack on the real launch pack', () => {
   const pack = readLaunchPack(path.resolve(__dirname, '../../../launch-pack'));
-  const run = (apply: boolean) => importLaunchPack({ db: getAdminDb(), bucket: getAdminBucket(), pack, apply, storageEmulatorHost: process.env.FIREBASE_STORAGE_EMULATOR_HOST });
+  const run = (apply: boolean) => importLaunchPack({ db: getAdminDb(), bucket: getAdminBucket(), pack, apply, imageSizes: false, storageEmulatorHost: process.env.FIREBASE_STORAGE_EMULATOR_HOST });
 
   it('dry run writes nothing; apply writes; a second apply changes nothing and never resets stock', async () => {
     const [files] = await getAdminBucket().getFiles({ prefix: 'products/' });

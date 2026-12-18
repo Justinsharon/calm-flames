@@ -47,7 +47,8 @@ import { createStorefrontHandler, invalidateSiteSnapshot, preloadFonts, routeChu
 import { pathToFileURL } from 'node:url';
 import { redirectWwwToApex, noindexOutsidePublicHost, requestHost, isPublicHost, publicOrigin, robotsTxt, sitemapXml, sitemapEntries } from './src/server/siteIndex';
 import { getAdminApp } from './src/server/firestoreAdmin';
-import { getAdminDb, doc, getDoc, runTransaction } from './src/server/firestoreAdmin';
+import { getAdminDb, getAdminBucket, doc, getDoc, runTransaction } from './src/server/firestoreAdmin';
+import { syncProductImageSets } from './src/server/productImageSync';
 
 dotenv.config();
 
@@ -2372,6 +2373,23 @@ function logFeatureStatus() {
     console.log(`[startup] ${f.on ? 'ON ' : 'OFF'} ${f.feature}${f.on ? '' : ` -> ${f.whenOff}`}`);
   }
 }
+
+// Phase 4K-2: after an admin photo change, make the fixed sizes of the product's new photos
+// (firebase-admin + sharp; see src/server/productImageSync.ts) and refresh the storefront snapshot.
+// Writes only the product's imageSets. Photos not in the store bucket are left as plain URLs.
+app.post('/api/admin/products/:id/image-sets', async (req: Request, res: Response) => {
+  if (!(await requireAdmin(req, res))) return;
+  const id = String(req.params.id || '');
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(id)) return res.status(400).json({ error: 'Invalid product id.' });
+  try {
+    const r = await syncProductImageSets(getAdminDb(), getAdminBucket(), id, { apply: true });
+    if (r.changed) invalidateSiteSnapshot();
+    return res.json({ ok: r.failed.length === 0, added: r.added.length, uploaded: r.uploaded, dropped: r.dropped, failed: r.failed });
+  } catch (e: any) {
+    console.error(`image-sets for ${id} failed:`, e);
+    return res.status(503).json({ error: 'Could not make the photo sizes right now; images:backfill can do it later.' });
+  }
+});
 
 // Phase 4H3: admin product/page/settings writes go straight to Firestore from the dashboard, which
 // then calls this so server-rendered pages stop using the cached snapshot (60 s otherwise).

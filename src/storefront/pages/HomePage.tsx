@@ -26,7 +26,7 @@ import { ArchTile, OccasionTile, ScentChip } from '../components/Tiles';
 import { ProductGrid } from '../components/ProductCard';
 import { ButtonLink, RingIcon, SectionHead, Title } from '../components/ui';
 import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
-import { sizedImage } from '../../lib/imageUrl';
+import { ProductImage } from '../components/ProductImage';
 
 /** Home: Hero → trust strip → Collections → Bestsellers → Build a Box → Shop by Scent → Gifting →
  *  Our story → Reviews (hidden: no review source yet) → Journal → Join the Ritual. */
@@ -192,7 +192,7 @@ export const HomePage: React.FC = () => {
         <section className="wrap" style={{ paddingBottom: 110 }}>
           <div className="glass" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 40, padding: 'clamp(28px, 4vw, 56px)', background: 'linear-gradient(135deg, rgba(123,30,46,.55), rgba(92,22,34,.25))' }}>
             <div className="box-stack" aria-hidden="true" style={{ flex: '1 1 420px', minWidth: 0 }}>
-              {boxProducts.map((p, i) => <img key={p.id} className={`b${i + 1}`} src={sizedImage(p.image, 640)} alt="" loading="lazy" decoding="async" />)}
+              {boxProducts.map((p, i) => <ProductImage key={p.id} className={`b${i + 1}`} src={p.image} sizes="(min-width: 900px) 20vw, 50vw" maxWidth={800} />)}
             </div>
             <div style={{ flex: '1 1 380px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
               <p className="eyebrow" style={{ margin: 0 }}>Build a Box</p>

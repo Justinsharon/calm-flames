@@ -17,7 +17,7 @@ import { useAuth } from '../../context/AuthContext';
 import { variantDetail } from '../../lib/lineDetail';
 import { getAddresses, saveAddress } from '../../services/accountService';
 import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
-import { sizedImage } from '../../lib/imageUrl';
+import { ProductImage } from '../components/ProductImage';
 
 type Pay = RazorpayMethod | 'cod';
 const PAY_OPTIONS: { id: Pay; label: string; sub: string }[] = [
@@ -393,7 +393,7 @@ export const CheckoutPage: React.FC = () => {
               return (
                 <li key={l.key} style={{ display: 'grid', gridTemplateColumns: '64px minmax(0, 1fr) auto', gap: 14, alignItems: 'center' }}>
                   <span className="mini-room" style={{ width: 64, height: 64, borderRadius: 14 }} aria-hidden="true">
-                    {img ? <img src={sizedImage(img, 320)} alt="" loading="lazy" decoding="async" style={{ padding: 6 }} /> : null}
+                    {img ? <ProductImage src={img} sizes="64px" maxWidth={400} fallbackWidths={[320]} placeholder={false} style={{ padding: 6 }} /> : null}
                   </span>
                   <span style={{ fontSize: 15, lineHeight: 1.35, minWidth: 0 }}>
                     {name}
