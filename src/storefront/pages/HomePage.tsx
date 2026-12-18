@@ -48,7 +48,7 @@ export const HomePage: React.FC = () => {
   const { reviews } = useApprovedReviews();
   const portalCollection = liveCollections[2] || liveCollections[0];
   const botanicals = commonNotes(products, 8);
-  const boxProducts = products.filter((p) => p.boxEligible && p.image).slice(0, 3);
+  const boxProducts = products.filter((p) => Boolean(p.boxSize) && p.image).slice(0, 3);
   const familyNames = Object.fromEntries(scentFamilies.map((f) => [f.slug, f.name]));
   const shopLink = paths.shop();
   const tiltStyle = { transform: `translate3d(${(tilt.pos.x * 14).toFixed(1)}px,0,0) rotateY(${(tilt.pos.x * 3).toFixed(2)}deg) rotateX(${(tilt.pos.y * -2).toFixed(2)}deg)`, transition: 'transform 1s var(--ease-soft)' };

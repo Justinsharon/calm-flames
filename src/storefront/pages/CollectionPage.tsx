@@ -162,7 +162,7 @@ export const CollectionPage: React.FC<{ all?: boolean }> = ({ all: shopAll = fal
         )}
       </section>
 
-      {buildABox && all.some((p) => p.boxEligible) && (
+      {buildABox && all.some((p) => Boolean(p.boxSize)) && (
         <section className="wrap" style={{ paddingBottom: 90 }} aria-label="Build your own box">
           <div className="hud" style={{ padding: 28, maxWidth: 420 }}>
             <p className="micro">Gift it</p>
