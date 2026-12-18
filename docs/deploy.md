@@ -480,6 +480,37 @@ Deliveries go wherever a courier serves the pincode (the cart's "Delivers by" ch
 curl -s "$PROD_URL/api/shipping/status"; echo
 ```
 
+### 6.8 Phase 4K-0: fix cash-on-delivery orders placed before the fix (once)
+
+Before Phase 4K-0 every new order was saved as `PAYMENT_PENDING`, cash on delivery included
+(for example TCF-786611). After this release new COD orders are saved as `CONFIRMED` with payment
+`COD_DUE` and their stock is taken at once. The older ones are fixed with a script in Cloud Shell.
+It uses your own Cloud Shell sign-in (no key file) and changes only cash-on-delivery orders that
+are still `PAYMENT_PENDING`. Razorpay orders are never touched.
+
+1. Redeploy first (step 4 for staging, then 6.2 for production), so no new COD order can be saved the old way.
+2. From the checkout in step 4 (`cd calm-flames && git checkout main && git pull`):
+
+```bash
+npm ci
+```
+
+Dry run (changes nothing; lists each order it would fix):
+
+```bash
+npm run fix:cod-orders
+```
+
+If the list is what you expect, apply it:
+
+```bash
+npm run fix:cod-orders -- --apply
+```
+
+Running it again is safe: it then reports nothing to fix. Each fixed order also has its stock
+reservation committed (`stock committed`); an order whose stock was already released says
+`stock not-held`. Check those items' stock in Admin → Inventory.
+
 ## What is NOT done here
 
 - Nothing in this file turns real checkout on except the explicit command in 6.4.
