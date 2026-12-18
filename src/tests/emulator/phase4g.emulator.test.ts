@@ -56,7 +56,8 @@ describe('variant pricing through the real routes', () => {
     expect(res.body.amount).toBe(1198 + 99 + 49);
     const o = await getData('orders', res.body.orderNumber);
     expect(o!.lines[0]).toMatchObject({ productId: 'pillar', variantId: 'pillar-m-burgundy', size: 'Medium', option: 'Burgundy', optionLabel: 'Colour', fragrance: 'Vanilla', unitPrice: 599, totalPrice: 1198 });
-    expect(await getData('inventory', 'pillar')).toMatchObject({ availableQuantity: 8, reservedQuantity: 2 });
+    // Phase 4K-0: COD commits the stock at once (2 taken, none left reserved).
+    expect(await getData('inventory', 'pillar')).toMatchObject({ availableQuantity: 8, reservedQuantity: 0 });
     const view = await request(app).get(`/api/orders/${res.body.orderNumber}/view`).set('X-Order-Token', res.body.viewToken);
     expect(view.body.lines[0]).toMatchObject({ name: 'Classic Pillar', detail: 'Medium · Burgundy · Vanilla' });
   });

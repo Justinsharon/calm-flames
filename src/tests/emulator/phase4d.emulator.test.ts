@@ -212,7 +212,7 @@ describe('Help & Support: order lookup by number + phone', () => {
   it('both must match; the answer is status + tracking link only', async () => {
     const ok = await request(app).post('/api/orders/lookup').send({ orderNumber: 'tcf-654321', phone: '+91 98765 43210' });
     expect(ok.status).toBe(200);
-    expect(ok.body).toEqual({ orderNumber: 'TCF-654321', status: 'SHIPPED', paymentStatus: 'PAID', trackingUrl: 'https://track.example/654321', placedAt: '2026-11-20T10:00:00Z', courier: null, trackingEvents: [] });
+    expect(ok.body).toEqual({ orderNumber: 'TCF-654321', status: 'SHIPPED', paymentStatus: 'PAID', paymentMethod: 'razorpay', trackingUrl: 'https://track.example/654321', placedAt: '2026-11-20T10:00:00Z', courier: null, trackingEvents: [] });
     for (const body of [{ orderNumber: 'TCF-654321', phone: '9876500000' }, { orderNumber: 'TCF-000000', phone: '9876543210' }, { orderNumber: 'TCF-654321' }, { orderNumber: '../x', phone: '9876543210' }]) {
       const r = await request(app).post('/api/orders/lookup').send(body);
       expect(r.status).toBe(404);
