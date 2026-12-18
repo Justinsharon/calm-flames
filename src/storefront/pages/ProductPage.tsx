@@ -182,7 +182,7 @@ export const ProductPage: React.FC = () => {
                 {unitPrice === null ? 'Price coming soon. This one is not on sale yet.' : 'Out of stock right now.'}
               </p>
             )}
-            {buildABox && p.boxEligible && (
+            {buildABox && Boolean(p.boxSize) && (
               <Link to={paths.buildBox()} className="btn btn-out" style={{ width: '100%', marginTop: 14 }}>Add it to Build your own box</Link>
             )}
             {cod && <p style={{ margin: '14px 0 0', fontSize: 13, color: 'var(--color-taupe)' }}>Cash on delivery on orders {cod.codMinOrder > 0 ? `from ${formatInr(cod.codMinOrder)} ` : ''}up to {formatInr(cod.codMaxOrder)} · {formatInr(cod.codFee)} fee</p>}
