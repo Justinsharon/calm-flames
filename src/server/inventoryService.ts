@@ -371,6 +371,49 @@ export async function planReservationRelease(
   };
 }
 
+export type ConsumePlan =
+  | { kind: 'consume'; apply: () => void }
+  | { kind: 'already_consumed' }
+  | { kind: 'blocked'; error: string };
+
+/**
+ * Phase 4K-0: reads (no writes) what is needed to commit a reservation inside an existing
+ * transaction, as consumeInventoryReservation does in its own. Used when a cash-on-delivery order
+ * is placed: its stock is committed at once (an online order commits when it is paid).
+ */
+export async function planReservationConsume(transaction: TransactionLike, db: Firestore, resId: string): Promise<ConsumePlan> {
+  const resRef = doc(db, 'inventoryReservations', resId);
+  const resSnap = await transaction.get(resRef);
+  if (!resSnap.exists()) return { kind: 'blocked', error: `Reservation "${resId}" does not exist.` };
+  const resData = resSnap.data() as InventoryReservationRecord;
+  if (resData.status === 'CONSUMED') return { kind: 'already_consumed' };
+  if (resData.status !== 'RESERVED') return { kind: 'blocked', error: `Reservation "${resId}" is ${resData.status}, not RESERVED.` };
+  const items = resData.items;
+  if (!Array.isArray(items) || items.length === 0) return { kind: 'blocked', error: `Reservation "${resId}" has no items.` };
+  const invUpdates: { ref: any; newReserved: number }[] = [];
+  for (const item of items) {
+    if (!item.productId || typeof item.quantity !== 'number' || item.quantity <= 0) {
+      return { kind: 'blocked', error: `Reservation "${resId}" contains an invalid item for "${item.productId}".` };
+    }
+    const invRef = doc(db, 'inventory', item.productId);
+    const invSnap = await transaction.get(invRef);
+    if (!invSnap.exists()) return { kind: 'blocked', error: `Inventory for "${item.productId}" does not exist.` };
+    const currentReserved = (invSnap.data() as InventoryRecord).reservedQuantity ?? 0;
+    if (currentReserved < item.quantity) {
+      return { kind: 'blocked', error: `Inconsistent inventory for "${item.productId}": reserved ${currentReserved} < ${item.quantity}.` };
+    }
+    invUpdates.push({ ref: invRef, newReserved: currentReserved - item.quantity });
+  }
+  return {
+    kind: 'consume',
+    apply: () => {
+      const now = new Date().toISOString();
+      for (const u of invUpdates) transaction.update(u.ref, { reservedQuantity: u.newReserved, updatedAt: now });
+      transaction.update(resRef, { status: 'CONSUMED', consumedAt: now, updatedAt: now });
+    }
+  };
+}
+
 /**
  * Permanently consumes a reserved inventory quantity upon successful payment.
  * Enforces strict reservation invariants:
