@@ -96,56 +96,45 @@ export function boxEstimate(cfg: BuildABoxSettings, size: number, addOns: string
   return s.price + cfg.addOns.filter((a) => addOns.includes(a.name)).reduce((t, a) => t + a.price, 0);
 }
 
-/** One card in "Add candles": design, colour and fragrance choices, then − / +. */
-const EntryCard: React.FC<{ entry: BoxEntry; count: number; full: boolean; onAdd: (slot: BoxSlot) => void; onRemove: () => void }> = ({ entry, count, full, onAdd, onRemove }) => {
+/**
+ * One row in "Add candles" (board BuildBox.dc.html): photo · name and collection · design/colour
+ * choice where there is one · − count +. Fragrance is chosen once for the whole box (step 03).
+ */
+const EntryRow: React.FC<{ entry: BoxEntry; count: number; full: boolean; onAdd: (slot: BoxSlot) => void; onRemove: () => void }> = ({ entry, count, full, onAdd, onRemove }) => {
   const [designId, setDesignId] = useState(entry.designs[0].id);
   const p = entry.designs.find((d) => d.id === designId) || entry.designs[0];
   const vs = boxVariants(p);
   const [variantId, setVariantId] = useState<string | null>(vs[0]?.id ?? null);
   const v = vs.find((x) => x.id === variantId) || vs[0];
-  const frags = v ? allowedFragrances(p, v) : p.fragrances || [];
-  const [fragrance, setFragrance] = useState('');
   const img = (v?.option && p.optionImages?.[v.option]) || v?.image || p.cutoutImage || p.image;
   const id = `box-${entry.key.replace(/[^a-z0-9-]/gi, '-')}`;
+  const collName = entry.collection ? TAXONOMY_SEED_NAMES.collections[entry.collection] || entry.collection : '';
+  const name = entry.designs.length > 1 ? `${collName} · ${p.boxSize}` : p.name;
   return (
-    <li className={`glass pick${count ? ' on' : ''}`}>
-      {img ? <img src={sizedImage(img, 480)} alt="" loading="lazy" decoding="async" /> : <span className="noimg" />}
-      <span className="serif" style={{ fontSize: 19, lineHeight: 1.2 }}>{entry.designs.length > 1 ? entry.label : p.name}</span>
-      <span className="micro" style={{ color: 'var(--color-taupe, #C9A396)' }}>{p.boxSize}</span>
-      {entry.designs.length > 1 && (
-        <label className="lab" htmlFor={`${id}-design`}>
-          Design
-          <select id={`${id}-design`} className="in" value={designId} onChange={(e) => { setDesignId(e.target.value); const n = entry.designs.find((d) => d.id === e.target.value); setVariantId(n ? boxVariants(n)[0]?.id ?? null : null); setFragrance(''); }}>
-            {entry.designs.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-          </select>
-        </label>
-      )}
-      {vs.length > 1 && (
-        <label className="lab" htmlFor={`${id}-option`}>
-          {p.optionLabel || 'Option'}
-          <select id={`${id}-option`} className="in" value={v?.id} onChange={(e) => { setVariantId(e.target.value); setFragrance(''); }}>
-            {vs.map((x) => <option key={x.id} value={x.id}>{x.option || x.size}</option>)}
-          </select>
-        </label>
-      )}
-      {frags.length > 0 && (
-        <label className="lab" htmlFor={`${id}-fragrance`}>
-          Fragrance (optional)
-          <select id={`${id}-fragrance`} className="in" value={fragrance} onChange={(e) => setFragrance(e.target.value)}>
-            <option value="">As the studio chooses</option>
-            {frags.map((f) => <option key={f} value={f}>{f}</option>)}
-          </select>
-        </label>
-      )}
-      <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
-        {count > 0 && (
-          <button type="button" className="chip" onClick={onRemove} aria-label={`Remove one ${entry.label} from the box`}>
-            − {count}
-          </button>
+    <li className={`pick-row${count ? ' on' : ''}`}>
+      {img ? <img src={sizedImage(img, 320)} alt="" loading="lazy" decoding="async" /> : <span className="noimg" />}
+      <span className="pick-main">
+        <span className="serif pick-name">{name}</span>
+        <span className="micro pick-sub">{[collName, entry.designs.length > 1 ? null : p.boxSize].filter(Boolean).join(' · ')}</span>
+        {(entry.designs.length > 1 || vs.length > 1) && (
+          <span className="pick-opts">
+            {entry.designs.length > 1 && (
+              <select id={`${id}-design`} aria-label={`Design for ${name}`} className="in" value={designId} onChange={(e) => { setDesignId(e.target.value); const n = entry.designs.find((d) => d.id === e.target.value); setVariantId(n ? boxVariants(n)[0]?.id ?? null : null); }}>
+                {entry.designs.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+              </select>
+            )}
+            {vs.length > 1 && (
+              <select id={`${id}-option`} aria-label={`${p.optionLabel || 'Option'} for ${name}`} className="in" value={v?.id} onChange={(e) => setVariantId(e.target.value)}>
+                {vs.map((x) => <option key={x.id} value={x.id}>{x.option || x.size}</option>)}
+              </select>
+            )}
+          </span>
         )}
-        <button type="button" className={`chip${count ? ' on' : ''}`} disabled={full} onClick={() => onAdd({ productId: p.id, variantId: v?.id ?? null, fragrance: fragrance || null })} aria-label={`Add ${p.name}${v?.option ? `, ${v.option}` : ''} to the box`}>
-          {count ? '+' : 'Add'}
-        </button>
+      </span>
+      <span className="qty" role="group" aria-label={`${name} in the box`}>
+        <button type="button" onClick={onRemove} disabled={count === 0} aria-label={`Take one ${name} out of the box`}>−</button>
+        <output aria-live="polite">{count}</output>
+        <button type="button" disabled={full} onClick={() => onAdd({ productId: p.id, variantId: v?.id ?? null, fragrance: null })} aria-label={`Add ${p.name}${v?.option ? `, ${v.option}` : ''} to the box`}>+</button>
       </span>
     </li>
   );
@@ -168,6 +157,7 @@ export const BuildBoxPage: React.FC = () => {
   const [ribbon, setRibbon] = useState('');
   const [addOns, setAddOns] = useState<string[]>([]);
   const [message, setMessage] = useState('');
+  const [boxFragrance, setBoxFragrance] = useState('');
   const [closing, setClosing] = useState(false);
   const boxRef = useRef<GiftBox3DHandle>(null);
 
@@ -196,6 +186,16 @@ export const BuildBoxPage: React.FC = () => {
       return i < 0 ? p : [...p.slice(0, i), ...p.slice(i + 1)];
     });
   const removeAt = (i: number) => setSlots((p) => [...p.slice(0, i), ...p.slice(i + 1)]);
+  // One fragrance for the box (board): applied to each candle whose own list has it; the others
+  // stay as listed on that candle. The server re-checks every slot's fragrance.
+  const fragranceChoices = [...new Set(chosen.flatMap((p) => p.fragrances || []))].sort();
+  const withFragrance = (list: BoxSlot[]): BoxSlot[] =>
+    list.map((s) => {
+      const p = byId.get(s.productId);
+      const v = p?.variants?.find((x) => x.id === s.variantId);
+      const ok = boxFragrance && p && (v ? allowedFragrances(p, v) : p.fragrances || []).includes(boxFragrance);
+      return { ...s, fragrance: ok ? boxFragrance : null };
+    });
   const slotText = (s: BoxSlot) => {
     const p = byId.get(s.productId);
     const v = p?.variants?.find((x) => x.id === s.variantId);
@@ -260,9 +260,9 @@ export const BuildBoxPage: React.FC = () => {
             {loading ? null : entries.length === 0 ? (
               <EmptyNote>No candles are available for gift boxes right now.</EmptyNote>
             ) : (
-              <ul className="pick-grid" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+              <ul className="glass pick-list">
                 {shown.map((e) => (
-                  <EntryCard key={e.key} entry={e} count={filled.filter(inEntry(e)).length} full={full} onAdd={add} onRemove={() => removeFrom(e)} />
+                  <EntryRow key={e.key} entry={e} count={filled.filter(inEntry(e)).length} full={full} onAdd={add} onRemove={() => removeFrom(e)} />
                 ))}
               </ul>
             )}
@@ -325,6 +325,15 @@ export const BuildBoxPage: React.FC = () => {
               </div>
             </div>
           )}
+          {fragranceChoices.length > 0 && (
+            <label className="lab">
+              Fragrance for the box
+              <select className="in" value={boxFragrance} onChange={(e) => setBoxFragrance(e.target.value)}>
+                <option value="">Mixed (as listed on each candle)</option>
+                {fragranceChoices.map((f) => <option key={f} value={f}>{f}</option>)}
+              </select>
+            </label>
+          )}
           <label className="lab">
             Gift note (optional) · it appears inside the lid
             <textarea className="in" rows={3} maxLength={MAX_MESSAGE} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="We'll handwrite it on a card." />
@@ -351,7 +360,7 @@ export const BuildBoxPage: React.FC = () => {
                 // The lid closes with a bow first (instant without WebGL / with reduced motion).
                 setClosing(true);
                 await boxRef.current?.close();
-                addBox({ boxSize: current, ...boxLineContents(filled), ribbon: ribbon || undefined, addOns, message });
+                addBox({ boxSize: current, ...boxLineContents(withFragrance(filled)), ribbon: ribbon || undefined, addOns, message });
                 navigate(paths.cart());
               }}
             >
