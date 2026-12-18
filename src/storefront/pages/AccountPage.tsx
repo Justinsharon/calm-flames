@@ -212,7 +212,7 @@ export const AccountPage: React.FC = () => {
                         {o.summary ? ` · ${o.summary}` : ''}
                       </span>
                     </span>
-                    <span className="micro" style={{ margin: 0, color: 'var(--color-rose)' }}>{STATUS_LABEL[o.status] || o.status}</span>
+                    <span className="micro" style={{ margin: 0, color: 'var(--color-rose)' }}>{o.paymentMethod === 'cod' && o.status === 'CONFIRMED' ? 'Confirmed · Pay on delivery' : STATUS_LABEL[o.status] || o.status}</span>
                     <span className="num" style={{ fontWeight: 700 }}>{formatInr(o.total)}</span>
                     {o.trackingUrl ? (
                       <a href={o.trackingUrl} target="_blank" rel="noopener noreferrer" className="q">Track →</a>

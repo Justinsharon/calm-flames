@@ -10,7 +10,8 @@ import { hasVerifiedPrice } from './src/lib/productMapping';
 import {
   reserveInventoryTransaction,
   fetchInventory,
-  planReservationRelease
+  planReservationRelease,
+  planReservationConsume
 } from './src/server/inventoryService';
 import { runTestHook } from './src/server/testHooks';
 import { rateLimit } from './src/server/rateLimit';
@@ -899,11 +900,32 @@ app.post('/api/orders/create', limits.order, async (req: Request, res: Response)
           }
         }
 
-        tx.update(orderDocRef, {
-          razorpayOrderId: razorpayOrderId || null,
-          status: 'PAYMENT_PENDING',
-          updatedAt: new Date().toISOString()
-        });
+        // Phase 4K-0: a cash-on-delivery order is placed now: CONFIRMED, payment due on delivery,
+        // stock committed in this same transaction. Online orders wait for payment.
+        let codConsume: Awaited<ReturnType<typeof planReservationConsume>> | null = null;
+        if (paymentMethod === 'cod') {
+          codConsume = await planReservationConsume(tx, db, claimedReservationId);
+          if (codConsume.kind === 'blocked') throw new Error(`COD_STOCK_NOT_HELD: ${codConsume.error}`);
+        }
+
+        const nowIso = new Date().toISOString();
+        if (paymentMethod === 'cod') {
+          if (codConsume?.kind === 'consume') codConsume.apply();
+          tx.update(orderDocRef, {
+            razorpayOrderId: null,
+            status: 'CONFIRMED',
+            paymentStatus: 'COD_DUE',
+            stockCommitted: true,
+            confirmedAt: nowIso,
+            updatedAt: nowIso
+          });
+        } else {
+          tx.update(orderDocRef, {
+            razorpayOrderId: razorpayOrderId || null,
+            status: 'PAYMENT_PENDING',
+            updatedAt: nowIso
+          });
+        }
 
         if (razorpayOrderId && !mappingExists) {
           const mapDocRef = doc(db, 'orderMappings', razorpayOrderId);
@@ -934,6 +956,8 @@ app.post('/api/orders/create', limits.order, async (req: Request, res: Response)
 
       const reason = mappingErr?.message?.includes('MAPPING_CONFLICT')
         ? 'ORDER_MAPPING_CONFLICT'
+        : mappingErr?.message?.includes('COD_STOCK_NOT_HELD')
+        ? 'COD_STOCK_NOT_HELD'
         : 'ORDER_MAPPING_PERSISTENCE_FAILED';
       if (razorpayOrderId) {
         await recordOrphanMapping(razorpayOrderId, claimedOrderNumber, reason);
@@ -1042,6 +1066,15 @@ app.post('/api/payments/verify', limits.verify, async (req: Request, res: Respon
         verified: false,
         status: 'FAILED',
         error: `Matching pending order ${order_number} not found in authoritative storage.`
+      });
+    }
+
+    // Phase 4K-0: cash-on-delivery orders take no online payment; never confirm or report one paid.
+    if (storedOrder.paymentMethod === 'cod') {
+      return res.status(409).json({
+        verified: false,
+        status: 'FAILED',
+        error: 'This is a cash-on-delivery order; it takes no online payment.'
       });
     }
 
@@ -1620,6 +1653,20 @@ app.post('/api/webhooks/razorpay', async (req: Request, res: Response) => {
         return res.status(404).json({
           error: 'Matching order record not found in authoritative storage. Preserved for reconciliation.'
         });
+      }
+
+      // Phase 4K-0: a Razorpay event never changes a cash-on-delivery order.
+      if (orderData.paymentMethod === 'cod') {
+        const updateRes = await fencedUpdateEvent({
+          status: 'FAILED',
+          requiresReconciliation: true,
+          reconciliationReason: 'COD_ORDER',
+          error: `Order ${orderData.orderNumber} is cash on delivery; Razorpay event ignored.`
+        });
+        if (updateRes.fencedOff) {
+          return res.status(409).json({ error: 'Worker was fenced off.' });
+        }
+        return res.status(409).json({ error: 'Cash-on-delivery order: Razorpay event not applied. Preserved for reconciliation.' });
       }
 
       // 4. Mandatory Business-State Validation against stored order (Fix A & Fix 2/3)

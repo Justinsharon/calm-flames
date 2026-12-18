@@ -127,6 +127,12 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
   compares (`src/server/safeCompare.ts`), plus optional `settings/store.codMinOrder` (owner-entered; COD only from that
   goods value). `golive:check` also reports bouquets-only unpriced, variants without images, review/journal/page
   counts, Shiprocket secrets, pickup locations, and shipping/COD values. `docs/deploy.md` §6.0 has the launch-day order.
+- **Phase 4K-0 — Order status (on `phase-4k0-order-status`):** COD orders are saved `CONFIRMED` + paymentStatus
+  `COD_DUE` with their stock reservation committed (`planReservationConsume`) in the post-order transaction; Razorpay
+  orders stay `PAYMENT_PENDING`. verify and the Razorpay webhook refuse COD orders (409, no order write); the sweepers
+  skip them. A delivered COD parcel sets `COD_COLLECTED`. Labels and dashboard counts live in `src/lib/orderLabels.ts`:
+  EXPIRED/FAILED are hidden (Admin "Show abandoned"; never shown to customers), and "Active products" counts
+  `isActive` only (Admin "Show retired"). Old data: `npm run fix:cod-orders [-- --apply]` (docs/deploy.md §6.8).
 - **Phase 4 — Go live:** owner enters prices/photos/settings in Firebase; owner sets Razorpay env vars +
   webhook; test payment; enable checkout; deploy to Cloud Run; point thecalmflames.com.
 - **Later:** UI polish.
@@ -145,6 +151,7 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
 - Launch pack import: `npm run import:launch-pack [-- --apply]` (dry run by default; idempotent; stock 100 only for new
   inventory) · steps in `docs/catalog-migration.md`
 - Go-live readiness (read-only): `npm run golive:check [-- --url https://…]`
+- COD order fix (Phase 4K-0, once): `npm run fix:cod-orders [-- --apply]` (dry run by default; idempotent)
 - Maintenance sweep: `npm run expire-reservations` (also `POST /api/admin/maintenance/expire-reservations`)
 - Real checkout additionally requires `CHECKOUT_ENABLED=true` (Phase 4 only) and shipping set in `settings/store`.
 - Env: copy `.env.example` → `.env.local`.

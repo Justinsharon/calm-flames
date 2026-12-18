@@ -60,6 +60,15 @@ import { variantDetail } from '../../lib/lineDetail';
 import { SupportEditor } from './SupportEditor';
 import { validateProductDetails } from '../../lib/adminValidation';
 import { Product, OrderRecord } from '../../types';
+import { ADMIN_STATUS_OPTIONS, isAbandoned, orderCounts, paymentLabel, statusLabel, visibleOrders } from '../../lib/orderLabels';
+
+/** Toggle shown above the order and product lists. */
+const ShowToggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label: string }> = ({ checked, onChange, label }) => (
+  <label className="flex items-center gap-1.5 text-xs text-[#79716B] cursor-pointer select-none">
+    <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="accent-[#2A2521]" />
+    {label}
+  </label>
+);
 
 interface AdminDashboardProps {
   isOpen: boolean;
@@ -121,6 +130,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
   const [editError, setEditError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<OrderRecord | null>(null);
+  // Phase 4K-0: abandoned (EXPIRED / FAILED) orders and retired products are hidden unless asked for.
+  const [showAbandoned, setShowAbandoned] = useState(false);
+  const [showRetired, setShowRetired] = useState(false);
 
   const loadAdminData = async () => {
     setLoading(true);
@@ -222,14 +234,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
     );
   }
 
-  // Calculate Overview Metrics
-  const totalRevenue = orders
-    .filter((o) => o.paymentStatus === 'PAID')
-    .reduce((sum, o) => sum + o.total, 0);
-
-  const pendingOrdersCount = orders.filter((o) => o.status === 'PENDING').length;
-  const processingOrdersCount = orders.filter((o) => o.status === 'PROCESSING').length;
-  const lowStockCount = inventory.filter((i) => typeof i.availableQuantity === 'number' && i.availableQuantity <= (i.lowStockThreshold || 10)).length;
+  // Overview metrics from real statuses (src/lib/orderLabels.ts); abandoned orders never count.
+  const counts = orderCounts(orders);
+  const listedOrders = visibleOrders(orders, showAbandoned);
+  const abandonedCount = orders.filter(isAbandoned).length;
+  // "Active" means shown in the store (isActive), nothing else.
+  const activeProducts = products.filter((p) => p.isActive === true);
+  const listedProducts = showRetired ? products : activeProducts;
+  const activeIds = new Set(activeProducts.map((p) => p.id));
+  const lowStockCount = inventory.filter(
+    (i) => activeIds.has(i.productId) && typeof i.availableQuantity === 'number' && i.availableQuantity <= (i.lowStockThreshold || 10)
+  ).length;
+  const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
   const handleUpdateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -357,7 +373,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
               }`}
             >
               <ShoppingCart className="w-4 h-4" />
-              <span>Orders ({orders.length})</span>
+              <span>Orders ({counts.orders})</span>
             </button>
 
             <button
@@ -367,7 +383,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
               }`}
             >
               <Package className="w-4 h-4" />
-              <span>Products ({products.length})</span>
+              <span>Products ({activeProducts.length})</span>
             </button>
 
             <button
@@ -377,7 +393,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
               }`}
             >
               <Warehouse className="w-4 h-4" />
-              <span>Inventory ({inventory.length || products.length})</span>
+              <span>Inventory ({activeProducts.length})</span>
             </button>
 
             <button
@@ -472,15 +488,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="p-5 rounded-2xl bg-white border border-[#E5DCCE] space-y-1 shadow-2xs">
                     <span className="text-[11px] uppercase tracking-wider text-[#79716B] font-semibold">Total Revenue</span>
-                    <p className="text-2xl font-serif font-bold text-[#1F1B18]">₹{totalRevenue}</p>
-                    <span className="text-[10px] text-emerald-700 font-medium">From verified transactions</span>
+                    <p className="text-2xl font-serif font-bold text-[#1F1B18]">{inr(counts.revenue)}</p>
+                    <span className="text-[10px] text-emerald-700 font-medium block">Paid online + COD delivered</span>
+                    <span className="text-[10px] text-[#9E6D47] font-medium">COD to collect: {inr(counts.codToCollect)}</span>
                   </div>
 
                   <div className="p-5 rounded-2xl bg-white border border-[#E5DCCE] space-y-1 shadow-2xs">
                     <span className="text-[11px] uppercase tracking-wider text-[#79716B] font-semibold">Total Orders</span>
-                    <p className="text-2xl font-serif font-bold text-[#1F1B18]">{orders.length}</p>
+                    <p className="text-2xl font-serif font-bold text-[#1F1B18]">{counts.orders}</p>
                     <span className="text-[10px] text-[#9E6D47]">
-                      {processingOrdersCount} processing · {pendingOrdersCount} pending
+                      {counts.toPack} to pack · {counts.awaitingPayment} awaiting payment · {counts.inTransit} in transit
                     </span>
                   </div>
 
@@ -493,9 +510,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                   <div className="p-5 rounded-2xl bg-white border border-[#E5DCCE] space-y-1 shadow-2xs">
                     <span className="text-[11px] uppercase tracking-wider text-[#79716B] font-semibold">Active Products</span>
                     <p className="text-2xl font-serif font-bold text-[#1F1B18]">
-                      {products.filter((p) => p.inStock).length} / {products.length}
+                      {activeProducts.filter((p) => p.inStock).length} / {activeProducts.length}
                     </p>
-                    <span className="text-[10px] text-[#79716B]">In catalog</span>
+                    <span className="text-[10px] text-[#79716B]">In stock / shown in the store</span>
                   </div>
                 </div>
 
@@ -510,23 +527,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                           <th className="py-3 px-4">Customer</th>
                           <th className="py-3 px-4">Amount</th>
                           <th className="py-3 px-4">Payment</th>
-                          <th className="py-3 px-4">Fulfillment</th>
+                          <th className="py-3 px-4">Status</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#E5DCCE]">
-                        {orders.slice(0, 5).map((ord) => (
+                        {visibleOrders(orders, false).slice(0, 5).map((ord) => (
                           <tr key={ord.orderId} className="hover:bg-[#FAF7F2] transition-colors">
                             <td className="py-3 px-4 font-mono font-bold text-[#1F1B18]">{ord.orderId}</td>
                             <td className="py-3 px-4 text-[#4A2F22]">{ord.customer.fullName}</td>
                             <td className="py-3 px-4 font-bold text-[#1F1B18] font-sans">₹{ord.total}</td>
                             <td className="py-3 px-4">
                               <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700">
-                                {ord.paymentStatus}
+                                {paymentLabel(ord)}
                               </span>
                             </td>
                             <td className="py-3 px-4">
                               <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-stone-100 text-stone-800">
-                                {ord.status}
+                                {statusLabel(ord.status)}
                               </span>
                             </td>
                           </tr>
@@ -543,7 +560,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
                   <h4 className="text-sm font-serif font-bold text-[#1F1B18]">All Customer Orders</h4>
-                  <span className="text-xs text-[#79716B]">Live database records</span>
+                  <ShowToggle checked={showAbandoned} onChange={setShowAbandoned} label={`Show abandoned (${abandonedCount})`} />
                 </div>
 
                 <div className="bg-white rounded-2xl border border-[#E5DCCE] overflow-hidden">
@@ -554,12 +571,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                         <th className="py-3 px-4">Date</th>
                         <th className="py-3 px-4">Customer</th>
                         <th className="py-3 px-4">Total</th>
+                        <th className="py-3 px-4">Payment</th>
                         <th className="py-3 px-4">Status</th>
                         <th className="py-3 px-4 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E5DCCE]">
-                      {orders.map((ord) => (
+                      {listedOrders.map((ord) => (
                         <tr key={ord.orderId} className="hover:bg-[#FAF7F2] transition-colors">
                           <td className="py-3 px-4 font-mono font-bold text-[#1F1B18]">{ord.orderId}</td>
                           <td className="py-3 px-4 text-[#79716B]">{ord.date}</td>
@@ -568,20 +586,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                             <p className="text-[10px] text-[#79716B]">{ord.customer.city}, {ord.customer.pincode}</p>
                           </td>
                           <td className="py-3 px-4 font-bold text-[#1F1B18] font-sans">₹{ord.total}</td>
+                          <td className="py-3 px-4 text-[11px] text-[#4A2F22]">{paymentLabel(ord)}</td>
                           <td className="py-3 px-4">
                             <select
                               value={ord.status}
                               onChange={(e) => handleUpdateOrderStatus(ord.orderId, e.target.value as any)}
                               className="px-2 py-1 text-[11px] rounded-lg border border-[#DBC4A9] bg-[#FAF7F2] text-[#1F1B18]"
                             >
-                              {!['CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'].includes(ord.status) && (
-                                <option value={ord.status} disabled>{ord.status}</option>
+                              {!(ADMIN_STATUS_OPTIONS as readonly string[]).includes(ord.status) && (
+                                <option value={ord.status} disabled>{statusLabel(ord.status)}</option>
                               )}
-                              <option value="CONFIRMED">CONFIRMED</option>
-                              <option value="PROCESSING">PROCESSING</option>
-                              <option value="SHIPPED">SHIPPED</option>
-                              <option value="DELIVERED">DELIVERED</option>
-                              <option value="CANCELLED">CANCELLED</option>
+                              {ADMIN_STATUS_OPTIONS.map((s) => (
+                                <option key={s} value={s}>{statusLabel(s)}</option>
+                              ))}
                             </select>
                           </td>
                           <td className="py-3 px-4 text-right">
@@ -609,7 +626,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                       <button onClick={() => setSelectedOrder(null)} className="text-xs text-stone-500">Close</button>
                     </div>
                     <p className="text-[11px] text-[#79716B]">
-                      {selectedOrder.paymentMethod === 'cod' ? 'Cash on delivery' : 'Online'} · payment {selectedOrder.paymentStatus} · status {selectedOrder.status}
+                      {selectedOrder.paymentMethod === 'cod' ? 'Cash on delivery' : 'Online'} · {paymentLabel(selectedOrder)} · {statusLabel(selectedOrder.status)}
                     </p>
                     {(selectedOrder.lines || (selectedOrder.items as any[]).map((i: any) => ({ kind: 'product', productName: i.product?.name || i.productId, quantity: i.quantity, totalPrice: i.product ? i.product.price * i.quantity : undefined }))).map((l: any, idx: number) => (
                       <div key={idx} className="flex justify-between gap-4 text-xs text-[#65412E]">
@@ -675,11 +692,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
                   <h4 className="text-sm font-serif font-bold text-[#1F1B18]">Product Catalog</h4>
-                  <span className="text-xs text-[#79716B]">Edit pricing, stock, & active status</span>
+                  <ShowToggle checked={showRetired} onChange={setShowRetired} label={`Show retired (${products.length - activeProducts.length})`} />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {products.map((prod) => (
+                  {listedProducts.map((prod) => (
                     <div
                       key={prod.id}
                       className="p-4 rounded-2xl bg-white border border-[#E5DCCE] flex gap-4 items-start shadow-2xs"
@@ -846,7 +863,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
                   <h4 className="text-sm font-serif font-bold text-[#1F1B18]">Inventory & Stock Control</h4>
-                  <span className="text-xs text-[#79716B]">Live available quantity management</span>
+                  <ShowToggle checked={showRetired} onChange={setShowRetired} label={`Show retired (${products.length - activeProducts.length})`} />
                 </div>
 
                 <div className="bg-white rounded-2xl border border-[#E5DCCE] overflow-hidden">
@@ -861,7 +878,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E5DCCE]">
-                      {products.map((p) => {
+                      {listedProducts.map((p) => {
                         const invRecord = inventory.find((i) => i.productId === p.id);
                         const currentStock = typeof invRecord?.availableQuantity === 'number' ? invRecord.availableQuantity : (p.inStock ? 1 : 0);
 

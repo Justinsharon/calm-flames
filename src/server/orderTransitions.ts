@@ -40,6 +40,11 @@ export async function confirmOrderPaymentFromVerify(args: {
     }
     const order = orderSnap.data();
 
+    // Phase 4K-0: cash-on-delivery orders take no online payment.
+    if (order.paymentMethod === 'cod') {
+      return { kind: 'rejected', httpStatus: 409, status: 'FAILED', error: 'Cash-on-delivery order; it takes no online payment.' };
+    }
+
     if (order.paymentStatus === 'PAID' || order.status === 'CONFIRMED') {
       return { kind: 'already_paid', order };
     }

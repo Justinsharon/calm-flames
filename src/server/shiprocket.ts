@@ -579,6 +579,11 @@ export async function applyParcelEvent(p: any, mailer: Mailer | null = getMailer
       }
       const next = nextOrderStatus(String(o.status || ''), stage);
       if (next) updates.status = next;
+      // Phase 4K-0: the courier collects cash on delivery, so a delivered COD parcel is paid.
+      if (next === 'DELIVERED' && o.paymentMethod === 'cod' && o.paymentStatus !== 'COD_COLLECTED') {
+        updates.paymentStatus = 'COD_COLLECTED';
+        updates.codCollectedAt = now;
+      }
       if (stage !== 'OTHER') updates.fulfillmentStatus = stage;
       tx.update(ref, updates);
     });

@@ -32,7 +32,10 @@ export type PaymentStatus =
   | 'PAID'
   | 'FAILED'
   | 'REFUNDED'
-  | 'PARTIALLY_REFUNDED';
+  | 'PARTIALLY_REFUNDED'
+  /** Phase 4K-0: cash on delivery, not collected yet / collected by the courier. */
+  | 'COD_DUE'
+  | 'COD_COLLECTED';
 
 export type ReservationStatus = 'RESERVED' | 'CONSUMED' | 'RELEASED';
 

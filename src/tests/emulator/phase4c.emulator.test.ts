@@ -113,8 +113,9 @@ describe('box orders reserve every candle inside', () => {
     expect(o!.lines[0]).toMatchObject({ kind: 'box', boxSize: 3, boxPrice: 450, ribbon: 'Gold', message: 'Happy Diwali', addOns: [{ name: 'Matchbox', price: 99 }] });
     expect(o!.subtotal).toBe(450 + 99 + 650);
     expect(o!.giftMessage).toBe('With love');
-    expect(await inv('laddoo')).toMatchObject({ availableQuantity: 3, reservedQuantity: 2 });
-    expect(await inv('modak')).toMatchObject({ availableQuantity: 3, reservedQuantity: 2 });
+    // Phase 4K-0: a COD order commits its stock at once (reserved → consumed).
+    expect(await inv('laddoo')).toMatchObject({ availableQuantity: 3, reservedQuantity: 0 });
+    expect(await inv('modak')).toMatchObject({ availableQuantity: 3, reservedQuantity: 0 });
     const r = await getData('inventoryReservations', o!.reservationId);
     expect(r!.items).toEqual(expect.arrayContaining([{ productId: 'laddoo', quantity: 2 }, { productId: 'modak', quantity: 2 }]));
   });

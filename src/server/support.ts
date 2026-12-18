@@ -11,6 +11,7 @@ import { getAdminDb, getAdminBucket } from './firestoreAdmin';
 import { normalizePhone, isValidEmail } from '../lib/checkoutForm';
 import { getMailer } from './mailer';
 import { type TrackingEvent, trackAwb } from './shiprocket';
+import { isAbandoned } from '../lib/orderLabels';
 
 export async function lookupOrder(orderNumber: unknown, phone: unknown) {
   if (typeof orderNumber !== 'string' || typeof phone !== 'string') return null;
@@ -20,6 +21,9 @@ export async function lookupOrder(orderNumber: unknown, phone: unknown) {
   const snap = await getAdminDb().collection('orders').doc(num).get();
   const o = snap.data();
   if (!o || normalizePhone(String(o.customer?.phone || '')) !== ph) return null;
+  // Phase 4K-0: orders that never completed (payment not received / failed) are not shown;
+  // the answer is the same as for an unknown order.
+  if (isAbandoned(o)) return null;
   const tracking = typeof o.trackingUrl === 'string' && /^https:\/\/[^\s]+$/.test(o.trackingUrl) ? o.trackingUrl : null;
   // Phase 4I: courier events from the parcel-status webhook; else ask Shiprocket by AWB.
   let events: TrackingEvent[] = Array.isArray(o.trackingEvents) ? o.trackingEvents.slice(-30) : [];
@@ -28,6 +32,7 @@ export async function lookupOrder(orderNumber: unknown, phone: unknown) {
     orderNumber: num,
     status: String(o.status || 'PENDING'),
     paymentStatus: String(o.paymentStatus || ''),
+    paymentMethod: o.paymentMethod === 'cod' ? 'cod' : 'razorpay',
     trackingUrl: tracking,
     placedAt: o.createdAt || null,
     courier: typeof o.shiprocket?.courier === 'string' && o.shiprocket.courier ? o.shiprocket.courier : null,

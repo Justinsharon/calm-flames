@@ -71,9 +71,9 @@ describe('flat box price through the real routes', () => {
     expect(o!.subtotal).toBe(1250);
     expect(o!.lines[0]).toMatchObject({ kind: 'box', boxSize: 5, boxPrice: 1250, unitPrice: 1250, totalPrice: 1250, ribbon: 'Blush' });
     expect(o!.lines[0].contents[0]).toEqual({ productId: 'pillar', productName: 'pillar', variantId: 'pillar-s-ivory', size: 'Small', option: 'Ivory', fragrance: 'Vanilla' });
-    // every candle inside is still reserved
-    expect(await getData('inventory', 'pillar')).toMatchObject({ availableQuantity: 18, reservedQuantity: 2 });
-    expect(await getData('inventory', 'shell')).toMatchObject({ availableQuantity: 17, reservedQuantity: 3 });
+    // every candle inside is taken from stock (Phase 4K-0: COD commits at once)
+    expect(await getData('inventory', 'pillar')).toMatchObject({ availableQuantity: 18, reservedQuantity: 0 });
+    expect(await getData('inventory', 'shell')).toMatchObject({ availableQuantity: 17, reservedQuantity: 0 });
   });
 
   it.each([
