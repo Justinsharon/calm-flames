@@ -212,7 +212,10 @@ app.get('/api/checkout/readiness', async (_req: Request, res: Response) => {
 
   const hasPaymentCredentials = Boolean(razorpayKeyId && razorpayKeySecret);
   const hasWebhookSecret = Boolean(webhookSecret);
-  const hasPricedCatalogue = pricedProductsCount > 0 && missingPriceCount === 0;
+  // Launch decision: some active products may stay unpriced on purpose ("Price coming soon", e.g. the
+  // bouquets). They can never be bought (the quote refuses unpriced variants), so they must not block
+  // checkout. The gate is: at least one priced product. missingPriceCount is still reported.
+  const hasPricedCatalogue = pricedProductsCount > 0;
   // Explicit owner switch (Phase 4). Prices are now editable live in Firebase, so a fully priced
   // catalogue alone must never turn real checkout on.
   const checkoutSwitchOn = process.env.CHECKOUT_ENABLED === 'true';
