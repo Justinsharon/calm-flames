@@ -14,6 +14,7 @@ interface Form {
   codEnabled: boolean;
   codFee: string;
   codMaxOrder: string;
+  codMinOrder: string;
   boxEnabled: boolean;
   sizes: { count: string; price: string; name: string }[];
   ribbons: string;
@@ -30,6 +31,7 @@ function toForm(s: StoreSettings): Form {
     codEnabled: s.codEnabled === true,
     codFee: str(s.codFee),
     codMaxOrder: str(s.codMaxOrder),
+    codMinOrder: str(s.codMinOrder),
     boxEnabled: Boolean(s.buildABox),
     sizes: (s.buildABox?.sizes || []).map((z) => ({ count: String(z.count), price: String(z.price), name: z.name || '' })),
     ribbons: (s.buildABox?.ribbons || []).join(', '),
@@ -49,6 +51,8 @@ export function settingsFromForm(f: Form): StoreSettings {
   const cm = num(f.codMaxOrder);
   if (cf !== undefined) out.codFee = cf;
   if (cm !== undefined) out.codMaxOrder = cm;
+  const cmin = num(f.codMinOrder);
+  if (cmin !== undefined) out.codMinOrder = cmin;
   if (f.boxEnabled) {
     out.buildABox = {
       sizes: f.sizes.map((z) => ({ count: Number(z.count), price: Number(z.price), ...(z.name.trim() ? { name: z.name.trim() } : {}) })),
@@ -114,6 +118,7 @@ export const StoreSettingsEditor: React.FC<{ onMessage: (m: string) => void }> =
         <div className="grid grid-cols-2 gap-3">
           <div><label className={label}>COD fee (₹)</label><input type="number" min={0} value={form.codFee} onChange={(e) => setForm({ ...form, codFee: e.target.value })} className={input} /></div>
           <div><label className={label}>Max COD order (₹)</label><input type="number" min={0} value={form.codMaxOrder} onChange={(e) => setForm({ ...form, codMaxOrder: e.target.value })} className={input} /></div>
+          <div><label className={label}>Min COD order (₹, goods after discount; empty = none)</label><input type="number" min={0} value={form.codMinOrder} onChange={(e) => setForm({ ...form, codMinOrder: e.target.value })} className={input} /></div>
         </div>
       </section>
 

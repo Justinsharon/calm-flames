@@ -25,6 +25,8 @@ export interface StoreSettings {
   codEnabled?: boolean;
   codFee?: number;
   codMaxOrder?: number;
+  /** Phase 4J: COD only when the goods (after discount) are worth at least this. Unset = no minimum. */
+  codMinOrder?: number;
   buildABox?: BuildABoxSettings;
 }
 
@@ -40,6 +42,7 @@ export function parseStoreSettings(raw: unknown): StoreSettings {
   if (typeof r.codEnabled === 'boolean') out.codEnabled = r.codEnabled;
   if (isMoney(r.codFee)) out.codFee = r.codFee;
   if (isMoney(r.codMaxOrder) && r.codMaxOrder > 0) out.codMaxOrder = r.codMaxOrder;
+  if (isMoney(r.codMinOrder)) out.codMinOrder = r.codMinOrder;
   const b = r.buildABox;
   if (b && typeof b === 'object' && Array.isArray(b.sizes)) {
     const sizes: BoxSize[] = b.sizes
@@ -74,11 +77,13 @@ export function computeShipping(subtotal: number, cfg: ShippingConfig): number {
 export interface CodConfig {
   codFee: number;
   codMaxOrder: number;
+  /** 0 = no minimum. */
+  codMinOrder: number;
 }
 /** COD is available only when explicitly enabled AND its fee and order limit are set. */
 export function getCodConfig(s: StoreSettings | null | undefined): CodConfig | null {
   if (!s || s.codEnabled !== true || !isMoney(s.codFee) || !isMoney(s.codMaxOrder) || s.codMaxOrder <= 0) return null;
-  return { codFee: s.codFee, codMaxOrder: s.codMaxOrder };
+  return { codFee: s.codFee, codMaxOrder: s.codMaxOrder, codMinOrder: isMoney(s.codMinOrder) ? s.codMinOrder : 0 };
 }
 
 export function getBuildABoxConfig(s: StoreSettings | null | undefined): BuildABoxSettings | null {
@@ -87,7 +92,7 @@ export function getBuildABoxConfig(s: StoreSettings | null | undefined): BuildAB
 
 /** Validation for the admin editor (stricter than parsing: reports what is wrong). */
 export function validateStoreSettings(s: StoreSettings): string | null {
-  const money: (keyof StoreSettings)[] = ['freeShippingThreshold', 'shippingFee', 'codFee', 'codMaxOrder'];
+  const money: (keyof StoreSettings)[] = ['freeShippingThreshold', 'shippingFee', 'codFee', 'codMaxOrder', 'codMinOrder'];
   for (const k of money) {
     const v = s[k];
     if (v !== undefined && !isMoney(v)) return `${k} must be a number of 0 or more.`;
@@ -97,6 +102,9 @@ export function validateStoreSettings(s: StoreSettings): string | null {
   }
   if (s.codEnabled && (s.codFee === undefined || !s.codMaxOrder)) {
     return 'To enable cash on delivery, also set the COD fee and a maximum COD order value above 0.';
+  }
+  if (s.codMinOrder !== undefined && s.codMaxOrder !== undefined && s.codMinOrder > s.codMaxOrder) {
+    return 'The minimum COD order cannot be above the maximum.';
   }
   if (s.buildABox) {
     if (!Array.isArray(s.buildABox.sizes) || s.buildABox.sizes.length === 0) return 'Build-a-box needs at least one size.';
