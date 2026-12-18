@@ -438,3 +438,12 @@
 .sf .tabb.on { color: var(--color-ivory); border-bottom-color: var(--color-rose); }
 .sf .order-row { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; padding: 18px 24px; border-radius: 22px; }
 @media (max-width: 640px) { .sf .acct-head { min-height: 420px; padding-bottom: 48px; } .sf .acct-av { width: 64px; height: 64px; font-size: 28px; } .sf .acct-tabs { gap: 24px; } }
+
+/* Home hero (board Main.dc.html): natural-colour photos, no wine tint; Now showing card; scroll cue. */
+.sf .home-hero .hero-media::after { display: none; }
+.sf .home-hero-slide { position: absolute; inset: 0; transition: opacity 1.4s ease; }
+.sf .home-hero-slide picture, .sf .home-hero-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sf .home-hero-card { position: absolute; z-index: 12; right: 72px; top: 130px; width: 330px; padding: 20px 22px; background: rgba(30,11,15,.35); }
+.sf .home-hero-scroll { position: absolute; z-index: 12; right: 72px; top: 52%; display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: #EBD3CB; writing-mode: vertical-rl; }
+.sf .home-hero-scroll > span { position: relative; width: 1px; height: 64px; background: rgba(244,237,231,.25); overflow: hidden; }
+@media (max-width: 960px) { .sf .home-hero-card, .sf .home-hero-scroll { display: none; } }
