@@ -10,6 +10,7 @@ const STATUS: Record<string, string> = {
   PROCESSING: 'Being hand-packed',
   SHIPPED: 'Shipped',
   DELIVERED: 'Delivered',
+  RETURNING: 'Returning to our studio',
   CANCELLED: 'Cancelled',
   EXPIRED: 'Not completed (payment not received)',
   FAILED: 'Not completed',
@@ -21,7 +22,7 @@ export const TrackOrder: React.FC = () => {
   const [num, setNum] = useState('');
   const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
-  const [res, setRes] = useState<{ status: string; trackingUrl: string | null; orderNumber: string } | null>(null);
+  const [res, setRes] = useState<{ status: string; trackingUrl: string | null; orderNumber: string; courier?: string | null; trackingEvents?: { at: string; status: string; location: string }[] } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   return (
     <div className="hud" style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(28px, 5vw, 56px)', padding: 'clamp(24px, 5vw, 52px)', background: 'rgba(92,22,34,.3)' }}>
@@ -62,6 +63,16 @@ export const TrackOrder: React.FC = () => {
             <p className="serif" style={{ margin: 0, fontSize: 28 }}>
               {res.orderNumber} · <span style={{ color: 'var(--color-rose)' }}>{STATUS[res.status] || res.status}</span>
             </p>
+            {!!res.trackingEvents?.length && (
+              <ol aria-label="Parcel updates" style={{ listStyle: 'none', margin: 0, padding: 0, textAlign: 'left', fontSize: 13, display: 'flex', flexDirection: 'column', gap: 6, maxWidth: '100%' }}>
+                {res.trackingEvents.slice(-5).reverse().map((e, i) => (
+                  <li key={i}>
+                    <span style={{ fontWeight: i === 0 ? 700 : 400 }}>{e.status}</span>
+                    <span className="muted">{[e.location, e.at].filter(Boolean).length ? ` · ${[e.location, e.at].filter(Boolean).join(' · ')}` : ''}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
             {res.trackingUrl ? (
               <a href={res.trackingUrl} target="_blank" rel="noopener noreferrer" className="btn btn-out">Track parcel</a>
             ) : (

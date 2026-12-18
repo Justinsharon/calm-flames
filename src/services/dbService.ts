@@ -180,3 +180,30 @@ export async function updateOrderStatus(
   }
 }
 
+
+// Phase 4I: Shiprocket admin actions (server holds the Shiprocket credentials).
+async function adminPost(path: string, body: unknown = {}): Promise<any> {
+  const token = await auth.currentUser?.getIdToken();
+  if (!token) throw new Error('Please sign in again.');
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(body)
+  });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.error || 'Request failed.');
+  return d;
+}
+export const shipOrderNow = (orderId: string, pickupLocation?: string) =>
+  adminPost(`/api/admin/orders/${encodeURIComponent(orderId)}/ship`, pickupLocation ? { pickupLocation } : {});
+export const switchOrderPickup = (orderId: string, pickupLocation: string) =>
+  adminPost(`/api/admin/orders/${encodeURIComponent(orderId)}/pickup`, { pickupLocation });
+export const cancelShipment = (orderId: string) => adminPost(`/api/admin/orders/${encodeURIComponent(orderId)}/ship-cancel`);
+export async function listPickupLocations(): Promise<{ configured: boolean; locations: { id: string; nickname: string; pincode: string; spoc: string; active: boolean }[] }> {
+  const token = await auth.currentUser?.getIdToken();
+  if (!token) throw new Error('Please sign in again.');
+  const res = await fetch('/api/admin/shipping/locations', { headers: { Authorization: `Bearer ${token}` } });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.error || 'Could not load pickup locations.');
+  return d;
+}

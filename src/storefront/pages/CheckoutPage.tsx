@@ -1,3 +1,4 @@
+import { DeliveryEstimateLine } from '../components/DeliveryEstimate';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useCart, type CartQuote } from '../../context/CartContext';
@@ -321,7 +322,10 @@ export const CheckoutPage: React.FC = () => {
           <fieldset className="co-fields">
             <legend className="micro">02 · Delivery address</legend>
             <Field id="addressLine1" label="House, street and area" autoComplete="address-line1" wide value={form.addressLine1} error={show('addressLine1')} onChange={set('addressLine1')} onBlur={blur('addressLine1')} />
-            <Field id="pincode" label="Pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={form.pincode} error={show('pincode')} onChange={set('pincode')} onBlur={blur('pincode')} />
+            <div>
+              <Field id="pincode" label="Pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={form.pincode} error={show('pincode')} onChange={set('pincode')} onBlur={blur('pincode')} />
+              <DeliveryEstimateLine pincode={form.pincode} cod={method === 'cod'} />
+            </div>
             <Field id="city" label="City" autoComplete="address-level2" value={form.city} error={show('city')} onChange={set('city')} onBlur={blur('city')} />
             <label className="lab" htmlFor="co-state">
               State
