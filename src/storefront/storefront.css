@@ -249,14 +249,17 @@
 .sf .stage { position: relative; display: flex; align-items: center; justify-content: center; min-height: min(78vh, 720px); }
 .sf .stage .glow { position: absolute; width: 60%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255,190,140,.22), rgba(255,190,140,0) 65%); pointer-events: none; }
 .sf .stage .ghost { position: absolute; top: 8%; left: 0; right: 0; text-align: center; font-family: var(--font-serif); font-size: clamp(120px, 20vw, 300px); line-height: 1; color: rgba(235,201,191,.07); -webkit-text-stroke: 1px rgba(235,201,191,.18); pointer-events: none; white-space: nowrap; overflow: hidden; user-select: none; }
-.sf .stage .cut { position: relative; width: min(78%, 520px); max-height: 70vh; object-fit: contain; animation: float6 6s ease-in-out infinite; filter: drop-shadow(0 30px 40px rgba(0,0,0,.45)); }
+.sf .stage .cutbox { position: relative; width: min(78%, 520px); display: flex; justify-content: center; }
+.sf .stage .cutbox .callout { transform: translateY(-50%); z-index: 2; }
+.sf .stage .cut { position: relative; width: 100%; max-height: 70vh; object-fit: contain; animation: float6 6s ease-in-out infinite; filter: drop-shadow(0 30px 40px rgba(0,0,0,.45)); }
 .sf .stage .contact { position: absolute; bottom: 9%; width: 46%; height: 26px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,.55), rgba(0,0,0,0) 70%); }
 @keyframes float6 { 0%, 100% { transform: translateY(-8px); } 50% { transform: translateY(8px); } }
 .sf .callout { position: absolute; display: flex; align-items: center; gap: 0; pointer-events: none; }
 .sf .callout .dot { width: 6px; height: 6px; border-radius: 3px; background: var(--color-rose); position: relative; flex: none; }
 .sf .callout .dot::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid var(--color-rose); animation: pulse 2.4s ease-out infinite; }
 @keyframes pulse { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
-.sf .callout .lead { width: 64px; height: 1px; background: rgba(235,201,191,.5); }
+.sf .callout .lead { width: 90px; height: 1px; background: linear-gradient(90deg, rgba(235,201,191,.8), rgba(235,201,191,.25)); }
+.sf .callout.left .lead { background: linear-gradient(270deg, rgba(235,201,191,.8), rgba(235,201,191,.25)); }
 .sf .callout .tag { padding: 10px 14px; border-radius: 14px; background: rgba(30,11,15,.55); border: 1px solid rgba(244,237,231,.16); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 14px; color: var(--color-ivory); line-height: 1.3; }
 .sf .callout.left { flex-direction: row-reverse; }
 .sf .callout .tag .micro { margin: 0 0 4px; font-size: 10px; }
