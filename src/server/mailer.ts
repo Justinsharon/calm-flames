@@ -67,7 +67,7 @@ export function confirmationEmail(o: any): MailMessage {
 }
 
 export type SendResult = 'sent' | 'skipped' | 'duplicate' | 'failed';
-type OnceField = 'confirmationEmail' | 'orderAlertEmail' | 'shippedEmail';
+type OnceField = 'confirmationEmail' | 'orderAlertEmail' | 'shippedEmail' | 'deliveredEmail';
 
 /**
  * Send at most one email of a kind per order: the order's `field` is claimed in a transaction
@@ -158,3 +158,16 @@ export function shippedEmail(o: any): MailMessage | null {
   return { to: String(o.customer?.email || ''), subject: `Your Calm Flame order ${o.orderNumber} has shipped`, text, html };
 }
 export const sendShippedEmail = (orderNumber: string, mailer: Mailer | null = getMailer()) => sendOnce(orderNumber, 'shippedEmail', shippedEmail, mailer);
+
+/** "Your order has been delivered": once, on the courier's first delivered event (Phase 4I). */
+export function deliveredEmail(o: any): MailMessage | null {
+  if (!o?.orderNumber) return null;
+  const first = String(o.customer?.fullName || '').trim().split(/\s+/)[0] || 'there';
+  const text = [`Hello ${first},`, '', `Your order ${o.orderNumber} has been delivered. We hope it brings you a calm evening.`, '', 'If anything arrived damaged, reply to this email or use Help & Support on our site.', 'The Calm Flame'].join('\n');
+  const html = `<div style="font-family:Georgia,serif;color:#3A2226;max-width:560px">
+<p style="font-size:20px">Hello ${esc(first)},</p>
+<p>Your order <strong>${esc(String(o.orderNumber))}</strong> has been delivered. We hope it brings you a calm evening.</p>
+<p>If anything arrived damaged, reply to this email or use Help &amp; Support on our site.<br>The Calm Flame</p></div>`;
+  return { to: String(o.customer?.email || ''), subject: `Your Calm Flame order ${o.orderNumber} has been delivered`, text, html };
+}
+export const sendDeliveredEmail = (orderNumber: string, mailer: Mailer | null = getMailer()) => sendOnce(orderNumber, 'deliveredEmail', deliveredEmail, mailer);
