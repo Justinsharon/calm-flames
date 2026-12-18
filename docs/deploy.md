@@ -111,7 +111,7 @@ for s in RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET GEMINI_API_
   if gcloud secrets describe "$s" >/dev/null 2>&1; then SECRETS="${SECRETS:+$SECRETS,}$s=$s:latest"; fi
 done
 echo "Mounting: ${SECRETS:-none}"
-gcloud run deploy "$SERVICE" --source . --region "$REGION" --service-account "$SA" --allow-unauthenticated --set-env-vars NODE_ENV=production --memory 512Mi --min-instances 0 --max-instances 3 ${SECRETS:+--set-secrets "$SECRETS"}
+gcloud run deploy "$SERVICE" --source . --region "$REGION" --service-account "$SA" --allow-unauthenticated --update-env-vars NODE_ENV=production --memory 512Mi --min-instances 0 --max-instances 3 ${SECRETS:+--set-secrets "$SECRETS"}
 ```
 
 (If you later delete a secret, redeploy with `--clear-secrets` added once, then run the block again.)
@@ -548,6 +548,10 @@ npm run images:backfill -- --apply
 ```
 
 Both are safe to run again; a second run reports nothing to do.
+
+**Cloud CDN (Phase 4K-3):** the full setup — a separate public bucket for the copies
+(`IMAGE_BUCKET`), the load balancer, `img.thecalmflames.com` and `IMAGE_CDN_BASE` — is in
+[`docs/cdn.md`](cdn.md).
 
 **Optional CDN:** set `IMAGE_CDN_BASE` on the service (for example a Cloud CDN load balancer in
 front of the bucket) and photo sizes are loaded from `<IMAGE_CDN_BASE>/products/<id>/v/<hash>/<w>.<ext>`.
