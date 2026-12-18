@@ -21,6 +21,16 @@ import { priceCart, computeTotals, productIdsOf } from './src/server/quote';
 import { loadCoupon } from './src/server/couponService';
 import { newViewToken, hashViewToken, getOrderForViewer } from './src/server/orderView';
 import { afterOrderPlaced } from './src/server/purchases';
+import {
+  applyParcelEvent,
+  cancelShiprocketOrder,
+  checkServiceability,
+  defaultDeps as shiprocketDeps,
+  getLocations as getShipLocations,
+  shipOrder,
+  switchPickup,
+  tokenMatches
+} from './src/server/shiprocket';
 import { setTrackingAndNotify } from './src/server/orderAdmin';
 import { normalizeLines } from './src/lib/cartLines';
 import { validateCustomer, cleanCustomer } from './src/lib/checkoutForm';
@@ -2024,6 +2034,108 @@ app.post('/api/gift-guide', limits.giftGuide, async (req: Request, res: Response
     return res.status(503).json(CATALOG_UNAVAILABLE);
   }
   return res.json(await suggestGifts(message, catalog));
+});
+
+// ---------------------------------------------------------------- Phase 4I: Shiprocket
+/** Admin ID token → uid, or an HTTP error already sent. */
+async function requireAdmin(req: Request, res: Response): Promise<string | null> {
+  const authz = String(req.headers.authorization || '');
+  if (!authz.startsWith('Bearer ')) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return null;
+  }
+  try {
+    const uid = (await getAdminAuth(getAdminApp()).verifyIdToken(authz.slice(7))).uid;
+    const profile = await getAdminDb().collection('customers').doc(uid).get();
+    if (profile.data()?.role !== 'admin') {
+      res.status(403).json({ error: 'Admin role required.' });
+      return null;
+    }
+    return uid;
+  } catch {
+    res.status(401).json({ error: 'Invalid or expired sign-in token.' });
+    return null;
+  }
+}
+
+const ORDER_NO = /^TCF-\d{6}$/;
+const shippingLimit = rateLimit({ name: 'shippingEstimate', windowMs: 60_000, max: 20 });
+
+/** Whether delivery estimates are switched on (Shiprocket connected). No secrets, no network. */
+app.get('/api/shipping/status', (_req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({ configured: !!shiprocketDeps() });
+});
+
+/** Cart/checkout pincode box: "Delivers by <date>" and whether COD is possible. */
+app.post('/api/shipping/estimate', shippingLimit, async (req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const pincode = String(req.body?.pincode || '').trim();
+  if (!/^[1-9]\d{5}$/.test(pincode)) return res.status(400).json({ error: 'Enter a 6-digit pincode.' });
+  const deps = shiprocketDeps();
+  if (!deps) return res.json({ configured: false });
+  const grams = Number(req.body?.weightGrams);
+  const weightKg = Number.isFinite(grams) && grams > 0 ? Math.min(30, Math.max(0.1, (grams + 150) / 1000)) : 0.5;
+  try {
+    const est = await checkServiceability(deps, await getShipLocations(), pincode, Math.round(weightKg * 100) / 100, req.body?.cod === true);
+    return res.json({ configured: true, ...est });
+  } catch (e: any) {
+    console.error('Shipping estimate failed:', e?.message || e);
+    return res.status(503).json({ error: 'Delivery estimate is unavailable right now.' });
+  }
+});
+
+app.post('/api/admin/orders/:orderNumber/ship', async (req: Request, res: Response) => {
+  if (!(await requireAdmin(req, res))) return;
+  if (!ORDER_NO.test(req.params.orderNumber)) return res.status(404).json({ error: 'Order not found.' });
+  try {
+    const pickup = typeof req.body?.pickupLocation === 'string' ? req.body.pickupLocation : null;
+    const r = await shipOrder(req.params.orderNumber, shiprocketDeps(), pickup);
+    return r.ok ? res.json(r) : res.status(r.status).json({ error: r.error });
+  } catch (e: any) {
+    console.error('Ship error:', e?.message || e);
+    return res.status(502).json({ error: String(e?.message || 'Shiprocket request failed.').slice(0, 300) });
+  }
+});
+
+app.post('/api/admin/orders/:orderNumber/pickup', async (req: Request, res: Response) => {
+  if (!(await requireAdmin(req, res))) return;
+  if (!ORDER_NO.test(req.params.orderNumber)) return res.status(404).json({ error: 'Order not found.' });
+  try {
+    const r = await switchPickup(req.params.orderNumber, String(req.body?.pickupLocation || ''), shiprocketDeps());
+    return r.ok ? res.json(r) : res.status(r.status).json({ error: r.error });
+  } catch (e: any) {
+    return res.status(502).json({ error: String(e?.message || 'Shiprocket request failed.').slice(0, 300) });
+  }
+});
+
+app.post('/api/admin/orders/:orderNumber/ship-cancel', async (req: Request, res: Response) => {
+  if (!(await requireAdmin(req, res))) return;
+  if (!ORDER_NO.test(req.params.orderNumber)) return res.status(404).json({ error: 'Order not found.' });
+  try {
+    const r = await cancelShiprocketOrder(req.params.orderNumber, shiprocketDeps());
+    return r.ok ? res.json(r) : res.status(r.status).json({ error: r.error });
+  } catch (e: any) {
+    return res.status(502).json({ error: String(e?.message || 'Shiprocket request failed.').slice(0, 300) });
+  }
+});
+
+/** Admin: active/inactive pickup locations for the order page's location picker. */
+app.get('/api/admin/shipping/locations', async (req: Request, res: Response) => {
+  if (!(await requireAdmin(req, res))) return;
+  return res.json({ configured: !!shiprocketDeps(), locations: await getShipLocations() });
+});
+
+/**
+ * Courier status webhook (the URL must not contain "shiprocket", "sr" or "kr"). The x-api-key
+ * header must equal SHIPROCKET_WEBHOOK_TOKEN (constant-time). Always answers 200 so the panel
+ * does not disable the hook; a bad token changes nothing.
+ */
+app.post('/api/hooks/parcel-status', async (req: Request, res: Response) => {
+  const expected = process.env.SHIPROCKET_WEBHOOK_TOKEN || null;
+  if (!tokenMatches(req.headers['x-api-key'], expected)) return res.status(200).json({ ok: true });
+  const r = await applyParcelEvent(req.body || {});
+  return res.status(200).json({ ok: true, applied: r.applied });
 });
 
 /**

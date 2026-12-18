@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ShiprocketPanel } from './ShiprocketPanel';
 import {
   X,
   LayoutDashboard,
@@ -629,6 +630,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     <p className="text-xs text-[#65412E]">
                       Ship to {selectedOrder.customer.fullName}, {(selectedOrder.customer as any).addressLine1}, {selectedOrder.customer.city}, {selectedOrder.customer.state} {selectedOrder.customer.pincode} · {selectedOrder.customer.phone}
                     </p>
+                    <ShiprocketPanel
+                      order={selectedOrder}
+                      onChange={(msg) => {
+                        setFeedback(msg);
+                        loadAdminData();
+                        setSelectedOrder(null);
+                      }}
+                    />
                     <form
                       className="flex flex-wrap gap-2 items-end pt-2"
                       onSubmit={async (e) => {

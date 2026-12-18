@@ -221,6 +221,10 @@ SECRETS=""
 for s in RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET GEMINI_API_KEY MAINTENANCE_SECRET RESEND_API_KEY; do
   if gcloud secrets describe "${s}_PROD" >/dev/null 2>&1; then SECRETS="${SECRETS:+$SECRETS,}$s=${s}_PROD:latest"; fi
 done
+# Shiprocket (§6.7): production only, secret names without _PROD. Never mount these on staging.
+for s in SHIPROCKET_EMAIL SHIPROCKET_PASSWORD SHIPROCKET_WEBHOOK_TOKEN; do
+  if gcloud secrets describe "$s" >/dev/null 2>&1; then SECRETS="${SECRETS:+$SECRETS,}$s=$s:latest"; fi
+done
 echo "Mounting: ${SECRETS:-none}"
 gcloud run deploy "$PROD_SERVICE" --image "$IMAGE" --region "$REGION" --service-account "$SA" --allow-unauthenticated --memory 512Mi --min-instances 1 --max-instances 10 \
   --update-env-vars "NODE_ENV=production,PUBLIC_SITE_URL=$SITE" ${SECRETS:+--set-secrets "$SECRETS"}
@@ -352,6 +356,82 @@ gcloud scheduler jobs update http calm-flames-maintenance-prod --location="$REGI
 
 See `docs/backups.md` (daily Firestore export of the named database to a bucket that deletes
 exports after 30 days).
+
+### 6.7 Shiprocket (production only)
+
+Shiprocket has **no test mode**: every call books real couriers and spends the wallet. So the three
+secrets are mounted on the **production** service only (§6.2 does it), never on staging. Without
+them the site works as before: no delivery estimate box, and the admin saves tracking links by hand.
+
+The owner has already created these in Secret Manager under exactly these names (no `_PROD`
+suffix), readable by the runtime service account:
+
+| Secret | What it is |
+| --- | --- |
+| `SHIPROCKET_EMAIL` | Email of the Shiprocket **API user** (a separate user from the panel login) |
+| `SHIPROCKET_PASSWORD` | That API user's password |
+| `SHIPROCKET_WEBHOOK_TOKEN` | A random token you also paste into the panel's webhook settings |
+
+Check the runtime account can read them (each line should print `roles/secretmanager.secretAccessor`):
+
+```bash
+for s in SHIPROCKET_EMAIL SHIPROCKET_PASSWORD SHIPROCKET_WEBHOOK_TOKEN; do gcloud secrets get-iam-policy "$s" --format=json | grep -c "$SA" | sed "s/^/$s: /"; done
+```
+
+If one is missing the binding:
+
+```bash
+gcloud secrets add-iam-policy-binding SHIPROCKET_WEBHOOK_TOKEN --member="serviceAccount:$SA" --role=roles/secretmanager.secretAccessor
+```
+
+Then run §6.2 again so the service picks them up.
+
+**Pickup locations** (Firestore `locations/`, server-only). Create-only seed: BLR = panel nickname
+`work` (Adde Vishwanathapura, Bengaluru 561203, SPOC Kavitha) **active**; GGN = `home` (Sector 59,
+Gurugram 122098, SPOC Tanisha M Hullur) **inactive** until the CA confirms the Haryana GST
+registration. Every order sends `pickup_location` explicitly, so the panel's PRIMARY flag (on
+`home`) is never used.
+
+```bash
+GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run seed:locations -- --dry-run
+```
+
+```bash
+GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json npm run seed:locations
+```
+
+To turn GGN on later: Firebase console → Firestore → `locations/GGN` → set `active` to `true`.
+
+**Webhook.** In the Shiprocket panel: Settings → API → Webhooks (tracking):
+
+- URL: `https://thecalmflames.com/api/hooks/parcel-status` (Shiprocket rejects URLs containing
+  "shiprocket", "sr" or "kr", so the path is deliberately neutral)
+- Token / `x-api-key`: the value of the `SHIPROCKET_WEBHOOK_TOKEN` secret:
+
+```bash
+gcloud secrets versions access latest --secret=SHIPROCKET_WEBHOOK_TOKEN
+```
+
+The endpoint always answers 200. A wrong token changes nothing. A good one updates the order's
+status (forward only: SHIPPED → DELIVERED), stores the courier events (shown in Help & Support →
+Track order), and sends the "shipped" email once (first in-transit event) and the "delivered"
+email once.
+
+**What happens to an order.** COD orders when placed, and prepaid orders when the Razorpay payment
+is confirmed, are created in Shiprocket once (`/orders/create/adhoc`; a second attempt is a no-op).
+Admin → Orders → open the order → **Ship** assigns an AWB (Shiprocket's recommended courier),
+requests pickup and shows the label and invoice links. Before shipping you can switch the pickup
+location; **Cancel shipment** cancels it in Shiprocket.
+
+**Shipping rules are data, not code.** The owner enters them in Admin → Store settings
+(`settings/store`): free shipping from ₹999 and ₹99 below; COD only above ₹999 with a ₹100 fee.
+Deliveries go wherever a courier serves the pincode (the cart's "Delivers by" check).
+
+**Smoke check after deploy** (expects `{"configured":true}`):
+
+```bash
+curl -s "$PROD_URL/api/shipping/status"; echo
+```
 
 ## What is NOT done here
 

@@ -1,3 +1,4 @@
+import { DeliveryEstimateBox } from '../components/DeliveryEstimate';
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useCart, type CartLine } from '../../context/CartContext';
@@ -174,6 +175,7 @@ export const CartPage: React.FC = () => {
                 {quote && quote.discount > 0 && <p className="sum-row"><span className="muted">Discount ({quote.couponCode})</span><span className="num">−{formatInr(quote.discount)}</span></p>}
                 <p className="sum-row"><span className="muted">Shipping</span><span className="num">{quote ? (quote.shipping === 0 ? 'Free' : formatInr(quote.shipping)) : '…'}</span></p>
                 <p className="sum-row"><span className="muted">GST</span><span>Included</span></p>
+                <DeliveryEstimateBox />
                 {ship && (
                   <div>
                     <span className="bar" aria-hidden="true">
