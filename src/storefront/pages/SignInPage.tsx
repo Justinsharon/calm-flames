@@ -1,11 +1,11 @@
 import React, { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../../context/AuthContext';
-import { HERO_ASSET } from '../../data/siteContent';
 import { useDocumentMeta } from '../hooks/useMotion';
 import { SignInPanel } from '../components/SignInPanel';
 import { Room } from '../components/Room';
 import { safeNext } from '../lib/recentlyViewed';
+import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
 import { PENDING_FAVOURITE_KEY } from '../../context/WishlistContext';
 
 export const SignInPage: React.FC = () => {
@@ -20,7 +20,7 @@ export const SignInPage: React.FC = () => {
   }, [user, loading, next, navigate]);
 
   return (
-    <Room image={HERO_ASSET} eager className="signin-room" label="Sign in">
+    <Room image={BOARD_HEROES.signIn} eager className="signin-room" label="Sign in">
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 50%, rgba(30,11,15,.35), rgba(30,11,15,.85))' }} />
       <div className="wrap" style={{ position: 'relative', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 140, paddingBottom: 80 }}>
         <SignInPanel

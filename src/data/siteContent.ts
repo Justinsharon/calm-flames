@@ -6,4 +6,4 @@
 import { BACKDROPS } from '../storefront/lib/backdrops.generated';
 
 /** The home hero (also the sign-in page backdrop). */
-export const HERO_ASSET = BACKDROPS.lotusUrli;
+export const HERO_ASSET = BACKDROPS.bRosewood;

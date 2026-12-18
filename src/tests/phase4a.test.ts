@@ -104,12 +104,13 @@ describe('settings/store gating', () => {
     expect(getBuildABoxConfig(s)).toBeNull();
   });
 
-  it('shipping needs both values; COD needs enabled + fee + limit; malformed values are dropped', () => {
+  it('shipping needs both values; COD needs enabled + fee (max optional); malformed values are dropped', () => {
     expect(getShippingConfig(parseStoreSettings({ freeShippingThreshold: 1000 }))).toBeNull();
     expect(getShippingConfig(parseStoreSettings({ freeShippingThreshold: 1000, shippingFee: -5 }))).toBeNull();
     const ship = getShippingConfig(parseStoreSettings({ freeShippingThreshold: 1000, shippingFee: 60 }))!;
     expect([computeShipping(0, ship), computeShipping(999, ship), computeShipping(1000, ship)]).toEqual([0, 60, 0]);
-    expect(getCodConfig(parseStoreSettings({ codEnabled: true, codFee: 40 }))).toBeNull();
+    expect(getCodConfig(parseStoreSettings({ codEnabled: true, codFee: 40 }))).toEqual({ codFee: 40, codMaxOrder: null, codMinOrder: 0 });
+    expect(getCodConfig(parseStoreSettings({ codEnabled: true }))).toBeNull();
     expect(getCodConfig(parseStoreSettings({ codEnabled: false, codFee: 40, codMaxOrder: 5000 }))).toBeNull();
     expect(getCodConfig(parseStoreSettings({ codEnabled: true, codFee: 40, codMaxOrder: 5000 }))).toEqual({ codFee: 40, codMaxOrder: 5000, codMinOrder: 0 });
     expect(getBuildABoxConfig(parseStoreSettings({ buildABox: { sizes: [{ count: 3, price: 0 }] } }))).toBeNull();

@@ -17,6 +17,7 @@ import { boxEstimate, boxEligibleProducts, boxEntries, boxLineContents } from '.
 import { shippingMessage } from '../storefront/pages/CartPage';
 import { readViewToken } from '../storefront/pages/ConfirmedPage';
 import type { StoreSettings } from '../lib/storeSettings';
+import { getCodConfig, parseStoreSettings, codLine } from '../lib/storeSettings';
 
 const prod = (id: string, over: Partial<Product> = {}): Product =>
   ({
@@ -115,6 +116,15 @@ describe('computeTotals: shipping, coupons, COD', () => {
     expect(computeTotals(1000, SETTINGS, null, 'cod')).toMatchObject({ ok: true, totals: { codFee: 49, total: 1148, cod: { available: true, fee: 49 } } });
     expect(computeTotals(2990, SETTINGS, null, 'cod')).toMatchObject({ ok: false, error: expect.stringMatching(/up to ₹3000/) });
     expect(computeTotals(2990, SETTINGS, null, 'razorpay')).toMatchObject({ ok: true, totals: { codFee: 0, cod: { available: false } } });
+  });
+  it('COD with no max: any order from the minimum can use COD; the wording has no upper limit', () => {
+    const noMax = { ...SETTINGS, codMaxOrder: undefined, codMinOrder: 1000 };
+    expect(computeTotals(250000, noMax, null, 'cod')).toMatchObject({ ok: true, totals: { codFee: 49, cod: { available: true, fee: 49 } } });
+    expect(computeTotals(999, noMax, null, 'cod')).toMatchObject({ ok: false });
+    const cfg = getCodConfig(parseStoreSettings(noMax))!;
+    expect(cfg.codMaxOrder).toBeNull();
+    expect(codLine(cfg)).toBe('Cash on delivery on orders from ₹1,000 · ₹49 fee');
+    expect(codLine({ ...cfg, codMaxOrder: 3000 })).toContain('up to ₹3,000');
   });
 });
 

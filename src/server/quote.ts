@@ -276,7 +276,7 @@ export interface Totals {
   /** Amount still needed for free shipping (0 = already free). */
   amountToFreeShipping: number;
   freeShippingThreshold: number;
-  cod: { available: boolean; fee?: number; maxOrder?: number; reason?: string };
+  cod: { available: boolean; fee?: number; maxOrder?: number | null; minOrder?: number; reason?: string };
 }
 
 /**
@@ -311,9 +311,9 @@ export function computeTotals(
     ? { available: false, reason: 'Cash on delivery is not available.' }
     : cod.codMinOrder > 0 && goods < cod.codMinOrder
       ? { available: false, fee: cod.codFee, maxOrder: cod.codMaxOrder, reason: `Cash on delivery is available on orders from ₹${cod.codMinOrder}.` }
-      : beforeCod + cod.codFee > cod.codMaxOrder
+      : cod.codMaxOrder !== null && beforeCod + cod.codFee > cod.codMaxOrder
       ? { available: false, fee: cod.codFee, maxOrder: cod.codMaxOrder, reason: `Cash on delivery is available for orders up to ₹${cod.codMaxOrder}.` }
-      : { available: true, fee: cod.codFee, maxOrder: cod.codMaxOrder };
+      : { available: true, fee: cod.codFee, maxOrder: cod.codMaxOrder, minOrder: cod.codMinOrder };
   if (paymentMethod === 'cod' && !codInfo.available) return fail(codInfo.reason!);
   const codFee = paymentMethod === 'cod' ? cod!.codFee : 0;
   return {

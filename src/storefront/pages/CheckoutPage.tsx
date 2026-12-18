@@ -1,3 +1,4 @@
+import { codLine } from '../../lib/storeSettings';
 import { DeliveryEstimateLine } from '../components/DeliveryEstimate';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -11,11 +12,11 @@ import { payWithRazorpay, type RazorpayMethod } from '../lib/razorpay';
 import { Button, ButtonLink } from '../components/ui';
 import { Room } from '../components/Room';
 import { Ticks } from './CartPage';
-import { HERO_ASSET } from '../../data/siteContent';
 import type { ImageSource } from '../lib/backdrops';
 import { useAuth } from '../../context/AuthContext';
 import { variantDetail } from '../../lib/lineDetail';
 import { getAddresses, saveAddress } from '../../services/accountService';
+import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
 import { sizedImage } from '../../lib/imageUrl';
 
 type Pay = RazorpayMethod | 'cod';
@@ -36,7 +37,7 @@ function newAttemptKey(): string {
 
 /** Shown instead of the form while CHECKOUT_ENABLED is off (Phase 4), styled like the board. */
 const OpeningSoon: React.FC<{ image?: ImageSource }> = ({ image }) => (
-  <Room image={image || HERO_ASSET} soft eager label="Checkout">
+  <Room image={BOARD_HEROES.checkout} soft eager label="Checkout">
     <div className="wrap" style={{ paddingTop: 150, paddingBottom: 140, minHeight: '70vh' }}>
       <h1 className="h2x">
         Check<span className="script" style={{ fontSize: '1.15em' }}>out</span>
@@ -192,7 +193,7 @@ export const CheckoutPage: React.FC = () => {
   if (!enabled) return <OpeningSoon image={backdrop} />;
   if (lines.length === 0) {
     return (
-      <Room image={HERO_ASSET} soft eager label="Checkout">
+      <Room image={BOARD_HEROES.checkout} soft eager label="Checkout">
         <div className="wrap" style={{ paddingTop: 150, paddingBottom: 140, minHeight: '70vh' }}>
           <h1 className="h2x">
             Check<span className="script" style={{ fontSize: '1.15em' }}>out</span>
@@ -282,7 +283,7 @@ export const CheckoutPage: React.FC = () => {
       : (l.variant?.option && l.product.optionImages?.[l.variant.option]) || l.variant?.image || l.product.cutoutImage || l.product.image;
 
   return (
-    <Room image={backdrop || HERO_ASSET} soft eager label="Checkout">
+    <Room image={BOARD_HEROES.checkout} soft eager label="Checkout">
       <form
         noValidate
         className="wrap co-grid"
@@ -371,7 +372,7 @@ export const CheckoutPage: React.FC = () => {
                 <button type="button" role="radio" aria-checked={pay === 'cod'} className="hud opt" style={{ borderRadius: 20 }} disabled={codBlocked} onClick={() => setPay('cod')}>
                   <span className="serif" style={{ fontSize: 24 }}>Cash on delivery</span>
                   <span className="muted" style={{ fontSize: 13 }}>
-                    {codBlocked && quote?.cod.reason ? quote.cod.reason : `${formatInr(codCfg!.codFee)} handling fee`}
+                    {codBlocked && quote?.cod.reason ? quote.cod.reason : codLine(codCfg!)}
                   </span>
                 </button>
               )}

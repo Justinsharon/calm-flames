@@ -76,14 +76,25 @@ export function computeShipping(subtotal: number, cfg: ShippingConfig): number {
 
 export interface CodConfig {
   codFee: number;
-  codMaxOrder: number;
+  /** null = no upper limit (owner decision, Phase 4K). */
+  codMaxOrder: number | null;
   /** 0 = no minimum. */
   codMinOrder: number;
 }
 /** COD is available only when explicitly enabled AND its fee and order limit are set. */
 export function getCodConfig(s: StoreSettings | null | undefined): CodConfig | null {
-  if (!s || s.codEnabled !== true || !isMoney(s.codFee) || !isMoney(s.codMaxOrder) || s.codMaxOrder <= 0) return null;
-  return { codFee: s.codFee, codMaxOrder: s.codMaxOrder, codMinOrder: isMoney(s.codMinOrder) ? s.codMinOrder : 0 };
+  if (!s || s.codEnabled !== true || !isMoney(s.codFee)) return null;
+  const max = isMoney(s.codMaxOrder) && s.codMaxOrder > 0 ? s.codMaxOrder : null;
+  return { codFee: s.codFee, codMaxOrder: max, codMinOrder: isMoney(s.codMinOrder) ? s.codMinOrder : 0 };
+}
+
+const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+
+/** Storefront COD line, all numbers from settings: "Cash on delivery on orders from ₹1,000 · ₹100 fee". */
+export function codLine(cod: CodConfig): string {
+  const from = cod.codMinOrder > 0 ? ` on orders from ${rupees(cod.codMinOrder)}` : '';
+  const upTo = cod.codMaxOrder !== null ? `${from ? '' : ' on orders'} up to ${rupees(cod.codMaxOrder)}` : '';
+  return `Cash on delivery${from}${upTo} · ${rupees(cod.codFee)} fee`;
 }
 
 export function getBuildABoxConfig(s: StoreSettings | null | undefined): BuildABoxSettings | null {
@@ -100,8 +111,8 @@ export function validateStoreSettings(s: StoreSettings): string | null {
   if ((s.freeShippingThreshold === undefined) !== (s.shippingFee === undefined)) {
     return 'Set both the free-shipping threshold and the shipping fee (or neither).';
   }
-  if (s.codEnabled && (s.codFee === undefined || !s.codMaxOrder)) {
-    return 'To enable cash on delivery, also set the COD fee and a maximum COD order value above 0.';
+  if (s.codEnabled && s.codFee === undefined) {
+    return 'To enable cash on delivery, also set the COD fee.';
   }
   if (s.codMinOrder !== undefined && s.codMaxOrder !== undefined && s.codMinOrder > s.codMaxOrder) {
     return 'The minimum COD order cannot be above the maximum.';

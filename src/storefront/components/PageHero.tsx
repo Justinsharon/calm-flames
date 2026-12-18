@@ -20,19 +20,23 @@ export const PageHero: React.FC<{
   title: React.ReactNode;
   sub?: string;
   minHeight?: number;
+  /** object-position of the photo (boards: 50% 45%, collection boards 50% 40%). */
+  position?: string;
+  /** Opacity of the board's left-side shade (0.6 or 0.55 by board). */
+  side?: number;
   children?: React.ReactNode;
-}> = ({ image, crumbs, eyebrow, title, sub, minHeight = 520, children }) => {
+}> = ({ image, crumbs, eyebrow, title, sub, minHeight = 520, position = '50% 45%', side = 0.6, children }) => {
   const { ref, pos } = usePointerParallax<HTMLElement>();
   return (
     <section ref={ref} className="hero" style={{ minHeight }}>
       {image ? (
         <div className="hero-media" style={{ transform: `translate3d(${(pos.x * -24).toFixed(1)}px, ${(pos.y * -24).toFixed(1)}px, 0)` }}>
-          <Picture image={image} eager className="drift" />
+          <Picture image={image} eager className="drift" style={{ objectPosition: position }} />
         </div>
       ) : (
         <div className="hero-plain" aria-hidden="true" />
       )}
-      <div className="hero-fade" aria-hidden="true" />
+      <div className="hero-fade" aria-hidden="true" style={{ background: `linear-gradient(180deg, rgba(30,11,15,.35) 0%, rgba(30,11,15,0) 22%, rgba(30,11,15,0) 45%, rgba(30,11,15,.55) 72%, rgba(30,11,15,1) 100%), linear-gradient(90deg, rgba(30,11,15,${side}), rgba(30,11,15,0) 60%)` }} />
       <div className="wrap" style={{ position: 'relative', zIndex: 10, minHeight, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', paddingTop: 120, paddingBottom: 64 }}>
         {crumbs && crumbs.length > 0 && (
           <nav aria-label="Breadcrumb">

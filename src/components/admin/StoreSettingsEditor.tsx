@@ -117,7 +117,7 @@ export const StoreSettingsEditor: React.FC<{ onMessage: (m: string) => void }> =
         <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={form.codEnabled} onChange={(e) => setForm({ ...form, codEnabled: e.target.checked })} />Offer cash on delivery</label>
         <div className="grid grid-cols-2 gap-3">
           <div><label className={label}>COD fee (₹)</label><input type="number" min={0} value={form.codFee} onChange={(e) => setForm({ ...form, codFee: e.target.value })} className={input} /></div>
-          <div><label className={label}>Max COD order (₹)</label><input type="number" min={0} value={form.codMaxOrder} onChange={(e) => setForm({ ...form, codMaxOrder: e.target.value })} className={input} /></div>
+          <div><label className={label}>Max COD order (₹), leave empty for no limit</label><input type="number" min={0} value={form.codMaxOrder} onChange={(e) => setForm({ ...form, codMaxOrder: e.target.value })} className={input} /></div>
           <div><label className={label}>Min COD order (₹, goods after discount; empty = none)</label><input type="number" min={0} value={form.codMinOrder} onChange={(e) => setForm({ ...form, codMinOrder: e.target.value })} className={input} /></div>
         </div>
       </section>

@@ -4,6 +4,7 @@ import { useCatalog } from '../../context/CatalogContext';
 import { useTaxonomy } from '../../context/TaxonomyContext';
 import { useCart } from '../../context/CartContext';
 import { useStoreSettings } from '../../context/StoreSettingsContext';
+import { codLine } from '../../lib/storeSettings';
 import { canAddToCart, findProductBySlug, formatInr, inCollection } from '../../lib/storefront';
 import { hasVerifiedPrice } from '../../lib/productMapping';
 import { paths } from '../../lib/routes';
@@ -191,7 +192,7 @@ export const ProductPage: React.FC = () => {
             {buildABox && Boolean(p.boxSize) && (
               <Link to={paths.buildBox()} className="btn btn-out" style={{ width: '100%', marginTop: 14 }}>Add it to Build your own box</Link>
             )}
-            {cod && <p style={{ margin: '14px 0 0', fontSize: 13, color: 'var(--color-taupe)' }}>Cash on delivery on orders {cod.codMinOrder > 0 ? `from ${formatInr(cod.codMinOrder)} ` : ''}up to {formatInr(cod.codMaxOrder)} · {formatInr(cod.codFee)} fee</p>}
+            {cod && <p style={{ margin: '14px 0 0', fontSize: 13, color: 'var(--color-taupe)' }}>{codLine(cod)}</p>}
           </div>
         </div>
       </Room>

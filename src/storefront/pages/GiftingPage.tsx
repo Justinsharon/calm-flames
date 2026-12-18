@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { GiftGuide } from '../components/GiftGuide';
 import { Link } from 'react-router';
-import { BACKDROPS } from '../lib/backdrops.generated';
-const giftingBackdrop = BACKDROPS.x026;
+const giftingBackdrop = BOARD_HEROES.gifting;
 import { useParams } from 'react-router';
 import { useCatalog } from '../../context/CatalogContext';
 import { useTaxonomy } from '../../context/TaxonomyContext';
@@ -13,6 +12,7 @@ import { PageHero, HeroTitle } from '../components/PageHero';
 import { ProductGrid } from '../components/ProductCard';
 import { OccasionTile } from '../components/Tiles';
 import { Button, EmptyNote, MatchAvatar, SectionHead } from '../components/ui';
+import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
 import { NotFoundPage } from './NotFoundPage';
 
 export const GiftingPage: React.FC = () => {

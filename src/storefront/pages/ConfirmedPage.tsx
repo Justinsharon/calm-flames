@@ -7,7 +7,7 @@ import { useDocumentMeta } from '../hooks/useMotion';
 import { usePublishedPages } from '../hooks/usePages';
 import { ButtonLink } from '../components/ui';
 import { Room, Portal } from '../components/Room';
-import { HERO_ASSET } from '../../data/siteContent';
+import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
 import { tokenStorageKey } from './CheckoutPage';
 
 interface OrderView {
@@ -87,7 +87,7 @@ export const ConfirmedPage: React.FC = () => {
   if (state === 'loading') return <div style={{ minHeight: '80vh' }} />;
   if (state !== 'ok' || !order) {
     return (
-      <Room image={HERO_ASSET} soft eager label="Order">
+      <Room image={BOARD_HEROES.confirmed} soft eager label="Order">
         <div className="wrap" style={{ paddingTop: 170, paddingBottom: 140, minHeight: '70vh', textAlign: 'center' }}>
           <h1 className="h2x">
             We couldn't open <span className="script">this order</span>
@@ -119,7 +119,7 @@ export const ConfirmedPage: React.FC = () => {
 
   return (
     <>
-      <Room image={story?.heroImage || HERO_ASSET} soft eager label="Order confirmed">
+      <Room image={BOARD_HEROES.confirmed} soft eager label="Order confirmed">
         <div className="wrap" style={{ textAlign: 'center', paddingTop: 170, paddingBottom: 100 }}>
           <div className="match" role="img" aria-label="A matchstick lighting up">
             <span className="m-glow" />

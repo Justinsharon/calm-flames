@@ -10,6 +10,7 @@ import { ProductGrid } from '../components/ProductCard';
 import { Room, Portal } from '../components/Room';
 import { EmptyNote } from '../components/ui';
 import { NotFoundPage } from './NotFoundPage';
+import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
 import { sizedImage } from '../../lib/imageUrl';
 
 /**
@@ -30,7 +31,6 @@ export const ScentPage: React.FC = () => {
 
   const inFamily = selected ? inScentFamily(products, selected.slug) : [];
   const familyNames = Object.fromEntries(scentFamilies.map((f) => [f.slug, f.name]));
-  const heroImage = live[0] ? tileImage(live[0], inScentFamily(products, live[0].slug)) : undefined;
   const famImage = selected ? tileImage(selected, inFamily) : undefined;
   const oils = fragranceOptions(products.filter((p) => p.isActive !== false && !p.isHistorical));
   const stats = [
@@ -42,7 +42,8 @@ export const ScentPage: React.FC = () => {
   return (
     <>
       <PageHero
-        image={heroImage}
+        image={BOARD_HEROES.scent}
+        side={0.55}
         crumbs={[{ label: 'Home', to: paths.home() }, { label: 'Shop by scent', to: family ? paths.scent() : undefined }, ...(family && selected ? [{ label: selected.name }] : [])]}
         eyebrow={live.length ? `${live.length} fragrance famil${live.length === 1 ? 'y' : 'ies'}` : 'Fragrance families'}
         title={<HeroTitle before="Shop by" script="Scent" />}
@@ -132,7 +133,7 @@ export const ScentPage: React.FC = () => {
           )}
         </>
       )}
-      <Portal to={paths.gifting()} image={heroImage} eyebrow="Continue · Gifting" before="The art of" script="gifting" text="Hand-wrapped candles and hampers for the moments that matter." />
+      <Portal to={paths.gifting()} image={BOARD_HEROES.gifting} eyebrow="Continue · Gifting" before="The art of" script="gifting" text="Hand-wrapped candles and hampers for the moments that matter." />
     </>
   );
 };
