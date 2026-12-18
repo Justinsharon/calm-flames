@@ -20,7 +20,7 @@ import { PRODUCT_BADGE_TAGS, TAXONOMY_SLUGS, type TaxonomyDoc, type TaxonomyKind
 import { parseStoreSettings, validateStoreSettings, type StoreSettings } from '../lib/storeSettings';
 import { productFromDoc } from '../lib/productMapping';
 import { Product } from '../types';
-import { afterWrite } from './storefrontCache';
+import { afterPhotoWrite, afterWrite } from './storefrontCache';
 
 export {
   MAX_PHOTO_BYTES,
@@ -174,7 +174,7 @@ async function addProductPhotosWrite(
   const urls: string[] = [];
   for (const f of files) urls.push(await uploadOne(deps.storage, productId, f));
   const next = [...current, ...urls];
-  await setProductImages(productId, next, deps);
+  await setProductImagesWrite(productId, next, deps);
   return next;
 }
 
@@ -310,12 +310,13 @@ async function uploadOptionImageWrite(productId: string, file: PhotoFile, { stor
 // Phase 4H3: each write refreshes the server-rendered storefront snapshot.
 export const updateProductCommercials = afterWrite(updateProductCommercialsWrite);
 export const setProductStock = afterWrite(setProductStockWrite);
-export const uploadProductPhoto = afterWrite(uploadProductPhotoWrite);
-export const setProductImages = afterWrite(setProductImagesWrite);
-export const addProductPhotos = afterWrite(addProductPhotosWrite);
+// Phase 4K-2: photo writes also ask the server to make the fixed image sizes.
+export const uploadProductPhoto = afterPhotoWrite(uploadProductPhotoWrite, (p) => p.id);
+export const setProductImages = afterPhotoWrite(setProductImagesWrite, (id) => id);
+export const addProductPhotos = afterPhotoWrite(addProductPhotosWrite, (id) => id);
 export const updateProductDetails = afterWrite(updateProductDetailsWrite);
 export const saveTaxonomyDoc = afterWrite(saveTaxonomyDocWrite);
 export const uploadTaxonomyHeader = afterWrite(uploadTaxonomyHeaderWrite);
 export const saveStoreSettings = afterWrite(saveStoreSettingsWrite);
-export const saveProductVariants = afterWrite(saveProductVariantsWrite);
+export const saveProductVariants = afterPhotoWrite(saveProductVariantsWrite, (id) => id);
 export const uploadOptionImage = afterWrite(uploadOptionImageWrite);
