@@ -22,7 +22,7 @@ export const TrackOrder: React.FC = () => {
   const [num, setNum] = useState('');
   const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
-  const [res, setRes] = useState<{ status: string; trackingUrl: string | null; orderNumber: string; courier?: string | null; trackingEvents?: { at: string; status: string; location: string }[] } | null>(null);
+  const [res, setRes] = useState<{ status: string; paymentMethod?: string; trackingUrl: string | null; orderNumber: string; courier?: string | null; trackingEvents?: { at: string; status: string; location: string }[] } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   return (
     <div className="hud" style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(28px, 5vw, 56px)', padding: 'clamp(24px, 5vw, 52px)', background: 'rgba(92,22,34,.3)' }}>
@@ -61,7 +61,7 @@ export const TrackOrder: React.FC = () => {
         ) : res ? (
           <>
             <p className="serif" style={{ margin: 0, fontSize: 28 }}>
-              {res.orderNumber} · <span style={{ color: 'var(--color-rose)' }}>{STATUS[res.status] || res.status}</span>
+              {res.orderNumber} · <span style={{ color: 'var(--color-rose)' }}>{res.paymentMethod === 'cod' && res.status === 'CONFIRMED' ? 'Confirmed · Pay on delivery' : STATUS[res.status] || res.status}</span>
             </p>
             {!!res.trackingEvents?.length && (
               <ol aria-label="Parcel updates" style={{ listStyle: 'none', margin: 0, padding: 0, textAlign: 'left', fontSize: 13, display: 'flex', flexDirection: 'column', gap: 6, maxWidth: '100%' }}>

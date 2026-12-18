@@ -6,6 +6,7 @@
 import { collection, deleteDoc, doc, getDocs, query, setDoc, where, writeBatch, type Firestore } from 'firebase/firestore';
 import { db as appDb } from '../lib/firebase';
 import { type CheckoutCustomer, normalizePhone, validateCustomer } from '../lib/checkoutForm';
+import { isAbandoned } from '../lib/orderLabels';
 
 const D = () => appDb as Firestore;
 export const LOCAL_WISHLIST_KEY = 'the_calm_flame_wishlist';
@@ -104,6 +105,7 @@ export interface AccountOrder {
   createdAt: string;
   status: string;
   paymentStatus: string;
+  paymentMethod: 'razorpay' | 'cod';
   total: number;
   summary: string;
   trackingUrl: string | null;
@@ -111,6 +113,7 @@ export interface AccountOrder {
 export async function getMyOrders(uid: string, db: Firestore = D()): Promise<AccountOrder[]> {
   const snap = await getDocs(query(collection(db, 'orders'), where('customerId', '==', uid)));
   return snap.docs
+    .filter((d) => !isAbandoned(d.data())) // Phase 4K-0: never list orders that did not complete
     .map((d) => {
       const o: any = d.data();
       const lines: any[] = Array.isArray(o.lines) ? o.lines : [];
@@ -120,6 +123,7 @@ export async function getMyOrders(uid: string, db: Firestore = D()): Promise<Acc
         createdAt: o.createdAt || '',
         status: o.status || '',
         paymentStatus: o.paymentStatus || '',
+        paymentMethod: (o.paymentMethod === 'cod' ? 'cod' : 'razorpay') as AccountOrder['paymentMethod'],
         total: o.total || 0,
         summary,
         trackingUrl: typeof o.trackingUrl === 'string' && /^https:\/\//.test(o.trackingUrl) ? o.trackingUrl : null
