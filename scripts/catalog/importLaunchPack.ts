@@ -311,6 +311,8 @@ type Bucket = any;
 export interface LaunchPackOptions {
   db: Firestore;
   bucket: Bucket;
+  /** Phase 4K-3: where photo sizes go (IMAGE_BUCKET); default the store bucket. */
+  sizesBucket?: Bucket;
   pack: LaunchPack;
   apply: boolean;
   storageEmulatorHost?: string;
@@ -410,7 +412,7 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
     for (const url of productPhotoUrls(d)) {
       const buf = bytesByUrl.get(url);
       if (!buf) continue;
-      const r = await ensureImageSet(o.bucket, buf, productId, url, o.apply);
+      const r = await ensureImageSet(o.sizesBucket || o.bucket, buf, productId, url, o.apply, o.bucket.name);
       report.images.sizesUploaded += r.uploaded;
       sets.push(r.set);
     }

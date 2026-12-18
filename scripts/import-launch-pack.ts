@@ -9,7 +9,7 @@
  *   npm run import:launch-pack -- --images-only [--apply]                  # photos + their sizes only
  */
 import dotenv from 'dotenv';
-import { getAdminDb, getAdminBucket } from '../src/server/firestoreAdmin';
+import { getAdminDb, getAdminBucket, getSizesBucket } from '../src/server/firestoreAdmin';
 import { importLaunchPack, readLaunchPack, formatLaunchPackReport } from './catalog/importLaunchPack';
 
 dotenv.config({ path: '.env.local' });
@@ -22,6 +22,7 @@ async function main() {
   const report = await importLaunchPack({
     db: getAdminDb(),
     bucket: getAdminBucket(),
+    sizesBucket: getSizesBucket(),
     pack: readLaunchPack(dir),
     apply: args.includes('--apply'),
     imagesOnly: args.includes('--images-only'),

@@ -97,8 +97,17 @@ export interface EnsureResult {
  * Describe the photo and, when `apply`, upload any copies that are not in Storage yet. The last
  * copy is written last, so "it exists" means the whole set is there.
  */
-export async function ensureImageSet(bucket: BucketLike, buf: Buffer, productId: string, src: string, apply: boolean): Promise<EnsureResult> {
+export async function ensureImageSet(
+  bucket: BucketLike,
+  buf: Buffer,
+  productId: string,
+  src: string,
+  apply: boolean,
+  /** Phase 4K-3: the store bucket's name; when `bucket` is another (IMAGE_BUCKET), the set records it. */
+  storeBucketName?: string
+): Promise<EnsureResult> {
   const set = await describeImage(buf, productId, src);
+  if (storeBucketName && bucket.name !== storeBucketName) set.variants.bucket = bucket.name;
   if (!apply) return { set, uploaded: 0 };
   const files: { w: number; f: VariantFormat }[] = [];
   for (const w of set.variants.widths) for (const f of set.variants.formats) files.push({ w, f });

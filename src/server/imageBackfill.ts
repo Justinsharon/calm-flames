@@ -12,10 +12,10 @@ export interface BackfillReport {
   products: ProductImageSyncResult[];
 }
 
-export async function backfillImageSets(db: Firestore, bucket: BucketLike, opts: { apply: boolean; only?: string[] }): Promise<BackfillReport> {
+export async function backfillImageSets(db: Firestore, bucket: BucketLike, opts: { apply: boolean; only?: string[]; sizesBucket?: BucketLike }): Promise<BackfillReport> {
   const ids = opts.only?.length ? opts.only : (await db.collection('products').select().get()).docs.map((d) => d.id).sort();
   const products: ProductImageSyncResult[] = [];
-  for (const id of ids) products.push(await syncProductImageSets(db, bucket, id, { apply: opts.apply }));
+  for (const id of ids) products.push(await syncProductImageSets(db, bucket, id, { apply: opts.apply, sizesBucket: opts.sizesBucket }));
   return { apply: opts.apply, products };
 }
 

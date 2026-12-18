@@ -29,8 +29,10 @@ export async function syncProductImageSets(
   db: Firestore,
   bucket: BucketLike,
   productId: string,
-  opts: { apply: boolean }
+  opts: { apply: boolean; sizesBucket?: BucketLike }
 ): Promise<ProductImageSyncResult> {
+  // Phase 4K-3: copies go to IMAGE_BUCKET when set; sets still in the other bucket are remade there.
+  const sizes = opts.sizesBucket || bucket;
   const ref = db.collection('products').doc(productId);
   const snap = await ref.get();
   const res: ProductImageSyncResult = { productId, added: [], dropped: 0, uploaded: 0, failed: [], changed: false };
@@ -38,7 +40,11 @@ export async function syncProductImageSets(
   const d = snap.data() || {};
   const urls = productPhotoUrls(d).filter((u) => storagePathFromUrl(u, bucket.name));
   const existing = parseImageSets(d.imageSets);
-  const have = new Set(existing.filter((s) => s.variants.path.startsWith(`products/${productId}/v/`)).map((s) => s.src));
+  const have = new Set(
+    existing
+      .filter((s) => s.variants.path.startsWith(`products/${productId}/v/`) && (s.variants.bucket || bucket.name) === sizes.name)
+      .map((s) => s.src)
+  );
   const fresh: ImageSet[] = [];
   for (const url of urls) {
     if (have.has(url)) continue;
@@ -47,7 +53,7 @@ export async function syncProductImageSets(
       const file = bucket.file(path);
       if (!file.download) throw new Error('This bucket cannot download files.');
       const [buf] = await file.download();
-      const r = await ensureImageSet(bucket, buf, productId, url, opts.apply);
+      const r = await ensureImageSet(sizes, buf, productId, url, opts.apply, bucket.name);
       fresh.push(r.set);
       res.added.push(url);
       res.uploaded += r.uploaded;

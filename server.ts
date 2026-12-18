@@ -47,7 +47,7 @@ import { createStorefrontHandler, invalidateSiteSnapshot, preloadFonts, routeChu
 import { pathToFileURL } from 'node:url';
 import { redirectWwwToApex, noindexOutsidePublicHost, requestHost, isPublicHost, publicOrigin, robotsTxt, sitemapXml, sitemapEntries } from './src/server/siteIndex';
 import { getAdminApp } from './src/server/firestoreAdmin';
-import { getAdminDb, getAdminBucket, doc, getDoc, runTransaction } from './src/server/firestoreAdmin';
+import { getAdminDb, getAdminBucket, getSizesBucket, doc, getDoc, runTransaction } from './src/server/firestoreAdmin';
 import { syncProductImageSets } from './src/server/productImageSync';
 
 dotenv.config();
@@ -2382,7 +2382,7 @@ app.post('/api/admin/products/:id/image-sets', async (req: Request, res: Respons
   const id = String(req.params.id || '');
   if (!/^[A-Za-z0-9_-]{1,100}$/.test(id)) return res.status(400).json({ error: 'Invalid product id.' });
   try {
-    const r = await syncProductImageSets(getAdminDb(), getAdminBucket(), id, { apply: true });
+    const r = await syncProductImageSets(getAdminDb(), getAdminBucket(), id, { apply: true, sizesBucket: getSizesBucket() });
     if (r.changed) invalidateSiteSnapshot();
     return res.json({ ok: r.failed.length === 0, added: r.added.length, uploaded: r.uploaded, dropped: r.dropped, failed: r.failed });
   } catch (e: any) {

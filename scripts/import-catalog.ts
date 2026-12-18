@@ -10,7 +10,7 @@
  * Box eligible. See docs/catalog-migration.md.
  */
 import dotenv from 'dotenv';
-import { getAdminDb, getAdminBucket } from '../src/server/firestoreAdmin';
+import { getAdminDb, getAdminBucket, getSizesBucket } from '../src/server/firestoreAdmin';
 import { importCatalog, readSpreadsheet, formatReport } from './catalog/importCatalog';
 
 dotenv.config({ path: '.env.local' });
@@ -30,6 +30,7 @@ async function main() {
   const report = await importCatalog({
     db: getAdminDb(),
     bucket: photosDir ? getAdminBucket() : undefined,
+    sizesBucket: photosDir ? getSizesBucket() : undefined,
     rows,
     photosDir,
     apply,

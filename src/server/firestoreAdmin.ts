@@ -64,6 +64,18 @@ export function getAdminBucket() {
   return getStorage(getAdminApp()).bucket(storageBucketName());
 }
 
+/**
+ * Phase 4K-3: where photo sizes are written. `IMAGE_BUCKET` (a separate public bucket served by
+ * Cloud CDN, see docs/cdn.md) when set, otherwise the store bucket (Phase 4K-2 behaviour). The
+ * store bucket itself stays private apart from what the Firebase rules allow.
+ */
+export function getSizesBucket() {
+  const name = (process.env.IMAGE_BUCKET || '').trim();
+  if (!name) return getAdminBucket();
+  if (!/^[a-z0-9][a-z0-9._-]{1,220}[a-z0-9]$/.test(name)) throw new Error(`IMAGE_BUCKET is not a valid bucket name: ${name}`);
+  return getStorage(getAdminApp()).bucket(name);
+}
+
 export function getAdminDb(): Firestore {
   if (isFirestoreDisabled()) {
     throw new Error('Firestore unavailable: durable storage disabled (FIRESTORE_DISABLED is set).');

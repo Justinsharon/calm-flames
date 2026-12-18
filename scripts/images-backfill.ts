@@ -7,7 +7,7 @@
  *   npm run images:backfill -- --only <id,id>  # just these products
  */
 import dotenv from 'dotenv';
-import { getAdminDb, getAdminBucket } from '../src/server/firestoreAdmin';
+import { getAdminDb, getAdminBucket, getSizesBucket } from '../src/server/firestoreAdmin';
 import { backfillImageSets, formatBackfillReport } from '../src/server/imageBackfill';
 
 dotenv.config({ path: '.env.local' });
@@ -17,7 +17,7 @@ async function main() {
   const args = process.argv.slice(2);
   const oi = args.indexOf('--only');
   const only = oi >= 0 ? String(args[oi + 1] || '').split(',').filter(Boolean) : undefined;
-  const r = await backfillImageSets(getAdminDb(), getAdminBucket(), { apply: args.includes('--apply'), only });
+  const r = await backfillImageSets(getAdminDb(), getAdminBucket(), { apply: args.includes('--apply'), only, sizesBucket: getSizesBucket() });
   console.log(formatBackfillReport(r));
   if (r.products.some((p) => p.failed.length)) process.exitCode = 2;
 }
