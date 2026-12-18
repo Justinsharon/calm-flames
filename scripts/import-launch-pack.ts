@@ -6,6 +6,7 @@
  *   GOOGLE_APPLICATION_CREDENTIALS=… npm run import:launch-pack            # report only
  *   GOOGLE_APPLICATION_CREDENTIALS=… npm run import:launch-pack -- --apply # write
  *   npm run import:launch-pack -- --pack ./other-folder                    # another pack folder
+ *   npm run import:launch-pack -- --images-only [--apply]                  # photos + their sizes only
  */
 import dotenv from 'dotenv';
 import { getAdminDb, getAdminBucket } from '../src/server/firestoreAdmin';
@@ -23,6 +24,7 @@ async function main() {
     bucket: getAdminBucket(),
     pack: readLaunchPack(dir),
     apply: args.includes('--apply'),
+    imagesOnly: args.includes('--images-only'),
     storageEmulatorHost: process.env.FIREBASE_STORAGE_EMULATOR_HOST
   });
   console.log(formatLaunchPackReport(report));

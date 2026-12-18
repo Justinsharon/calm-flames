@@ -14,6 +14,12 @@
  *    prints the box sizes/prices/ribbons for the owner to enter in Admin → Store settings (it
  *    never writes settings/store).
  * Dry run by default; `apply` writes. Idempotent: a second run reports everything unchanged.
+ *
+ * Phase 4K-2: photos come from images-2x/<name> when the pack has it, else images/<name> (same
+ * Storage paths and product fields; an object is re-uploaded only when its bytes changed). Each
+ * product photo also gets its fixed sizes (src/server/imageVariants.ts) and an entry in the
+ * product's `imageSets`. `imagesOnly` touches photos only: image fields + imageSets of products
+ * that already exist; never prices, stock, text, reviews, pages or collections.
  */
 import crypto from 'crypto';
 import fs from 'fs';
@@ -21,6 +27,8 @@ import path from 'path';
 import type { Firestore } from 'firebase-admin/firestore';
 import { downloadUrl } from './migrate';
 import { lowestVariantPrice, type ProductVariant } from '../../src/lib/variants';
+import { productPhotoUrls, type ImageSet } from '../../src/lib/imageSets';
+import { ensureImageSet } from '../../src/server/imageVariants';
 import type { CollectionSlug } from '../../src/lib/taxonomy';
 
 export const LAUNCH_STOCK = 100;
@@ -119,6 +127,8 @@ export interface LaunchPack {
   infoPages: { id: string; html: string }[];
   blobMap: Record<string, { key: string; file: string | null }>;
   imagesDir: string;
+  /** Phase 4K-2: the owner's 2x photos (preferred when a file of the same name is there). */
+  images2xDir?: string;
   /** Phase 4H2: box.json (absent in older packs = boxSize left unset). */
   box?: BoxRules;
 }
@@ -135,6 +145,7 @@ export function readLaunchPack(dir: string): LaunchPack {
     infoPages: readJson(path.join(dir, 'content', 'info-pages.json')),
     blobMap: readJson(path.join(dir, 'design', 'blob-map.json')),
     imagesDir: path.join(dir, 'images'),
+    ...(fs.existsSync(path.join(dir, 'images-2x')) ? { images2xDir: path.join(dir, 'images-2x') } : {}),
     ...(fs.existsSync(path.join(dir, 'box.json')) ? { box: readBoxRules(dir) } : {})
   };
 }
@@ -169,12 +180,22 @@ export function validatePack(pack: LaunchPack): string[] {
     }
   }
   for (const f of imagesUsed(pack)) {
-    const full = path.join(pack.imagesDir, f);
+    const full = imageSource(pack, f);
+    const shown = path.relative(path.dirname(pack.imagesDir), full);
     if (!fs.existsSync(full)) errors.push(`Image not found: images/${f}`);
-    else if (fs.statSync(full).size > MAX_IMAGE) errors.push(`Image larger than 5 MB: images/${f}`);
+    else if (fs.statSync(full).size > MAX_IMAGE) errors.push(`Image larger than 5 MB: ${shown}`);
     else if (!CONTENT_TYPES[path.extname(f).toLowerCase()]) errors.push(`Unsupported image type: images/${f}`);
   }
   return errors;
+}
+
+/** Phase 4K-2: the file to upload for `name`: images-2x/<name> when present, else images/<name>. */
+export function imageSource(pack: Pick<LaunchPack, 'imagesDir' | 'images2xDir'>, name: string): string {
+  if (pack.images2xDir) {
+    const hi = path.join(pack.images2xDir, name);
+    if (fs.existsSync(hi)) return hi;
+  }
+  return path.join(pack.imagesDir, name);
 }
 
 function imagesUsed(pack: LaunchPack): string[] {
@@ -293,14 +314,21 @@ export interface LaunchPackOptions {
   pack: LaunchPack;
   apply: boolean;
   storageEmulatorHost?: string;
+  /** Phase 4K-2: photos only (see the header). */
+  imagesOnly?: boolean;
+  /** Phase 4K-2: make the fixed sizes + imageSets (default true; tests of other parts turn it off). */
+  imageSizes?: boolean;
 }
 type Counts = { create: string[]; update: string[]; unchanged: string[] };
 const counts = (): Counts => ({ create: [], update: [], unchanged: [] });
 export interface LaunchPackReport {
   applied: boolean;
   errors: string[];
-  images: { upload: string[]; unchanged: string[] };
+  images: { upload: string[]; unchanged: string[]; from2x: string[]; sizesUploaded: number; sets: number };
   products: Counts;
+  /** imagesOnly: products in the pack that are not in Firestore yet (left for a full import). */
+  skippedMissing: string[];
+  imagesOnly: boolean;
   inventory: { create: string[]; existing: string[] };
   collections: { create: string[]; existing: string[] };
   reviews: Counts;
@@ -323,8 +351,10 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
   const report: LaunchPackReport = {
     applied: o.apply,
     errors: validatePack(o.pack),
-    images: { upload: [], unchanged: [] },
+    images: { upload: [], unchanged: [], from2x: [], sizesUploaded: 0, sets: 0 },
     products: counts(),
+    skippedMissing: [],
+    imagesOnly: Boolean(o.imagesOnly),
     inventory: { create: [], existing: [] },
     collections: { create: [], existing: [] },
     reviews: counts(),
@@ -334,12 +364,16 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
   if (report.errors.length) return { ...report, applied: false };
   const { db, pack } = o;
   const urls = new Map<string, string>();
+  /** Phase 4K-2: download URL → the bytes uploaded there (for the fixed sizes). */
+  const bytesByUrl = new Map<string, Buffer>();
 
   /** Upload (when apply and changed) and return the image's download URL. */
   const image = async (file: string, storagePath: string): Promise<string> => {
     const key = storagePath;
     if (urls.has(key)) return urls.get(key)!;
-    const buf = fs.readFileSync(path.join(pack.imagesDir, file));
+    const src = imageSource(pack, file);
+    if (pack.images2xDir && src.startsWith(pack.images2xDir)) report.images.from2x.push(storagePath);
+    const buf = fs.readFileSync(src);
     const obj = o.bucket.file(storagePath);
     const [exists] = await obj.exists();
     let token: string | undefined;
@@ -350,6 +384,7 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
         report.images.unchanged.push(storagePath);
         const u = downloadUrl(o.bucket.name, storagePath, token, o.storageEmulatorHost);
         urls.set(key, u);
+        bytesByUrl.set(u, buf);
         return u;
       }
     }
@@ -364,11 +399,27 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
     }
     const u = downloadUrl(o.bucket.name, storagePath, token, o.storageEmulatorHost);
     urls.set(key, u);
+    bytesByUrl.set(u, buf);
     return u;
   };
 
+  /** Phase 4K-2: the fixed sizes of every photo a product doc uses, in the doc's photo order. */
+  const imageSetsFor = async (productId: string, d: Record<string, any>): Promise<ImageSet[] | undefined> => {
+    if (o.imageSizes === false) return undefined;
+    const sets: ImageSet[] = [];
+    for (const url of productPhotoUrls(d)) {
+      const buf = bytesByUrl.get(url);
+      if (!buf) continue;
+      const r = await ensureImageSet(o.bucket, buf, productId, url, o.apply);
+      report.images.sizesUploaded += r.uploaded;
+      sets.push(r.set);
+    }
+    report.images.sets += sets.length;
+    return sets;
+  };
+
   // ---- collections (create-only, names from the catalogue) ----
-  const names = [...new Set(pack.products.map((p) => p.collection))];
+  const names = o.imagesOnly ? [] : [...new Set(pack.products.map((p) => p.collection))];
   for (const [i, name] of names.entries()) {
     const slug = COLLECTION_BY_NAME[name];
     const ref = db.collection('collections').doc(slug);
@@ -380,7 +431,8 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
   }
 
   // ---- products + variants + inventory ----
-  const PRODUCT_KEYS = ['name', 'slug', 'collection', 'shortDescription', 'description', 'fragrances', 'optionLabel', 'options', 'cutoutImage', 'optionImages', 'images', 'variants', 'price', 'priceStatus', 'isActive', 'isHistorical', 'sortOrder', ...(pack.box ? ['boxSize'] : [])];
+  const PRODUCT_KEYS = ['name', 'slug', 'collection', 'shortDescription', 'description', 'fragrances', 'optionLabel', 'options', 'cutoutImage', 'optionImages', 'images', 'variants', 'price', 'priceStatus', 'isActive', 'isHistorical', 'sortOrder', 'imageSets', ...(pack.box ? ['boxSize'] : [])];
+  const IMAGE_KEYS = ['cutoutImage', 'optionImages', 'images', 'variants', 'imageSets'];
   const boxSizes = pack.box ? boxSizeByProduct(pack.box) : null;
   for (const [i, p] of pack.products.entries()) {
     const dir = `products/${p.id}`;
@@ -427,6 +479,30 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
     };
     const ref = db.collection('products').doc(p.id);
     const snap = await ref.get();
+    if (o.imagesOnly) {
+      // Photos only: the existing doc keeps every other field; variants keep their prices etc.
+      if (!snap.exists) {
+        report.skippedMissing.push(p.id);
+        continue;
+      }
+      const cur = snap.data() || {};
+      const imageById = new Map(variants.map((v) => [v.id, v.image]));
+      const curVariants: any[] = Array.isArray(cur.variants) ? cur.variants : [];
+      const next: Record<string, any> = {
+        cutoutImage: doc.cutoutImage,
+        optionImages: doc.optionImages,
+        images: doc.images,
+        variants: curVariants.map((v) => (imageById.has(v?.id) ? { ...v, image: imageById.get(v.id) } : v))
+      };
+      const sets = await imageSetsFor(p.id, { ...cur, ...next });
+      if (sets) next.imageSets = sets;
+      const changed = !same(pick(cur, IMAGE_KEYS), pick(next, IMAGE_KEYS));
+      report.products[changed ? 'update' : 'unchanged'].push(p.id);
+      if (o.apply && changed) await ref.update({ ...next, updatedAt: new Date().toISOString() });
+      continue;
+    }
+    const sets = await imageSetsFor(p.id, doc);
+    if (sets) (doc as Record<string, any>).imageSets = sets;
     const invRef = db.collection('inventory').doc(p.id);
     const invExists = (await invRef.get()).exists;
     const stockFields = invExists ? {} : { inStock: true, inventoryStatus: 'in_stock', availableStock: LAUNCH_STOCK };
@@ -445,6 +521,8 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
       }
     }
   }
+
+  if (o.imagesOnly) return report;
 
   // ---- reviews: approved owner-imported testimonials ----
   const REVIEW_KEYS = ['productIds', 'productId', 'authorName', 'city', 'title', 'body', 'status', 'source'];
@@ -517,9 +595,12 @@ export function formatLaunchPackReport(r: LaunchPackReport): string {
   const line = (label: string, c: Counts) => `${label.padEnd(12)} create ${c.create.length} · update ${c.update.length} · unchanged ${c.unchanged.length}${c.update.length ? `\n             updates: ${c.update.join(', ')}` : ''}`;
   return [
     r.applied ? 'APPLIED' : 'DRY RUN (nothing written; add --apply to write)',
+    ...(r.imagesOnly ? ['Photos only (--images-only): prices, stock, text, reviews and pages are not touched.'] : []),
     ...(r.errors.length ? ['', 'Errors:', ...r.errors.map((e) => `  - ${e}`)] : []),
     '',
-    `Images       upload ${r.images.upload.length} · unchanged ${r.images.unchanged.length}`,
+    `Images       upload ${r.images.upload.length} · unchanged ${r.images.unchanged.length} · from images-2x ${r.images.from2x.length}`,
+    `Image sizes  ${r.images.sets} product photos · ${r.applied ? `${r.images.sizesUploaded} copies uploaded (the rest were already there)` : 'copies are made with --apply'}`,
+    ...(r.skippedMissing.length ? [`Not in Firestore yet (run a full import first): ${r.skippedMissing.join(', ')}`] : []),
     line('Products', r.products),
     `Inventory    create ${r.inventory.create.length} (stock ${LAUNCH_STOCK}) · existing ${r.inventory.existing.length} (left as is)`,
     `Collections  create ${r.collections.create.length} · existing ${r.collections.existing.length}`,
