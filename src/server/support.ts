@@ -10,6 +10,7 @@ import crypto from 'crypto';
 import { getAdminDb, getAdminBucket } from './firestoreAdmin';
 import { normalizePhone, isValidEmail } from '../lib/checkoutForm';
 import { getMailer } from './mailer';
+import { type TrackingEvent, trackAwb } from './shiprocket';
 
 export async function lookupOrder(orderNumber: unknown, phone: unknown) {
   if (typeof orderNumber !== 'string' || typeof phone !== 'string') return null;
@@ -20,7 +21,18 @@ export async function lookupOrder(orderNumber: unknown, phone: unknown) {
   const o = snap.data();
   if (!o || normalizePhone(String(o.customer?.phone || '')) !== ph) return null;
   const tracking = typeof o.trackingUrl === 'string' && /^https:\/\/[^\s]+$/.test(o.trackingUrl) ? o.trackingUrl : null;
-  return { orderNumber: num, status: String(o.status || 'PENDING'), paymentStatus: String(o.paymentStatus || ''), trackingUrl: tracking, placedAt: o.createdAt || null };
+  // Phase 4I: courier events from the parcel-status webhook; else ask Shiprocket by AWB.
+  let events: TrackingEvent[] = Array.isArray(o.trackingEvents) ? o.trackingEvents.slice(-30) : [];
+  if (!events.length && typeof o.shiprocket?.awb === 'string') events = (await trackAwb(o.shiprocket.awb)).slice(-30);
+  return {
+    orderNumber: num,
+    status: String(o.status || 'PENDING'),
+    paymentStatus: String(o.paymentStatus || ''),
+    trackingUrl: tracking,
+    placedAt: o.createdAt || null,
+    courier: typeof o.shiprocket?.courier === 'string' && o.shiprocket.courier ? o.shiprocket.courier : null,
+    trackingEvents: events.map((e) => ({ at: String(e.at), status: String(e.status), location: String(e.location || '') }))
+  };
 }
 
 export const SUPPORT_TYPES = ['callback', 'damaged'] as const;

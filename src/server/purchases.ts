@@ -5,6 +5,7 @@
  */
 import { getAdminDb } from './firestoreAdmin';
 import { sendOrderAlert, sendOrderConfirmation } from './mailer';
+import { createShiprocketOrder, defaultDeps } from './shiprocket';
 
 export function productIdsOfOrder(o: any): string[] {
   const ids = new Set<string>();
@@ -38,4 +39,7 @@ export async function afterOrderPlaced(orderNumber: string): Promise<void> {
   await recordPurchases(orderNumber);
   await sendOrderConfirmation(orderNumber);
   await sendOrderAlert(orderNumber);
+  // Phase 4I: hand the parcel to Shiprocket once (no-op without SHIPROCKET_* secrets).
+  const deps = defaultDeps();
+  if (deps) await createShiprocketOrder(orderNumber, deps).catch((e) => console.error(`[shiprocket] ${orderNumber}:`, e?.message || e));
 }
