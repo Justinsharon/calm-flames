@@ -63,7 +63,8 @@ async function rulesReleases(projectId: string): Promise<Facts['rulesReleases']>
   ]);
   const reviewCount = (s: string) => reviews.docs.filter((d) => d.get('status') === s).length;
   const sm = secretManagerNames();
-  const present = Object.fromEntries(NAMES.map((n) => [n, Boolean(process.env[n]) || Boolean(sm?.has(n))]));
+  // Production secrets end in _PROD (docs/deploy.md §6.1); either name counts as present.
+  const present = Object.fromEntries(NAMES.map((n) => [n, Boolean(process.env[n]) || Boolean(sm?.has(n)) || Boolean(sm?.has(`${n}_PROD`))]));
   let liveReadiness: Facts['liveReadiness'];
   if (liveUrl) {
     try {
@@ -71,6 +72,18 @@ async function rulesReleases(projectId: string): Promise<Facts['rulesReleases']>
       liveReadiness = await r.json();
     } catch (e: any) {
       liveReadiness = { error: e?.message || String(e) };
+    }
+  }
+  // PUBLIC_SITE_URL is set on the production service, not in this shell: with --url, read it from the
+  // live robots.txt (it lists the sitemap only on the indexable host).
+  let publicSiteUrl = process.env.PUBLIC_SITE_URL;
+  if (!publicSiteUrl && liveUrl) {
+    try {
+      const robots = await (await fetch(`${liveUrl.replace(/\/$/, '')}/robots.txt`, { signal: AbortSignal.timeout(15000) })).text();
+      const m = /Sitemap:\s*(https?:\/\/[^/\s]+)/i.exec(robots);
+      if (m) publicSiteUrl = m[1];
+    } catch {
+      /* stays unset */
     }
   }
   const facts: Facts = {
@@ -82,7 +95,7 @@ async function rulesReleases(projectId: string): Promise<Facts['rulesReleases']>
     liveReadiness,
     rulesReleases: await rulesReleases(process.env.FIREBASE_PROJECT_ID || (firebaseConfig as any).projectId),
     admins: admins.size,
-    publicSiteUrl: process.env.PUBLIC_SITE_URL,
+    publicSiteUrl,
     reviews: { approved: reviewCount('approved'), pending: reviewCount('pending'), rejected: reviewCount('rejected') },
     pages: pages.docs.map((d) => ({ type: String(d.get('type') || ''), published: d.get('published') === true })),
     locations: locations.docs.map((d) => ({ id: d.id, nickname: String(d.get('nickname') || ''), pincode: String(d.get('pincode') || ''), active: d.get('active') === true }))

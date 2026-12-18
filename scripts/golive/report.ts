@@ -30,7 +30,7 @@ export interface Facts {
 }
 
 /** Owner decision (Phase 4G): the bouquets launch as "Price coming soon". */
-export const EXPECTED_UNPRICED_COLLECTION = 'candle-bouquets';
+export const EXPECTED_UNPRICED_COLLECTION = 'floral-bouquets';
 export const EXPECTED_UNPRICED_COUNT = 4;
 const SHIPROCKET = ['SHIPROCKET_EMAIL', 'SHIPROCKET_PASSWORD', 'SHIPROCKET_WEBHOOK_TOKEN'];
 

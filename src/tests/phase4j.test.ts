@@ -13,7 +13,7 @@ const priced = (id: string, extra: Record<string, unknown> = {}) => ({
   variants: [{ id: `${id}-v`, size: '200 g', option: null, price: 900, weight: '250 g', burnTime: '', image: 'https://img/x.webp' }],
   ...extra
 });
-const bouquet = (id: string) => ({ id, name: id, price: 0, priceStatus: 'missing', isActive: true, collection: 'candle-bouquets', variants: [{ id: `${id}-v`, size: 'One', option: null, price: null, weight: '', burnTime: '', image: 'https://img/b.webp' }] });
+const bouquet = (id: string) => ({ id, name: id, price: 0, priceStatus: 'missing', isActive: true, collection: 'floral-bouquets', variants: [{ id: `${id}-v`, size: 'One', option: null, price: null, weight: '', burnTime: '', image: 'https://img/b.webp' }] });
 const ALL = { RAZORPAY_KEY_ID: true, RAZORPAY_KEY_SECRET: true, RAZORPAY_WEBHOOK_SECRET: true, SHIPROCKET_EMAIL: true, SHIPROCKET_PASSWORD: true, SHIPROCKET_WEBHOOK_TOKEN: true };
 const base = {
   products: [priced('a'), bouquet('b1'), bouquet('b2'), bouquet('b3'), bouquet('b4')],
