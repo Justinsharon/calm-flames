@@ -21,10 +21,14 @@ import { NotFoundPage } from './NotFoundPage';
 import { recordRecentlyViewed } from '../lib/recentlyViewed';
 import { imageSrcSet, isStorePhoto, sizedImage, STAGE_SIZES, STAGE_WIDTHS } from '../../lib/imageUrl';
 
+/**
+ * Board P-*.dc.html: each callout's dot sits ON the product and the line runs outward to its tag.
+ * Spots are relative to the cut-out box (.cutbox): index 1 (colour/design) goes left, 0 and 2 right.
+ */
 const CALLOUT_SPOTS: React.CSSProperties[] = [
-  { right: '4%', top: '30%' },
-  { left: '2%', top: '46%' },
-  { right: '8%', top: '62%' }
+  { left: '60%', top: '30%' },
+  { right: '60%', top: '48%' },
+  { left: '58%', top: '66%' }
 ];
 
 /**
@@ -105,10 +109,11 @@ export const ProductPage: React.FC = () => {
             <div className="stage">
               <span className="ghost" aria-hidden="true">{t.before || t.script}</span>
               <span className="glow" aria-hidden="true" />
-              {cut ? <img className="cut" src={sizedImage(cut, 1080)} srcSet={imageSrcSet(cut, STAGE_WIDTHS)} sizes={isStorePhoto(cut) ? STAGE_SIZES : undefined} alt={[p.name, choice.option].filter(Boolean).join(', ')} width={520} height={520} decoding="async" fetchPriority="high" /> : <MatchAvatar size={120} />}
               <span className="contact" aria-hidden="true" />
+              <div className="cutbox">
+              {cut ? <img className="cut" src={sizedImage(cut, 1080)} srcSet={imageSrcSet(cut, STAGE_WIDTHS)} sizes={isStorePhoto(cut) ? STAGE_SIZES : undefined} alt={[p.name, choice.option].filter(Boolean).join(', ')} width={520} height={520} decoding="async" fetchPriority="high" /> : <MatchAvatar size={120} />}
               {callouts.map((c, i) => (
-                <span key={c.label} className={`callout ${i === 1 ? '' : 'left'} pdp-callout`} style={CALLOUT_SPOTS[i]} aria-hidden="true">
+                <span key={c.label} className={`callout ${i === 1 ? 'left' : ''} pdp-callout`} style={CALLOUT_SPOTS[i]} aria-hidden="true">
                   <span className="dot" />
                   <span className="lead" />
                   <span className="tag">
@@ -118,6 +123,7 @@ export const ProductPage: React.FC = () => {
                   </span>
                 </span>
               ))}
+              </div>
             </div>
             {callouts.length > 0 && (
               <ul className="pdp-callouts-inline" aria-label="Details">
