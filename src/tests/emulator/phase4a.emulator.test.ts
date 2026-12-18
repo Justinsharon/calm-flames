@@ -208,6 +208,9 @@ describe('security rules for the new fields, taxonomy and settings', () => {
     await expect(setDoc(doc(clientFor(CUSTOMER).db, 'settings', 'store'), { shippingFee: 0 })).rejects.toMatchObject({ code: 'permission-denied' });
     await expect(setDoc(doc(admin.db, 'settings', 'store'), { shippingFee: -1 })).rejects.toMatchObject({ code: 'permission-denied' });
     await expect(setDoc(doc(admin.db, 'settings', 'store'), { surprise: 1 })).rejects.toMatchObject({ code: 'permission-denied' });
+    // Phase 4J: owner-entered COD minimum is accepted; a negative one is not.
+    await setDoc(doc(admin.db, 'settings', 'store'), { codEnabled: true, codFee: 100, codMaxOrder: 20000, codMinOrder: 1000 });
+    await expect(setDoc(doc(admin.db, 'settings', 'store'), { codMinOrder: -5 })).rejects.toMatchObject({ code: 'permission-denied' });
     await expect(setDoc(doc(admin.db, 'settings', 'other'), {})).rejects.toMatchObject({ code: 'permission-denied' });
     await expect(saveStoreSettings({ freeShippingThreshold: 2000 }, admin)).rejects.toThrow(/both/);
   });
