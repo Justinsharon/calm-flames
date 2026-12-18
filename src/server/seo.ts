@@ -9,7 +9,19 @@ import { productJsonLd } from './siteIndex';
 import { productFromDoc, isActiveProduct } from '../lib/productMapping';
 import { pageFromDoc } from '../lib/pages';
 import { TAXONOMY_SEED_NAMES, isOneOf, COLLECTION_SLUGS, SCENT_FAMILY_SLUGS, OCCASION_SLUGS, type TaxonomyKind } from '../lib/taxonomy';
-import { imageSrcSet, sizedImage, SOFT_BACKDROP_WIDTH, STAGE_SIZES, STAGE_WIDTHS } from '../lib/imageUrl';
+import { imageSrcSet, sizedImage, SOFT_BACKDROP_WIDTH, STAGE_MAX_WIDTH, STAGE_SIZES, STAGE_WIDTHS } from '../lib/imageUrl';
+import { findImageSet, offeredWidths, variantSrcSet, type ImageSet } from '../lib/imageSets';
+
+/**
+ * Phase 4K-2: preload of a photo with pre-generated sizes. It names the first <source> of the
+ * <picture> (AVIF for photos, WebP for cut-outs) with the same widths and sizes, so the browser
+ * reuses it; browsers that cannot decode that type skip the hint.
+ */
+function setPreload(set: ImageSet, maxWidth: number, sizes: string): string {
+  const fmt = set.variants.formats[0];
+  const ws = offeredWidths(set, maxWidth);
+  return `<link rel="preload" as="image" type="image/${fmt}" imagesrcset="${escapeHtml(variantSrcSet(set, fmt, ws))}" imagesizes="${escapeHtml(sizes)}" fetchpriority="high" />`;
+}
 
 export interface PageMeta {
   status: number;
@@ -66,11 +78,19 @@ export function injectMeta(template: string, meta: PageMeta, opts: { canonicalUr
   if (meta.image && /^https?:\/\//.test(meta.image)) {
     html = html.replace('</head>', `    <meta property="og:image" content="${escapeHtml(meta.image)}" />\n  </head>`);
   }
+  const sets = meta.product?.imageSets;
   if (meta.preloadBackdrop && meta.preloadBackdrop !== meta.preload && /^https?:\/\//.test(meta.preloadBackdrop) && meta.status === 200) {
-    // Same URL the page's soft (blurred) backdrop uses: a small resized copy for store photos.
-    html = html.replace('</head>', `    <link rel="preload" as="image" href="${escapeHtml(sizedImage(meta.preloadBackdrop, SOFT_BACKDROP_WIDTH))}" fetchpriority="high" />\n  </head>`);
+    // Same URL the page's soft (blurred) backdrop uses: a small copy (Room → Picture, sizes 100vw).
+    const set = findImageSet(sets, meta.preloadBackdrop);
+    const link = set
+      ? setPreload(set, SOFT_BACKDROP_WIDTH, '100vw')
+      : `<link rel="preload" as="image" href="${escapeHtml(sizedImage(meta.preloadBackdrop, SOFT_BACKDROP_WIDTH))}" fetchpriority="high" />`;
+    html = html.replace('</head>', `    ${link}\n  </head>`);
   }
-  if (meta.preload && /^https?:\/\//.test(meta.preload) && meta.status === 200) {
+  const stageSet = meta.preload && meta.status === 200 ? findImageSet(sets, meta.preload) : undefined;
+  if (stageSet) {
+    html = html.replace('</head>', `    ${setPreload(stageSet, STAGE_MAX_WIDTH, STAGE_SIZES)}\n  </head>`);
+  } else if (meta.preload && /^https?:\/\//.test(meta.preload) && meta.status === 200) {
     const set = imageSrcSet(meta.preload, STAGE_WIDTHS);
     const hints = set ? ` imagesrcset="${escapeHtml(set)}" imagesizes="${STAGE_SIZES}"` : '';
     const href = set ? sizedImage(meta.preload, STAGE_WIDTHS[STAGE_WIDTHS.length - 1]) : meta.preload;

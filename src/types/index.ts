@@ -142,6 +142,8 @@ export interface Product {
   cutoutImage?: string;
   optionImages?: Record<string, string>;
   variants?: import('../lib/variants').ProductVariant[];
+  /** Phase 4K-2: pre-generated sizes of the photos above (absent on older docs). */
+  imageSets?: import('../lib/imageSets').ImageSet[];
 }
 
 export interface BrandCategoryItem {

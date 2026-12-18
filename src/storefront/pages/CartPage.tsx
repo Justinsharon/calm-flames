@@ -15,6 +15,7 @@ import { ProductCard } from '../components/ProductCard';
 import { Room, Portal } from '../components/Room';
 import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
 import { Button, ButtonLink, QtyStepper } from '../components/ui';
+import { ProductImage } from '../components/ProductImage';
 
 /** Free-shipping line under the title (no box). Shown only when shipping is configured. */
 export function shippingMessage(subtotal: number, threshold: number | null): { text: string; progress: number } | null {
@@ -40,7 +41,7 @@ const Line: React.FC<{ line: CartLine; total?: number; familyNames: Record<strin
   const photo = (
     <span className="mini-room" aria-hidden="true">
       <span className="glow" />
-      {image ? <img src={image} alt="" loading="lazy" decoding="async" /> : null}
+      {image ? <ProductImage src={image} sizes="110px" maxWidth={400} fallbackWidths={[320]} placeholder={false} /> : null}
     </span>
   );
   return (

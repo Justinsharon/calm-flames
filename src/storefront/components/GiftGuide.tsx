@@ -4,7 +4,7 @@ import { GIFT_GUIDE_MAX_INPUT, GIFT_GUIDE_QUICK_REPLIES, type GiftGuideResponse 
 import { formatInr } from '../../lib/storefront';
 import { paths } from '../../lib/routes';
 import { MatchAvatar } from './ui';
-import { sizedImage } from '../../lib/imageUrl';
+import { ProductImage } from './ProductImage';
 
 type Msg = { from: 'you'; text: string } | { from: 'guide'; text: string; result?: GiftGuideResponse };
 
@@ -77,7 +77,7 @@ export const GiftGuide: React.FC<{ open: boolean; setOpen: (o: boolean) => void 
                   <ul style={{ listStyle: 'none', margin: '10px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
                     {m.result.suggestions.map((s) => (
                       <li key={s.productId} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: 10, borderRadius: 14, border: '1px solid rgba(244,237,231,.14)' }}>
-                        {s.image ? <img src={sizedImage(s.image, 320)} alt="" loading="lazy" decoding="async" style={{ width: 56, height: 56, borderRadius: 12, objectFit: 'cover', flex: 'none' }} /> : <span style={{ width: 56, height: 56, borderRadius: 12, background: 'var(--color-ink-2)', flex: 'none' }} />}
+                        {s.image ? <ProductImage src={s.image} sizes="56px" maxWidth={400} fallbackWidths={[320]} style={{ width: 56, height: 56, borderRadius: 12, objectFit: 'cover', flex: 'none' }} /> : <span style={{ width: 56, height: 56, borderRadius: 12, background: 'var(--color-ink-2)', flex: 'none' }} />}
                         <span style={{ flex: 1, minWidth: 0 }}>
                           <span className="serif" style={{ fontSize: 18, display: 'block', lineHeight: 1.2 }}>{s.name}</span>
                           <span style={{ fontSize: 13, fontWeight: 700 }}>{formatInr(s.price)}</span>

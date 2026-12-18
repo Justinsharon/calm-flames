@@ -15,6 +15,7 @@ import { pageFromDoc, type SitePage } from '../lib/pages';
 import { parseStoreSettings } from '../lib/storeSettings';
 import type { TaxonomyDoc, TaxonomyKind } from '../lib/taxonomy';
 import { matchRoute, type RouteName } from '../lib/routes';
+import { normalizeCdnBase } from '../lib/imageSets';
 import { snapshotScript, type SiteSnapshot } from '../lib/siteSnapshot';
 import { injectMeta, resolveMeta, type PageMeta } from './seo';
 
@@ -63,6 +64,31 @@ export async function readSiteSnapshot(): Promise<SiteSnapshot> {
   return JSON.parse(JSON.stringify(snapshot));
 }
 
+/**
+ * Phase 4K-2: the snapshot a page is rendered from and that is inlined into it. Size records are
+ * kept only for photos a page can show from it: each product's card photo and hover photo (and
+ * taxonomy header photos), or every photo of the product on its own product page; blur
+ * placeholders (base64, they barely compress) only for card photos and that product's photos.
+ * The server renders from this same copy, so hydration matches; the live listener brings the rest.
+ */
+export function snapshotForPage(snapshot: SiteSnapshot, productSlug?: string): SiteSnapshot {
+  const headers = new Set(
+    Object.values(snapshot.taxonomy || {})
+      .flat()
+      .map((t) => (t as { headerImage?: string }).headerImage)
+      .filter((u): u is string => !!u)
+  );
+  const products = snapshot.products.map((p) => {
+    if (!p.imageSets?.length || (productSlug && p.slug === productSlug)) return p;
+    const keep = new Set([p.image, p.galleryImages?.[1]]);
+    const sets = p.imageSets
+      .filter((s) => keep.has(s.src) || headers.has(s.src))
+      .map((s) => (s.src === p.image || !s.placeholder ? s : { ...s, placeholder: '' }));
+    return { ...p, imageSets: sets };
+  });
+  return { ...snapshot, products };
+}
+
 export function getSiteSnapshot(now = Date.now()): Promise<SiteSnapshot> {
   if (cache && cache.gen === generation && now - cache.at < SNAPSHOT_TTL_MS) return cache.value;
   const gen = generation;
@@ -108,11 +134,28 @@ export function bootScript(modules: string[]): string {
   );
 }
 
+/** Origin the page's photo sizes load from (CDN base, else the Storage host of the first set). */
+export function photoOrigin(snapshot: SiteSnapshot, cdnBase: string): string {
+  try {
+    if (cdnBase) return new URL(cdnBase).origin;
+    for (const p of snapshot.products) if (p.imageSets?.[0]) return new URL(p.imageSets[0].src).origin;
+  } catch {
+    /* malformed URL: no hint */
+  }
+  return '';
+}
+
 export function finishDocument(template: string, meta: PageMeta, opts: { canonicalUrl?: string; assets?: ShellAssets; appHtml?: string; snapshot?: SiteSnapshot; route?: string }): string {
   let html = injectMeta(template, meta, { canonicalUrl: opts.canonicalUrl, backdrops: opts.assets?.backdrops });
   const ssr = opts.appHtml !== undefined && !!opts.snapshot;
   const head: string[] = [];
   for (const f of opts.assets?.fonts || []) head.push(`<link rel="preload" as="font" type="font/woff2" href="${f}" crossorigin />`);
+  // Phase 4K-2: the browser builds the same image URLs as the server render (src/lib/imageSets.ts).
+  const cdn = normalizeCdnBase(process.env.IMAGE_CDN_BASE);
+  if (cdn) head.push(`<script>window.__TCF_IMG_BASE__=${JSON.stringify(cdn).replace(/</g, '\\u003c')}</script>`);
+  // Photo sizes load from the CDN or Storage host, not this origin: open that connection at once.
+  const imgOrigin = ssr ? photoOrigin(opts.snapshot!, cdn) : '';
+  if (imgOrigin) html = html.replace('<head>', `<head>\n    <link rel="preconnect" href="${imgOrigin}" />`);
   if (head.length) html = html.replace('</head>', `    ${head.join('\n    ')}\n  </head>`);
   for (const c of opts.assets?.css || []) {
     const re = new RegExp(`<link rel="stylesheet"[^>]*href="${c.href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`);
@@ -159,7 +202,7 @@ export function createStorefrontHandler(opts: {
     let snapshot: SiteSnapshot | undefined;
     if (isSsrPath(req.path)) {
       try {
-        snapshot = await loadSnapshot();
+        snapshot = snapshotForPage(await loadSnapshot(), m?.name === 'product' ? m.params.slug : undefined);
         appHtml = await opts.render(req.originalUrl || req.url, snapshot);
       } catch (e) {
         console.error(`SSR failed for ${req.path}; sending the client shell:`, e);
