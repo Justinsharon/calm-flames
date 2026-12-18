@@ -9,6 +9,7 @@ import { usePage } from '../hooks/usePages';
 import { PageHero, HeroTitle } from '../components/PageHero';
 import { Accordion, RingIcon } from '../components/ui';
 import { Room, Portal } from '../components/Room';
+import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
 import { BACKDROPS } from '../lib/backdrops.generated';
 
 /**
@@ -36,7 +37,7 @@ export const SupportPage: React.FC = () => {
     <>
       <PageHero
         crumbs={[{ label: 'Home', to: paths.home() }, { label: 'Help & Support' }]}
-        image={BACKDROPS.x029}
+        image={BOARD_HEROES.support}
         eyebrow="We're here to help"
         title={<HeroTitle before="Help &" script="support" />}
         sub="Track an order, find an answer, or talk to a real person in our studio."
@@ -63,7 +64,7 @@ export const SupportPage: React.FC = () => {
         </div>
       </section>
 
-      <Room id="track" image={BACKDROPS.x026} soft label="Track your order" style={{ marginTop: 70 }}>
+      <Room id="track" image={BACKDROPS.bX026} soft label="Track your order" style={{ marginTop: 70 }}>
         <div className="wrap" style={{ paddingTop: 100, paddingBottom: 100 }}>
           <TrackOrder />
         </div>
@@ -90,7 +91,7 @@ export const SupportPage: React.FC = () => {
         </section>
       )}
 
-      <Room id="contact" image={BACKDROPS.x040} soft label="Talk to us">
+      <Room id="contact" image={BACKDROPS.bX040} soft label="Talk to us">
         <div className="wrap" style={{ paddingTop: 100, paddingBottom: 100 }}>
           <p className="micro">Contact</p>
           <h2 className="h2x" style={{ marginBottom: 40 }}>
@@ -104,7 +105,7 @@ export const SupportPage: React.FC = () => {
           <SupportForm />
         </div>
       </Room>
-      <Portal to={paths.infoAll()} image={BACKDROPS.x040} eyebrow="Continue · Help & info" before="Shipping, returns" script="& care" text="Everything about your order, your candles and the people who make them." />
+      <Portal to={paths.infoAll()} image={BACKDROPS.bX040} eyebrow="Continue · Help & info" before="Shipping, returns" script="& care" text="Everything about your order, your candles and the people who make them." />
     </>
   );
 };

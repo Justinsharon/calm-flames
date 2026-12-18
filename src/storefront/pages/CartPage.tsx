@@ -13,7 +13,7 @@ import { variantDetail } from '../../lib/lineDetail';
 import { useDocumentMeta } from '../hooks/useMotion';
 import { ProductCard } from '../components/ProductCard';
 import { Room, Portal } from '../components/Room';
-import { HERO_ASSET } from '../../data/siteContent';
+import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
 import { Button, ButtonLink, QtyStepper } from '../components/ui';
 
 /** Free-shipping line under the title (no box). Shown only when shipping is configured. */
@@ -104,7 +104,7 @@ export const CartPage: React.FC = () => {
 
   if (!loading && lines.length === 0) {
     return (
-      <Room image={HERO_ASSET} soft eager className="cart-room" label="Your cart">
+      <Room image={BOARD_HEROES.cart} soft eager className="cart-room" label="Your cart">
         <div className="wrap" style={{ paddingTop: 160, paddingBottom: 140, minHeight: '70vh' }}>
           <p className="micro">Your cart · 0 items</p>
           <h1 className="h2x">
@@ -122,7 +122,7 @@ export const CartPage: React.FC = () => {
 
   return (
     <>
-      <Room image={backdrop || HERO_ASSET} soft eager className="cart-room" label="Your cart">
+      <Room image={BOARD_HEROES.cart} soft eager className="cart-room" label="Your cart">
         <div className="wrap cart-grid" style={{ paddingTop: 140, paddingBottom: 100 }}>
           <div style={{ minWidth: 0 }}>
             <p className="micro">
@@ -219,7 +219,7 @@ export const CartPage: React.FC = () => {
           </aside>
         </div>
       </Room>
-      <Portal to={paths.checkout()} image={backdrop || HERO_ASSET} eyebrow="Continue · Checkout" before="Check" script="out" text={`UPI, cards, netbanking${cod ? ' or cash on delivery' : ''}.`} />
+      <Portal to={paths.checkout()} image={BOARD_HEROES.cart} eyebrow="Continue · Checkout" before="Check" script="out" text={`UPI, cards, netbanking${cod ? ' or cash on delivery' : ''}.`} />
     </>
   );
 };

@@ -1,8 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { useApprovedReviews } from '../hooks/useReviews';
-import { BACKDROPS } from '../lib/backdrops.generated';
-const journalBackdrop = BACKDROPS.x033;
+const journalBackdrop = BOARD_HEROES.journal;
 import { ReviewCard } from '../components/ReviewCard';
 import { useCatalog } from '../../context/CatalogContext';
 import { useTaxonomy } from '../../context/TaxonomyContext';
@@ -14,6 +13,7 @@ import { usePage, usePublishedPages } from '../hooks/usePages';
 import { PageHero, HeroTitle } from '../components/PageHero';
 import { ProductGrid } from '../components/ProductCard';
 import { EmptyNote } from '../components/ui';
+import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
 import { NotFoundPage } from './NotFoundPage';
 
 /** The Journal's filter chips (2027 board); "All" plus the owner's four categories. */

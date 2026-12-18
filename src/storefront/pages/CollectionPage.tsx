@@ -1,8 +1,6 @@
 import { Portal } from '../components/Room';
 import { fragranceOptions, formatInr as _formatInr } from '../../lib/storefront';
 import { useStoreSettings } from '../../context/StoreSettingsContext';
-import { BACKDROPS } from '../lib/backdrops.generated';
-const shopBackdrop = BACKDROPS.x029;
 import React, { useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { useCatalog } from '../../context/CatalogContext';
@@ -23,6 +21,7 @@ import { PageHero, HeroTitle } from '../components/PageHero';
 import { ProductGrid } from '../components/ProductCard';
 import { ArchTile } from '../components/Tiles';
 import { ButtonLink, EmptyNote, SectionHead } from '../components/ui';
+import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
 import { NotFoundPage } from './NotFoundPage';
 
 const SORTS: { id: SortKey; label: string }[] = [
@@ -91,7 +90,9 @@ export const CollectionPage: React.FC<{ all?: boolean }> = ({ all: shopAll = fal
   return (
     <>
       <PageHero
-        image={shopAll ? shopBackdrop : tileImage(collection as any, all)}
+        image={shopAll ? BOARD_HEROES.shopAll : COLLECTION_HEROES[collection.slug] || tileImage(collection as any, all)}
+        position={shopAll ? '50% 45%' : '50% 40%'}
+        side={shopAll ? 0.6 : 0.55}
         crumbs={[{ label: 'Home', to: paths.home() }, ...(shopAll ? [{ label: 'Shop all' }] : [{ label: 'Shop all', to: paths.shop() }, { label: collection.name }])]}
         title={<HeroTitle before={t.before} script={t.script} />}
         sub={collection.description || undefined}

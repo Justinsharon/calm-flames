@@ -17,7 +17,6 @@ import {
   withTag
 } from '../../lib/storefront';
 import { paths } from '../../lib/routes';
-import { BACKDROPS } from '../lib/backdrops.generated';
 import { formatInr } from '../../lib/storefront';
 import { hasVerifiedPrice } from '../../lib/productMapping';
 import { Picture } from '../components/Picture';
@@ -26,6 +25,7 @@ import { usePage, usePublishedPages } from '../hooks/usePages';
 import { ArchTile, OccasionTile, ScentChip } from '../components/Tiles';
 import { ProductGrid } from '../components/ProductCard';
 import { ButtonLink, RingIcon, SectionHead, Title } from '../components/ui';
+import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
 import { sizedImage } from '../../lib/imageUrl';
 
 /** Home: Hero → trust strip → Collections → Bestsellers → Build a Box → Shop by Scent → Gifting →
@@ -34,13 +34,7 @@ import { sizedImage } from '../../lib/imageUrl';
  * Board Main.dc.html hero: five collection photos (bundled decoration, like the backdrops), one shown
  * at a time, switched from the "Now showing" card. Names, links and "From ₹…" come from live data.
  */
-const HERO_SLIDES = [
-  { slug: 'coconut-shell', image: BACKDROPS.heroCoconut },
-  { slug: 'pillar-sculptural', image: BACKDROPS.heroPillar },
-  { slug: 'urli-centrepieces', image: BACKDROPS.heroUrli },
-  { slug: 'jar-candles', image: BACKDROPS.heroJars },
-  { slug: 'floral-bouquets', image: BACKDROPS.heroBouquets }
-] as const;
+const HERO_SLIDES = HOME_SLIDES;
 
 export const HomePage: React.FC = () => {
   useDocumentMeta(undefined, undefined);

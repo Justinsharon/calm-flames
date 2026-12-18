@@ -22,7 +22,7 @@ const MAX_BYTES = 180 * 1024;
 const FORMATS = [
   { ext: 'avif', q: [55, 48, 42, 36, 30, 25], enc: (s: sharp.Sharp, q: number) => s.avif({ quality: q, effort: 6 }) },
   { ext: 'webp', q: [72, 64, 56, 48, 40, 32, 25, 18], enc: (s: sharp.Sharp, q: number) => s.webp({ quality: q, effort: 6 }) },
-  { ext: 'jpg', q: [74, 66, 58, 50, 42, 36], enc: (s: sharp.Sharp, q: number) => s.jpeg({ quality: q, mozjpeg: true, progressive: true }) }
+  { ext: 'jpg', q: [74, 66, 58, 50, 42, 36, 30, 25], enc: (s: sharp.Sharp, q: number) => s.jpeg({ quality: q, mozjpeg: true, progressive: true }) }
 ] as const;
 
 const camel = (s: string) => s.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());

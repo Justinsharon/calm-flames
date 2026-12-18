@@ -27,7 +27,7 @@ export interface PageMeta {
 }
 
 /** Bundled first-screen backdrops (file stem in src/assets/backdrops). */
-export type BackdropName = 'lotus-urli' | 'x029' | 'x033' | 'x040' | 'hero-coconut';
+export type BackdropName = 'b-rosewood' | 'b-x029' | 'b-x033' | 'b-x040';
 
 /**
  * name → AVIF srcset ("/assets/x029-640-hash.avif 640w, …") from Vite's build manifest
@@ -124,7 +124,7 @@ export async function resolveMeta(pathname: string): Promise<PageMeta> {
   try {
     switch (m.name) {
       case 'home':
-        return { ...base(), backdrop: 'hero-coconut' };
+        return { ...base(), backdrop: 'b-rosewood' };
       case 'product': {
         const db = getAdminDb();
         const slug = m.params.slug;
@@ -149,7 +149,7 @@ export async function resolveMeta(pathname: string): Promise<PageMeta> {
       case 'occasion':
         return taxonomyMeta('occasions', m.params.occasion, OCCASION_SLUGS, ' gifts');
       case 'journal':
-        return { ...base('Journal'), backdrop: 'x033' };
+        return { ...base('Journal'), backdrop: 'b-x033' };
       case 'article':
       case 'info': {
         const slug = m.params.slug;
@@ -165,11 +165,11 @@ export async function resolveMeta(pathname: string): Promise<PageMeta> {
       case 'checkout':
         return base('Checkout');
       case 'shop':
-        return { ...base('Shop all candles', 'Every candle we pour: pillars, jars, coconut shells, urlis, flower candles and bouquets.'), backdrop: 'x029' };
+        return { ...base('Shop all candles', 'Every candle we pour: pillars, jars, coconut shells, urlis, flower candles and bouquets.'), backdrop: 'b-x029' };
       case 'infoAll':
-        return { ...base('Our story & help', 'Our story, shipping, returns, privacy, terms, corporate gifting and FAQ.'), backdrop: 'x040' };
+        return { ...base('Our story & help', 'Our story, shipping, returns, privacy, terms, corporate gifting and FAQ.'), backdrop: 'b-x040' };
       case 'signIn':
-        return { ...base('Sign in', 'Sign in with Google to keep your favourites and orders in one place.'), backdrop: 'lotus-urli' };
+        return { ...base('Sign in', 'Sign in with Google to keep your favourites and orders in one place.'), backdrop: 'b-rosewood' };
       case 'account':
         return base('Your account');
       case 'orderConfirmed':

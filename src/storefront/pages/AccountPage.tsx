@@ -13,8 +13,8 @@ import { useDocumentMeta } from '../hooks/useMotion';
 import { ProductGrid } from '../components/ProductCard';
 import { Button, ButtonLink, EmptyNote } from '../components/ui';
 import { readRecentlyViewed } from '../lib/recentlyViewed';
+import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
 import { Room } from '../components/Room';
-import { HERO_ASSET } from '../../data/siteContent';
 
 type Tab = 'favourites' | 'orders' | 'addresses';
 const TABS: { id: Tab; label: string }[] = [
@@ -131,7 +131,7 @@ export const AccountPage: React.FC = () => {
   const backdrop = favProducts.find((p) => p.image)?.image || recent.find((p) => p.image)?.image;
   return (
     <>
-      <Room image={backdrop || HERO_ASSET} soft eager label="Your account">
+      <Room image={BOARD_HEROES.account} soft eager label="Your account">
         <div className="wrap acct-head">
           <span className="serif acct-av" aria-hidden="true">{first.charAt(0).toUpperCase()}</span>
           <div style={{ flex: '1 1 260px', minWidth: 0 }}>

@@ -15,6 +15,7 @@ import { useDocumentMeta } from '../hooks/useMotion';
 import { PageHero } from '../components/PageHero';
 import { Button, EmptyNote } from '../components/ui';
 import { NotFoundPage } from './NotFoundPage';
+import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
 import { sizedImage } from '../../lib/imageUrl';
 
 /**
@@ -202,7 +203,7 @@ export const BuildBoxPage: React.FC = () => {
     return [p?.name, v?.option, s.fragrance].filter(Boolean).join(' · ');
   };
 
-  const hero = eligible.find((p) => p.image)?.image;
+  const hero = BOARD_HEROES.buildBox;
   const sizeName = (n: number) => cfg.sizes.find((s) => s.count === n)?.name;
 
   return (
