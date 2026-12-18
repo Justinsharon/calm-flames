@@ -133,6 +133,14 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
   skip them. A delivered COD parcel sets `COD_COLLECTED`. Labels and dashboard counts live in `src/lib/orderLabels.ts`:
   EXPIRED/FAILED are hidden (Admin "Show abandoned"; never shown to customers), and "Active products" counts
   `isActive` only (Admin "Show retired"). Old data: `npm run fix:cod-orders [-- --apply]` (docs/deploy.md §6.8).
+- **Phase 4K-2 — Photo sizes (on `phase-4k2-images`):** the importer prefers `launch-pack/images-2x/<name>` (same Storage
+  paths/fields; `--images-only` writes only photo fields + `imageSets`). Product photos get fixed copies made with sharp
+  (`src/server/imageVariants.ts`: 400/800/1200/1600 never above the original; AVIF q55 + WebP q82 + JPEG q85, or WebP + PNG
+  for cut-outs; 20 px blur placeholder) at `products/<id>/v/<hash>/<w>.<ext>` (immutable cache), recorded as
+  `imageSets` [{src, w, h, placeholder, alpha, variants}] on the product (`src/lib/imageSets.ts`). Made by both importers,
+  `POST /api/admin/products/:id/image-sets` (called after Admin photo writes) and `npm run images:backfill`.
+  `<ProductImage>` renders <picture> (AVIF/WebP/fallback, width/height, placeholder; eager only for the stage cut-out);
+  docs without sets fall back to `/img`. `IMAGE_CDN_BASE` (optional) swaps the public Storage URL for a CDN.
 - **Phase 4 — Go live:** owner enters prices/photos/settings in Firebase; owner sets Razorpay env vars +
   webhook; test payment; enable checkout; deploy to Cloud Run; point thecalmflames.com.
 - **Later:** UI polish.
@@ -152,6 +160,7 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
   inventory) · steps in `docs/catalog-migration.md`
 - Go-live readiness (read-only): `npm run golive:check [-- --url https://…]`
 - COD order fix (Phase 4K-0, once): `npm run fix:cod-orders [-- --apply]` (dry run by default; idempotent)
+- Photo sizes (Phase 4K-2): `npm run images:backfill [-- --apply]` (dry run by default; idempotent) · `npm run import:launch-pack -- --images-only [--apply]`
 - Maintenance sweep: `npm run expire-reservations` (also `POST /api/admin/maintenance/expire-reservations`)
 - Real checkout additionally requires `CHECKOUT_ENABLED=true` (Phase 4 only) and shipping set in `settings/store`.
 - Env: copy `.env.example` → `.env.local`.
