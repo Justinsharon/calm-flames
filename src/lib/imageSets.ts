@@ -30,6 +30,11 @@ export interface ImageSet {
   variants: {
     /** Storage folder of the copies: `products/<id>/v/<hash>`. */
     path: string;
+    /**
+     * Phase 4K-3: the bucket holding the copies when it is not the store bucket (the public
+     * `IMAGE_BUCKET` behind Cloud CDN). Absent = next to the original in the store bucket.
+     */
+    bucket?: string;
     widths: number[];
     /** Preferred first; the last one is the <img> fallback. */
     formats: VariantFormat[];
@@ -53,6 +58,8 @@ export function variantWidths(masterWidth: number): number[] {
 const isPosInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v > 0;
 const FORMATS = new Set<VariantFormat>(['avif', 'webp', 'jpg', 'png']);
 const PATH_RE = /^products\/[A-Za-z0-9_-]+\/v\/[a-f0-9]{8,64}$/;
+/** Cloud Storage bucket names (lowercase letters, digits, dots, dashes, underscores). */
+export const BUCKET_RE = /^[a-z0-9][a-z0-9._-]{1,220}[a-z0-9]$/;
 
 /** Well-formed sets only (anything malformed is dropped, so a bad record never breaks a page). */
 export function parseImageSets(raw: unknown): ImageSet[] {
@@ -65,6 +72,7 @@ export function parseImageSets(raw: unknown): ImageSet[] {
     if (!v || typeof v.path !== 'string' || !PATH_RE.test(v.path)) continue;
     if (!Array.isArray(v.widths) || !v.widths.length || !v.widths.every(isPosInt)) continue;
     if (!Array.isArray(v.formats) || !v.formats.length || !v.formats.every((f: any) => FORMATS.has(f))) continue;
+    if (v.bucket !== undefined && (typeof v.bucket !== 'string' || !BUCKET_RE.test(v.bucket))) continue;
     const placeholder = typeof r.placeholder === 'string' && r.placeholder.startsWith('data:image/') && r.placeholder.length < 4000 ? r.placeholder : '';
     out.push({
       src: r.src,
@@ -72,7 +80,12 @@ export function parseImageSets(raw: unknown): ImageSet[] {
       h: r.h,
       placeholder,
       alpha: r.alpha === true,
-      variants: { path: v.path, widths: [...v.widths].sort((a: number, b: number) => a - b), formats: [...v.formats] }
+      variants: {
+        path: v.path,
+        widths: [...v.widths].sort((a: number, b: number) => a - b),
+        formats: [...v.formats],
+        ...(v.bucket ? { bucket: v.bucket } : {})
+      }
     });
   }
   return out;
@@ -116,6 +129,12 @@ export function variantUrl(set: ImageSet, width: number, format: VariantFormat, 
   const object = `${set.variants.path}/${width}.${format}`;
   if (cdnBase) return `${cdnBase}/${object}`;
   const u = new URL(set.src);
+  if (set.variants.bucket) {
+    // A separate public bucket (Phase 4K-3): plain Cloud Storage URL; on the local emulator, the
+    // emulator's download URL for that bucket.
+    if (u.hostname === 'firebasestorage.googleapis.com') return `https://storage.googleapis.com/${set.variants.bucket}/${object}`;
+    return `${u.origin}/v0/b/${set.variants.bucket}/o/${encodeURIComponent(object)}?alt=media`;
+  }
   const m = /^\/v0\/b\/([^/]+)\/o\//.exec(u.pathname);
   const bucket = m ? m[1] : '';
   return `${u.origin}/v0/b/${bucket}/o/${encodeURIComponent(object)}?alt=media`;

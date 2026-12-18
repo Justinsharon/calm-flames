@@ -339,6 +339,8 @@ export function diffRow(row: ParsedRow, existing: Record<string, any> | null): {
 export interface ImportOptions {
   db: Firestore;
   bucket?: BucketLike;
+  /** Phase 4K-3: where photo sizes go (IMAGE_BUCKET); default the store bucket. */
+  sizesBucket?: BucketLike;
   rows: RawRow[];
   photosDir?: string;
   apply?: boolean;
@@ -407,7 +409,7 @@ export async function importCatalog(opts: ImportOptions): Promise<ImportReport> 
         imageUrls.push(url);
         // Best effort: a photo sharp cannot read still imports and is served through /img.
         try {
-          freshSets.push((await ensureImageSet(opts.bucket as any, fs.readFileSync(f.file), row.id, url, true)).set);
+          freshSets.push((await ensureImageSet((opts.sizesBucket || opts.bucket) as any, fs.readFileSync(f.file), row.id, url, true, opts.bucket!.name)).set);
         } catch (e) {
           console.warn(`  ${row.id}: no sizes for ${path.basename(f.file)} (${(e as Error).message})`);
         }

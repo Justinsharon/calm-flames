@@ -141,6 +141,10 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
   `POST /api/admin/products/:id/image-sets` (called after Admin photo writes) and `npm run images:backfill`.
   `<ProductImage>` renders <picture> (AVIF/WebP/fallback, width/height, placeholder; eager only for the stage cut-out);
   docs without sets fall back to `/img`. `IMAGE_CDN_BASE` (optional) swaps the public Storage URL for a CDN.
+- **Phase 4K-3 — Cloud CDN (on `phase-4k3-cdn`):** `IMAGE_BUCKET` (optional) sends photo sizes to a separate public
+  bucket (`calm-flames-img`; `getSizesBucket()`), never making the store bucket (which holds `support/`) public; each set
+  records `variants.bucket`, and `images:backfill` remakes older sets there. `docs/cdn.md`: backend bucket + Cloud CDN,
+  global external HTTPS LB, managed cert for `img.thecalmflames.com`, the one GoDaddy A record, `IMAGE_CDN_BASE`, purge, cost.
 - **Phase 4 — Go live:** owner enters prices/photos/settings in Firebase; owner sets Razorpay env vars +
   webhook; test payment; enable checkout; deploy to Cloud Run; point thecalmflames.com.
 - **Later:** UI polish.

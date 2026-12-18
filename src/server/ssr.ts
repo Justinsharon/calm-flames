@@ -15,7 +15,7 @@ import { pageFromDoc, type SitePage } from '../lib/pages';
 import { parseStoreSettings } from '../lib/storeSettings';
 import type { TaxonomyDoc, TaxonomyKind } from '../lib/taxonomy';
 import { matchRoute, type RouteName } from '../lib/routes';
-import { normalizeCdnBase } from '../lib/imageSets';
+import { normalizeCdnBase, variantUrl } from '../lib/imageSets';
 import { snapshotScript, type SiteSnapshot } from '../lib/siteSnapshot';
 import { injectMeta, resolveMeta, type PageMeta } from './seo';
 
@@ -134,11 +134,14 @@ export function bootScript(modules: string[]): string {
   );
 }
 
-/** Origin the page's photo sizes load from (CDN base, else the Storage host of the first set). */
+/** Origin the page's photo sizes load from (CDN base, else the host of the first set's copies). */
 export function photoOrigin(snapshot: SiteSnapshot, cdnBase: string): string {
   try {
     if (cdnBase) return new URL(cdnBase).origin;
-    for (const p of snapshot.products) if (p.imageSets?.[0]) return new URL(p.imageSets[0].src).origin;
+    for (const p of snapshot.products) {
+      const set = p.imageSets?.[0];
+      if (set) return new URL(variantUrl(set, set.variants.widths[0], set.variants.formats[0], '')).origin;
+    }
   } catch {
     /* malformed URL: no hint */
   }
