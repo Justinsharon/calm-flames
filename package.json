@@ -23,7 +23,8 @@
     "migrate:coupons": "tsx scripts/migrate-coupons.ts",
     "golive:check": "tsx scripts/golive-check.ts",
     "import:launch-pack": "tsx scripts/import-launch-pack.ts",
-    "build:backdrops": "tsx scripts/build-backdrops.ts"
+    "build:backdrops": "tsx scripts/build-backdrops.ts",
+    "retire:legacy": "tsx scripts/retire-legacy-products.ts"
   },
   "dependencies": {
     "compression": "^1.7.5",
