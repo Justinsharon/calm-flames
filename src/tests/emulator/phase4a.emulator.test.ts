@@ -151,7 +151,14 @@ describe('import-catalog (Firestore + Storage emulators)', () => {
     expect(again.rows[0].status).toBe('unchanged');
     expect((await getData('products', 'photo-jar'))!.images).toEqual(p.images);
     const [files] = await getAdminBucket().getFiles({ prefix: 'products/photo-jar/' });
-    expect(files).toHaveLength(2);
+    // Two originals; Phase 4K-2 adds fixed sizes under products/<id>/v/ for each photo sharp can read.
+    expect(files.filter((f) => !f.name.includes('/v/'))).toHaveLength(2);
+    const sets = (await getData('products', 'photo-jar'))!.imageSets as any[];
+    for (const s of sets) expect(p.images).toContain(s.src);
+    const copies = files.filter((f) => f.name.includes('/v/'));
+    // Copies live in a content-hash folder, so identical photos share one set of copies.
+    const unique = [...new Map(sets.map((s) => [s.variants.path, s])).values()];
+    expect(copies.length).toBe(unique.reduce((n, s) => n + s.variants.widths.length * s.variants.formats.length, 0));
   });
 });
 
