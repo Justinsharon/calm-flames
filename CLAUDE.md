@@ -123,6 +123,10 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
   `POST /api/hooks/parcel-status` (x-api-key = `SHIPROCKET_WEBHOOK_TOKEN`, always 200), which sends the shipped and
   delivered emails once each. Secrets `SHIPROCKET_EMAIL`/`_PASSWORD`/`_WEBHOOK_TOKEN` go on **production only** (there is
   no test mode). Without them the manual tracking-link flow stays.
+- **Phase 4J — Go-live checks (on `phase-4j-go-live`):** security review fixes: constant-time Razorpay signature
+  compares (`src/server/safeCompare.ts`), plus optional `settings/store.codMinOrder` (owner-entered; COD only from that
+  goods value). `golive:check` also reports bouquets-only unpriced, variants without images, review/journal/page
+  counts, Shiprocket secrets, pickup locations, and shipping/COD values. `docs/deploy.md` §6.0 has the launch-day order.
 - **Phase 4 — Go live:** owner enters prices/photos/settings in Firebase; owner sets Razorpay env vars +
   webhook; test payment; enable checkout; deploy to Cloud Run; point thecalmflames.com.
 - **Later:** UI polish.
