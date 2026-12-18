@@ -115,6 +115,14 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
   resized via `GET /img?u=&w=` (`src/server/imageResize.ts`, sharp, store bucket only, falls back to the original);
   `src/lib/imageUrl.ts` builds the URLs. `npm run build` also writes `dist-ssr/` (copied into the Docker image).
   Dev mode (`npm run dev`) stays a client-rendered SPA.
+- **Phase 4I — Shiprocket (on `phase-4i-shiprocket`):** `src/server/shiprocket.ts` (token cached in `system/shiprocket`,
+  refresh after 8 days or on 401). The pickup locations live in `locations/{BLR,GGN}` (`npm run seed:locations`, create-only; GGN inactive)
+  and `pickup_location` is always sent explicitly. `POST /api/shipping/estimate` (cart/checkout "Delivers by") and
+  `GET /api/shipping/status`. Orders are created in Shiprocket once after COD placement or Razorpay payment (`afterOrderPlaced`).
+  The admin Ship, pickup and cancel actions go through `/api/admin/orders/:n/{ship,pickup,ship-cancel}`. The webhook is
+  `POST /api/hooks/parcel-status` (x-api-key = `SHIPROCKET_WEBHOOK_TOKEN`, always 200), which sends the shipped and
+  delivered emails once each. Secrets `SHIPROCKET_EMAIL`/`_PASSWORD`/`_WEBHOOK_TOKEN` go on **production only** (there is
+  no test mode). Without them the manual tracking-link flow stays.
 - **Phase 4 — Go live:** owner enters prices/photos/settings in Firebase; owner sets Razorpay env vars +
   webhook; test payment; enable checkout; deploy to Cloud Run; point thecalmflames.com.
 - **Later:** UI polish.
