@@ -116,7 +116,7 @@ describe('golive:check report (pure, read-only)', async () => {
   it('blocks on unpriced products, missing shipping and missing Razorpay secrets; never shows values', () => {
     const r = buildReport(base as any);
     const byArea = Object.fromEntries(r.map((c) => [c.area, c]));
-    expect(byArea.Prices).toMatchObject({ level: 'block', message: '1 of 2 active products have no verified price: Urli.' });
+    expect(byArea.Prices).toMatchObject({ level: 'block', message: '1 active product(s) outside the bouquets have no priced variant: Urli.' });
     expect(byArea.Stock).toMatchObject({ level: 'warn' });
     expect(byArea.Shipping.level).toBe('block');
     expect(byArea.Razorpay.message).toBe('Missing: RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET.');

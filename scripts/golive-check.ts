@@ -3,7 +3,8 @@
  *
  *   GOOGLE_APPLICATION_CREDENTIALS=… npm run golive:check -- [--url https://calm-flames-….run.app]
  *
- * Reads: Firestore products, inventory, settings/store, admin count (firebase-admin);
+ * Reads: Firestore products (prices, variant images), inventory, settings/store (shipping, COD), admin count,
+ * review/journal/page counts, Shiprocket pickup locations (firebase-admin);
  * which secrets exist (Secret Manager names via gcloud if available, else this shell's env —
  * never their values); rules release dates (Firebase Rules API); optional live /api/checkout/readiness.
  */
@@ -17,7 +18,7 @@ import { buildReport, formatReport, type Facts } from './golive/report';
 dotenv.config({ path: '.env.local' });
 dotenv.config();
 
-const NAMES = ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET', 'MAINTENANCE_SECRET', 'GEMINI_API_KEY', 'RESEND_API_KEY', 'MAIL_FROM', 'MAIL_PROVIDER', 'ORDER_NOTIFY_EMAIL', 'SUPPORT_NOTIFY_EMAIL', 'PUBLIC_SITE_URL'];
+const NAMES = ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET', 'MAINTENANCE_SECRET', 'GEMINI_API_KEY', 'RESEND_API_KEY', 'MAIL_FROM', 'MAIL_PROVIDER', 'ORDER_NOTIFY_EMAIL', 'SUPPORT_NOTIFY_EMAIL', 'PUBLIC_SITE_URL', 'SHIPROCKET_EMAIL', 'SHIPROCKET_PASSWORD', 'SHIPROCKET_WEBHOOK_TOKEN'];
 
 function secretManagerNames(): Set<string> | null {
   try {
@@ -51,12 +52,16 @@ async function rulesReleases(projectId: string): Promise<Facts['rulesReleases']>
   const urlArg = process.argv.indexOf('--url');
   const liveUrl = urlArg > 0 ? process.argv[urlArg + 1] : undefined;
   const db = getAdminDb();
-  const [prods, inv, settings, admins] = await Promise.all([
+  const [prods, inv, settings, admins, reviews, pages, locations] = await Promise.all([
     db.collection('products').get(),
     db.collection('inventory').get(),
     db.collection('settings').doc('store').get(),
-    db.collection('customers').where('role', '==', 'admin').get()
+    db.collection('customers').where('role', '==', 'admin').get(),
+    db.collection('reviews').select('status').get(),
+    db.collection('pages').select('type', 'published').get(),
+    db.collection('locations').get()
   ]);
+  const reviewCount = (s: string) => reviews.docs.filter((d) => d.get('status') === s).length;
   const sm = secretManagerNames();
   const present = Object.fromEntries(NAMES.map((n) => [n, Boolean(process.env[n]) || Boolean(sm?.has(n))]));
   let liveReadiness: Facts['liveReadiness'];
@@ -77,7 +82,10 @@ async function rulesReleases(projectId: string): Promise<Facts['rulesReleases']>
     liveReadiness,
     rulesReleases: await rulesReleases(process.env.FIREBASE_PROJECT_ID || (firebaseConfig as any).projectId),
     admins: admins.size,
-    publicSiteUrl: process.env.PUBLIC_SITE_URL
+    publicSiteUrl: process.env.PUBLIC_SITE_URL,
+    reviews: { approved: reviewCount('approved'), pending: reviewCount('pending'), rejected: reviewCount('rejected') },
+    pages: pages.docs.map((d) => ({ type: String(d.get('type') || ''), published: d.get('published') === true })),
+    locations: locations.docs.map((d) => ({ id: d.id, nickname: String(d.get('nickname') || ''), pincode: String(d.get('pincode') || ''), active: d.get('active') === true }))
   };
   console.log(`Secrets checked in: ${sm ? 'Secret Manager (names only) + this shell' : 'this shell only (gcloud not available)'}\n`);
   console.log(formatReport(buildReport(facts)));

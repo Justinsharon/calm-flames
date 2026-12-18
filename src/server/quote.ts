@@ -306,9 +306,12 @@ export function computeTotals(
   const shipping = computeShipping(subtotal, shippingCfg);
   const cod = getCodConfig(settings);
   const beforeCod = Math.max(0, subtotal - discount + shipping);
+  const goods = Math.max(0, subtotal - discount);
   const codInfo: Totals['cod'] = !cod
     ? { available: false, reason: 'Cash on delivery is not available.' }
-    : beforeCod + cod.codFee > cod.codMaxOrder
+    : cod.codMinOrder > 0 && goods < cod.codMinOrder
+      ? { available: false, fee: cod.codFee, maxOrder: cod.codMaxOrder, reason: `Cash on delivery is available on orders from ₹${cod.codMinOrder}.` }
+      : beforeCod + cod.codFee > cod.codMaxOrder
       ? { available: false, fee: cod.codFee, maxOrder: cod.codMaxOrder, reason: `Cash on delivery is available for orders up to ₹${cod.codMaxOrder}.` }
       : { available: true, fee: cod.codFee, maxOrder: cod.codMaxOrder };
   if (paymentMethod === 'cod' && !codInfo.available) return fail(codInfo.reason!);

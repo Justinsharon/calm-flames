@@ -165,8 +165,52 @@ gcloud scheduler jobs update http calm-flames-maintenance --location="$REGION" -
 ## 6. Production service `calm-flames`
 
 Production is a **second Cloud Run service** built from the **same image** as staging, running as
-the **same runtime service account** (step 2), with **its own secrets** (live Razorpay keys etc.).
-Staging keeps its test keys. Checkout stays off until you set `CHECKOUT_ENABLED` yourself (6.4).
+the **same runtime service account** (step 2), with **its own secrets** (live Razorpay keys, Shiprocket).
+Staging has **no Razorpay keys** (the owner uses live keys only), so checkout there always shows
+"Opening soon". Checkout stays off until you set `CHECKOUT_ENABLED` yourself (6.4).
+
+### 6.0 Launch-day order
+
+Do these in this order, one at a time. Each step says how to check it before moving on.
+
+1. **Deploy staging** (step 4) from `main` and look around it. Expect `"checkoutEnabled":false`
+   from `/api/checkout/readiness`. Then promote the same image to production (6.2) and run
+   `npm run golive:check -- --url "$PROD_URL"`. It should list no blocking items apart from the
+   checkout switch.
+2. **Owner test order with real UPI.** Staging cannot take payments, so this runs on the
+   production `*.run.app` URL (`$PROD_URL`, `noindex`, not linked anywhere). Open checkout there
+   for the test only:
+
+   ```bash
+   gcloud run services update "$PROD_SERVICE" --region "$REGION" --update-env-vars CHECKOUT_ENABLED=true
+   ```
+
+   Pay for one cheap product with UPI. Check that the confirmation page, the confirmation email and
+   Admin → Orders (status CONFIRMED, paid) all appear. Then close checkout again:
+
+   ```bash
+   gcloud run services update "$PROD_SERVICE" --region "$REGION" --remove-env-vars CHECKOUT_ENABLED
+   ```
+
+   If Shiprocket is connected (6.7), the paid order is also created in Shiprocket. Open it in
+   Admin → Orders and press **Cancel shipment**. Do **not** press Ship.
+3. **Refund** the test payment: Razorpay Dashboard → Transactions → Payments → the payment →
+   Issue Refund (full). Then in Admin → Orders, set the test order's status to Cancelled.
+4. **Set `CHECKOUT_ENABLED=true` on production** (6.4). This is the real opening. The site is still
+   only on the `*.run.app` URL.
+5. **Razorpay webhook to the production URL**: Razorpay Dashboard → Account & Settings →
+   Webhooks → Add:
+   - URL: `https://thecalmflames.com/api/webhooks/razorpay`
+   - Secret: the value of `RAZORPAY_WEBHOOK_SECRET_PROD`
+   - Events: `payment.captured`, `payment.failed`, `order.paid`
+
+   The domain does not answer until step 6, and Razorpay retries failed deliveries. If you need
+   webhooks before DNS is live, use `$PROD_URL/api/webhooks/razorpay` and switch it after step 6.
+6. **DNS for thecalmflames.com** (6.3): domain mapping, then the records at your registrar. When
+   the certificate is issued, run `npm run golive:check -- --url https://thecalmflames.com`
+   once more, and set the Shiprocket webhook (6.7) to the domain URL.
+
+To close the shop at any time, remove `CHECKOUT_ENABLED` (6.4). Nothing else needs to change.
 
 Paste the variables from step 0 first, then:
 
@@ -424,7 +468,10 @@ requests pickup and shows the label and invoice links. Before shipping you can s
 location; **Cancel shipment** cancels it in Shiprocket.
 
 **Shipping rules are data, not code.** The owner enters them in Admin → Store settings
-(`settings/store`): free shipping from ₹999 and ₹99 below; COD only above ₹999 with a ₹100 fee.
+(`settings/store`):
+- free-shipping threshold 999 and shipping fee 99;
+- COD on, with COD fee 100, **Min COD order 1000** (so COD is only possible above ₹999) and a Max
+  COD order of your choice.
 Deliveries go wherever a courier serves the pincode (the cart's "Delivers by" check).
 
 **Smoke check after deploy** (expects `{"configured":true}`):

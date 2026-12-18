@@ -111,7 +111,7 @@ describe('settings/store gating', () => {
     expect([computeShipping(0, ship), computeShipping(999, ship), computeShipping(1000, ship)]).toEqual([0, 60, 0]);
     expect(getCodConfig(parseStoreSettings({ codEnabled: true, codFee: 40 }))).toBeNull();
     expect(getCodConfig(parseStoreSettings({ codEnabled: false, codFee: 40, codMaxOrder: 5000 }))).toBeNull();
-    expect(getCodConfig(parseStoreSettings({ codEnabled: true, codFee: 40, codMaxOrder: 5000 }))).toEqual({ codFee: 40, codMaxOrder: 5000 });
+    expect(getCodConfig(parseStoreSettings({ codEnabled: true, codFee: 40, codMaxOrder: 5000 }))).toEqual({ codFee: 40, codMaxOrder: 5000, codMinOrder: 0 });
     expect(getBuildABoxConfig(parseStoreSettings({ buildABox: { sizes: [{ count: 3, price: 0 }] } }))).toBeNull();
     expect(getBuildABoxConfig(parseStoreSettings({ buildABox: { sizes: [{ count: 3, price: 1200 }], ribbons: ['red'], addOns: [] } })))
       .toEqual({ sizes: [{ count: 3, price: 1200 }], ribbons: ['red'], addOns: [] });

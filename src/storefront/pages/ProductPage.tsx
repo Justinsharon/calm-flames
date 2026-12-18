@@ -185,7 +185,7 @@ export const ProductPage: React.FC = () => {
             {buildABox && p.boxEligible && (
               <Link to={paths.buildBox()} className="btn btn-out" style={{ width: '100%', marginTop: 14 }}>Add it to Build your own box</Link>
             )}
-            {cod && <p style={{ margin: '14px 0 0', fontSize: 13, color: 'var(--color-taupe)' }}>Cash on delivery on orders up to {formatInr(cod.codMaxOrder)} · {formatInr(cod.codFee)} fee</p>}
+            {cod && <p style={{ margin: '14px 0 0', fontSize: 13, color: 'var(--color-taupe)' }}>Cash on delivery on orders {cod.codMinOrder > 0 ? `from ${formatInr(cod.codMinOrder)} ` : ''}up to {formatInr(cod.codMaxOrder)} · {formatInr(cod.codFee)} fee</p>}
           </div>
         </div>
       </Room>
