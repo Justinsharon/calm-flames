@@ -13,8 +13,8 @@
  * - Webhook: /api/hooks/parcel-status (no "shiprocket"/"sr"/"kr" in the URL), x-api-key checked in
  *   constant time against SHIPROCKET_WEBHOOK_TOKEN.
  */
-import crypto from 'crypto';
 import { getAdminDb } from './firestoreAdmin';
+import { safeEqual } from './safeCompare';
 import { type Mailer, getMailer, sendDeliveredEmail, sendShippedEmail, type SendResult } from './mailer';
 import { parseVariants } from '../lib/variants';
 
@@ -483,10 +483,7 @@ export async function cancelShiprocketOrder(orderNumber: string, deps: SrDeps | 
 // ---------------------------------------------------------------- webhook
 
 export function tokenMatches(given: unknown, expected: string | null): boolean {
-  if (!expected || typeof given !== 'string' || !given) return false;
-  const a = crypto.createHash('sha256').update(given).digest();
-  const b = crypto.createHash('sha256').update(expected).digest();
-  return crypto.timingSafeEqual(a, b);
+  return safeEqual(given, expected);
 }
 
 export type ParcelStage = 'PICKUP' | 'IN_TRANSIT' | 'OUT_FOR_DELIVERY' | 'DELIVERED' | 'RTO' | 'CANCELLED' | 'EXCEPTION' | 'OTHER';

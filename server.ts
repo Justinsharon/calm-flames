@@ -21,6 +21,7 @@ import { priceCart, computeTotals, productIdsOf } from './src/server/quote';
 import { loadCoupon } from './src/server/couponService';
 import { newViewToken, hashViewToken, getOrderForViewer } from './src/server/orderView';
 import { afterOrderPlaced } from './src/server/purchases';
+import { safeEqual } from './src/server/safeCompare';
 import {
   applyParcelEvent,
   cancelShiprocketOrder,
@@ -1011,7 +1012,7 @@ app.post('/api/payments/verify', limits.verify, async (req: Request, res: Respon
       .update(`${razorpay_order_id}|${razorpay_payment_id}`)
       .digest('hex');
 
-    if (expectedSignature !== razorpay_signature) {
+    if (!safeEqual(razorpay_signature, expectedSignature)) {
       return res.status(400).json({
         verified: false,
         status: 'FAILED',
@@ -1236,7 +1237,7 @@ app.post('/api/webhooks/razorpay', async (req: Request, res: Response) => {
       .update(rawBodyBuffer)
       .digest('hex');
 
-    if (expectedSignature !== signature) {
+    if (!safeEqual(signature, expectedSignature)) {
       console.warn('Razorpay webhook signature mismatch.');
       return res.status(400).json({ error: 'Webhook signature verification failed.' });
     }
