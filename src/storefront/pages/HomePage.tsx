@@ -17,7 +17,9 @@ import {
   withTag
 } from '../../lib/storefront';
 import { paths } from '../../lib/routes';
-import { HERO_ASSET } from '../../data/siteContent';
+import { BACKDROPS } from '../lib/backdrops.generated';
+import { formatInr } from '../../lib/storefront';
+import { hasVerifiedPrice } from '../../lib/productMapping';
 import { Picture } from '../components/Picture';
 import { useDocumentMeta, usePointerParallax } from '../hooks/useMotion';
 import { usePage, usePublishedPages } from '../hooks/usePages';
@@ -28,6 +30,18 @@ import { sizedImage } from '../../lib/imageUrl';
 
 /** Home: Hero → trust strip → Collections → Bestsellers → Build a Box → Shop by Scent → Gifting →
  *  Our story → Reviews (hidden: no review source yet) → Journal → Join the Ritual. */
+/**
+ * Board Main.dc.html hero: five collection photos (bundled decoration, like the backdrops), one shown
+ * at a time, switched from the "Now showing" card. Names, links and "From ₹…" come from live data.
+ */
+const HERO_SLIDES = [
+  { slug: 'coconut-shell', image: BACKDROPS.heroCoconut },
+  { slug: 'pillar-sculptural', image: BACKDROPS.heroPillar },
+  { slug: 'urli-centrepieces', image: BACKDROPS.heroUrli },
+  { slug: 'jar-candles', image: BACKDROPS.heroJars },
+  { slug: 'floral-bouquets', image: BACKDROPS.heroBouquets }
+] as const;
+
 export const HomePage: React.FC = () => {
   useDocumentMeta(undefined, undefined);
   const { products } = useCatalog();
@@ -37,9 +51,16 @@ export const HomePage: React.FC = () => {
   const { page: returnsPage } = usePage('returns');
   const { page: storyPage } = usePage('our-story');
   const hero = usePointerParallax<HTMLElement>();
+  const [heroIdx, setHeroIdx] = useState(0);
   const tilt = usePointerParallax<HTMLDivElement>();
 
   const liveCollections = withProducts(collections, products, inCollection);
+  const heroCards = HERO_SLIDES.map((h) => {
+    const items = inCollection(products, h.slug);
+    const prices = items.filter((p) => hasVerifiedPrice(p)).map((p) => p.price);
+    const name = collections.find((c) => c.slug === h.slug)?.name || '';
+    return { name, price: prices.length ? `From ${formatInr(Math.min(...prices))}` : items.length ? 'Price coming soon' : '' };
+  }).filter((c) => c.name);
   const liveFamilies = withProducts(scentFamilies, products, inScentFamily);
   const liveOccasions = withProducts(occasions, products, forOccasion);
   const tagged = withTag(products, 'bestseller');
@@ -55,22 +76,26 @@ export const HomePage: React.FC = () => {
 
   const trust = [
     { title: 'Handmade', sub: 'Poured in small batches', icon: <><path d="M12 3c2 3 4 4.5 4 8a4 4 0 01-8 0c0-3.5 2-5 4-8z" /><path d="M12 15v6" /></> },
-    { title: 'Natural wax', sub: 'Pure botanical oils', icon: <><path d="M5 19c8 0 14-6 14-14C11 5 5 11 5 19z" /><path d="M5 19l8-8" /></> },
-    ...(cod ? [{ title: 'Cash on delivery', sub: 'Or UPI, cards, netbanking', icon: <><rect x="3" y="7" width="18" height="12" rx="2" /><path d="M3 11h18" /></> }] : []),
-    ...(returnsPage ? [{ title: 'Easy returns', sub: 'See our returns policy', to: paths.info('returns'), icon: <><path d="M4 12a8 8 0 0114-5" /><path d="M18 3v4h-4" /><path d="M20 12a8 8 0 01-14 5" /><path d="M6 21v-4h4" /></> }] : [])
+    { title: 'Soy wax', sub: 'Candle-grade fragrance oils', icon: <><path d="M5 19c8 0 14-6 14-14C11 5 5 11 5 19z" /><path d="M5 19l8-8" /></> },
+    ...(cod ? [{ title: 'Cash on delivery', sub: cod.codMinOrder ? `On orders above ${formatInr(cod.codMinOrder - 1)}` : 'Or UPI, cards, netbanking', icon: <><rect x="3" y="7" width="18" height="12" rx="2" /><path d="M3 11h18" /></> }] : []),
+    { title: 'Delivery', sub: 'Across India with Shiprocket', icon: <><path d="M3 7h11v9H3z" /><path d="M14 10h4l3 3v3h-7" /><circle cx="7" cy="18" r="1.5" /><circle cx="17" cy="18" r="1.5" /></> }
   ];
 
   return (
     <>
-      {/* Hero */}
-      <section ref={hero.ref} className="hero" style={{ minHeight: 'min(920px, 100svh)' }} aria-label="Welcome">
+      {/* Hero (board Main.dc.html) */}
+      <section ref={hero.ref} className="hero home-hero" style={{ minHeight: 'min(920px, 100svh)' }} aria-label="Welcome">
         <div className="hero-media" style={{ transform: `translate3d(${(hero.pos.x * -30).toFixed(1)}px, ${(hero.pos.y * -30).toFixed(1)}px, 0)` }}>
-          <Picture image={HERO_ASSET} eager className="drift" style={{ objectPosition: '50% 40%' }} />
+          {HERO_SLIDES.map((h, i) => (
+            <div key={h.slug} className="home-hero-slide" style={{ opacity: i === heroIdx ? 1 : 0 }} aria-hidden={i !== heroIdx}>
+              <Picture image={h.image} eager={i === 0} className="drift" style={{ objectPosition: '50% 40%' }} />
+            </div>
+          ))}
         </div>
-        <div className="hero-fade" aria-hidden="true" style={{ background: 'linear-gradient(90deg, rgba(20,8,11,.72) 0%, rgba(20,8,11,.45) 55%, rgba(20,8,11,.12) 100%), linear-gradient(180deg, rgba(20,8,11,.55) 0%, rgba(20,8,11,.5) 35%, rgba(20,8,11,.55) 60%, rgba(30,11,15,.88) 85%, rgba(30,11,15,1) 100%)' }} />
-        <div className="wrap" style={{ position: 'relative', zIndex: 10, minHeight: 'min(920px, 100svh)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', paddingTop: 150, paddingBottom: 200 }}>
-          <p className="eyebrow fade-in" style={{ animationDelay: '.2s', marginBottom: 'clamp(10px, 2.4vw, 40px)' }}>Hand-poured in India · Natural wax · Pure botanicals</p>
-          <h1 aria-label="Light. Breathe. Be." className="script" style={{ margin: 0, fontSize: 'clamp(4.2rem, 13vw, 210px)', lineHeight: 0.95, textShadow: '0 6px 40px rgba(30,11,15,.45)' }}>
+        <div className="hero-fade" aria-hidden="true" style={{ background: 'linear-gradient(180deg, rgba(30,11,15,.3) 0%, rgba(30,11,15,0) 22%, rgba(30,11,15,0) 50%, rgba(30,11,15,.5) 74%, rgba(30,11,15,1) 100%)' }} />
+        <div className="wrap" style={{ position: 'relative', zIndex: 10, minHeight: 'min(920px, 100svh)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', paddingTop: 150, paddingBottom: 220 }}>
+          <p className="eyebrow fade-in" style={{ animationDelay: '.2s', margin: '0 0 10px' }}>Hand-poured in Bengaluru · Soy wax · Candle-grade fragrance oils</p>
+          <h1 aria-label="Light. Breathe. Be." className="script" style={{ margin: 0, fontSize: 'clamp(4.2rem, 13vw, 200px)', lineHeight: 0.95, textShadow: '0 6px 40px rgba(30,11,15,.45)' }}>
             {['Light.', 'Breathe.', 'Be.'].map((w, i) => (
               <React.Fragment key={w}>
                 <span className="word" aria-hidden="true" style={{ animationDelay: `${(0.35 + i * 0.22).toFixed(2)}s` }}>{w}</span>{' '}
@@ -79,13 +104,37 @@ export const HomePage: React.FC = () => {
           </h1>
           <div className="fade-in" style={{ animationDelay: '1.1s', display: 'flex', flexWrap: 'wrap', gap: 28, alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 28 }}>
             <p className="serif hero-sub" style={{ margin: 0, maxWidth: 440, fontSize: 24, lineHeight: 1.4, color: 'var(--color-ivory-2)' }}>
-              Candles that slow an evening down, poured by hand in small batches.
+              Candles that slow an evening down: mogra, sandalwood, rose and oud, poured by hand in small batches.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
               <ButtonLink to={shopLink}>Shop the collections</ButtonLink>
-              <ButtonLink to={paths.scent()} variant="out">Find your scent</ButtonLink>
+              {buildABox ? <ButtonLink to={paths.buildBox()} variant="out">Build a gift box</ButtonLink> : <ButtonLink to={paths.scent()} variant="out">Find your scent</ButtonLink>}
             </div>
           </div>
+        </div>
+        {heroCards.length > 0 && (
+          <div className="glass fade-in home-hero-card" style={{ animationDelay: '1.5s' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span className="micro">Now showing</span>
+              <span className="micro" style={{ color: 'var(--color-rose)' }}>{String(heroIdx + 1).padStart(2, '0')} / {String(HERO_SLIDES.length).padStart(2, '0')}</span>
+            </div>
+            <Link to={paths.collection(HERO_SLIDES[heroIdx].slug)} className="serif" style={{ display: 'block', fontSize: 28, lineHeight: 1.1, margin: '8px 0 2px', textDecoration: 'none' }}>{heroCards[heroIdx]?.name}</Link>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 }}>
+              <span style={{ fontWeight: 700 }}>{heroCards[heroIdx]?.price}</span>
+              <Link to={paths.collection(HERO_SLIDES[heroIdx].slug)} style={{ fontSize: 13 }}>Explore →</Link>
+            </div>
+            <hr className="hair" />
+            <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+              {HERO_SLIDES.map((h, i) => (
+                <button key={h.slug} type="button" className={`thumb${i === heroIdx ? ' on' : ''}`} aria-pressed={i === heroIdx} aria-label={`Show ${heroCards[i]?.name}`} onClick={() => setHeroIdx(i)} style={{ width: 48, height: 48 }}>
+                  <Picture image={h.image} sizes="48px" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <div aria-hidden="true" className="fade-in home-hero-scroll" style={{ animationDelay: '1.6s' }}>
+          Scroll<span><span className="scroll-cue" /></span>
         </div>
       </section>
 

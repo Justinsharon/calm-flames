@@ -27,7 +27,7 @@ export interface PageMeta {
 }
 
 /** Bundled first-screen backdrops (file stem in src/assets/backdrops). */
-export type BackdropName = 'lotus-urli' | 'x029' | 'x033' | 'x040';
+export type BackdropName = 'lotus-urli' | 'x029' | 'x033' | 'x040' | 'hero-coconut';
 
 /**
  * name → AVIF srcset ("/assets/x029-640-hash.avif 640w, …") from Vite's build manifest
@@ -124,7 +124,7 @@ export async function resolveMeta(pathname: string): Promise<PageMeta> {
   try {
     switch (m.name) {
       case 'home':
-        return { ...base(), backdrop: 'lotus-urli' };
+        return { ...base(), backdrop: 'hero-coconut' };
       case 'product': {
         const db = getAdminDb();
         const slug = m.params.slug;

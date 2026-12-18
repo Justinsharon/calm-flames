@@ -169,7 +169,7 @@ describe('4H2 responsive backdrops', () => {
       const k = `${m[1]}.${m[3]}`;
       widest.set(k, Math.max(widest.get(k) ?? 0, Number(m[2])));
     }
-    expect(widest.size).toBe(15);
+    expect(widest.size).toBe(30); // 10 backdrops × 3 formats (5 home-hero slides added)
     for (const [k, w] of widest) {
       const [name, ext] = k.split('.');
       expect(fs.statSync(path.join(dir, `${name}-${w}.${ext}`)).size).toBeLessThanOrEqual(180 * 1024);
