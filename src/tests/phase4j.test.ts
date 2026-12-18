@@ -53,7 +53,7 @@ describe('golive:check additions', () => {
     expect(area(r, 'Shiprocket')!.level).toBe('ok');
     expect(area(r, 'Pickup')!.message).toBe('BLR "work" 561203 active · GGN "home" 122098 inactive');
     expect(area(r, 'Shipping')!.message).toBe('Shipping ₹99, free from ₹999.');
-    expect(area(r, 'COD')!.message).toBe('On: fee ₹100, from ₹1000 up to ₹20000.');
+    expect(area(r, 'COD')!.message).toBe('On: fee ₹100, from ₹1000, up to ₹20000.');
     expect(formatReport(r)).toContain('No blocking items.');
     const none = buildReport({ ...base, present: { ...ALL, SHIPROCKET_PASSWORD: false }, locations: [] } as any);
     expect(area(none, 'Shiprocket')).toMatchObject({ level: 'warn', message: 'Missing: SHIPROCKET_PASSWORD (shipping stays on manual tracking links).' });

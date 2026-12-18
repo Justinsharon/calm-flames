@@ -72,7 +72,7 @@ export function buildReport(f: Facts): Check[] {
   const ship = getShippingConfig(f.settings);
   out.push(ship ? { level: 'ok', area: 'Shipping', message: `Shipping ₹${ship.shippingFee}, free from ₹${ship.freeShippingThreshold}.` } : { level: 'block', area: 'Shipping', message: 'settings/store has no shipping fee + free-shipping threshold (no totals can be quoted).' });
   const cod = getCodConfig(f.settings);
-  out.push({ level: 'info', area: 'COD', message: cod ? `On: fee ₹${cod.codFee}, ${cod.codMinOrder ? `from ₹${cod.codMinOrder} ` : ''}up to ₹${cod.codMaxOrder}.` : 'Off.' });
+  out.push({ level: 'info', area: 'COD', message: cod ? `On: fee ₹${cod.codFee}, ${cod.codMinOrder ? `from ₹${cod.codMinOrder}` : 'no minimum'}, ${cod.codMaxOrder !== null ? `up to ₹${cod.codMaxOrder}` : 'no maximum'}.` : 'Off.' });
   out.push({ level: 'info', area: 'Build a Box', message: getBuildABoxConfig(f.settings) ? 'Configured.' : 'Not configured (page hidden).' });
   const missing = SECRETS_FOR_CHECKOUT.filter((s) => !f.present[s]);
   out.push(missing.length ? { level: 'block', area: 'Razorpay', message: `Missing: ${missing.join(', ')}.` } : { level: 'ok', area: 'Razorpay', message: 'Key ID, key secret and webhook secret present.' });

@@ -1,3 +1,4 @@
+import { codLine } from '../../lib/storeSettings';
 import { DeliveryEstimateLine } from '../components/DeliveryEstimate';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -371,7 +372,7 @@ export const CheckoutPage: React.FC = () => {
                 <button type="button" role="radio" aria-checked={pay === 'cod'} className="hud opt" style={{ borderRadius: 20 }} disabled={codBlocked} onClick={() => setPay('cod')}>
                   <span className="serif" style={{ fontSize: 24 }}>Cash on delivery</span>
                   <span className="muted" style={{ fontSize: 13 }}>
-                    {codBlocked && quote?.cod.reason ? quote.cod.reason : `${formatInr(codCfg!.codFee)} handling fee`}
+                    {codBlocked && quote?.cod.reason ? quote.cod.reason : codLine(codCfg!)}
                   </span>
                 </button>
               )}

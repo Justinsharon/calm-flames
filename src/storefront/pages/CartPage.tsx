@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { useCart, type CartLine } from '../../context/CartContext';
 import { useCatalog } from '../../context/CatalogContext';
 import { useStoreSettings } from '../../context/StoreSettingsContext';
+import { codLine } from '../../lib/storeSettings';
 import { useTaxonomy } from '../../context/TaxonomyContext';
 import { canAddToCart, formatInr, productSubtitle, relatedProducts } from '../../lib/storefront';
 import { paths } from '../../lib/routes';
@@ -212,8 +213,9 @@ export const CartPage: React.FC = () => {
             {quote && !quoteError ? <ButtonLink to={paths.checkout()}>Checkout securely</ButtonLink> : <Button disabled>Checkout securely</Button>}
             <Link to={paths.shop()} className="lnk" style={{ textAlign: 'center' }}>Continue shopping</Link>
             <p className="muted" style={{ margin: 0, fontSize: 13, textAlign: 'center' }}>
-              UPI · Cards · Netbanking{cod ? ' · Cash on delivery' : ''}
+              UPI · Cards · Netbanking
             </p>
+            {cod && <p className="muted" style={{ margin: 0, fontSize: 13, textAlign: 'center' }}>{codLine(cod)}</p>}
           </aside>
         </div>
       </Room>
