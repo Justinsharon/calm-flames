@@ -5,7 +5,8 @@
  * order. The wording is data (the catalogue importer copies it from each product's board; Admin
  * edits it). Live values use tokens filled at render time from the chosen size / option:
  *   {burn} {size} {weight} {colour}
- * A callout whose token has no value is dropped. `x`/`y` place the dot as a percentage of the
+ * A callout whose label or value has a token without a value is dropped; a sub-line with one is left
+ * out on its own, since the callout still reads correctly without it. `x`/`y` place the dot as a percentage of the
  * cut-out box (from the board); absent = default spots.
  * Products without callouts get Wax / Finish / Burn built from existing fields.
  */
@@ -84,10 +85,10 @@ export function parseStage(v: unknown): StageCopy | undefined {
   return { title: s.title, script: s.script, ...(s.ghost ? { ghost: s.ghost } : {}), ...(s.note ? { note: s.note } : {}) };
 }
 
-/** "Soy" from an ingredients line that starts "Soy wax · …"; undefined when it names no wax first. */
+/** "Soy" from an ingredients line that starts "Soy wax · …", "Beeswax" from "Beeswax · …"; undefined when it names no wax first. */
 export function waxName(p: Pick<Product, 'ingredients'>): string | undefined {
   const m = /^\s*([A-Za-z][A-Za-z -]{0,28}?)\s+wax\b/i.exec(p.ingredients || '');
-  return m ? m[1] : undefined;
+  return m ? m[1] : /^\s*([A-Za-z]+wax)\b/i.exec(p.ingredients || '')?.[1];
 }
 
 /** Admin validation: null = fine. */

@@ -92,6 +92,16 @@ export function validateVariants(variants: ProductVariant[], options: string[]):
   return null;
 }
 
+/** A length or weight as typed: "3.5", "1/2", "1 1/2", "1,5" (decimal comma), "1,500" (thousands, except in kg). */
+const MEASURE = String.raw`(?<![\d.,/])((?:\d+[\s-]+)?\d+\s*/\s*\d+|\d[\d.,]*|\.\d+)\s*`;
+const LENGTH_RE = new RegExp(`${MEASURE}(cm|inches|inch|in|")(?![a-z])`, 'i');
+const WEIGHT_RE = new RegExp(`${MEASURE}(kilograms?|kgs?|grams?|gms?|g)\\b`, 'i');
+function measure(text: string, thousands: boolean): number {
+  const f = /^(?:(\d+)[\s-]+)?(\d+)\s*\/\s*(\d+)$/.exec(text);
+  if (f) return Number(f[1] || 0) + Number(f[2]) / Number(f[3]);
+  return Number(thousands && /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(text) ? text.replace(/,/g, '') : text.replace(',', '.'));
+}
+
 /**
  * Phase 4K-4: how big each size is drawn on the size cards, relative to the largest (1). Uses the
  * length in the size name ("3.5 inch", "8 cm") when every size has one, else the weight, else even
@@ -99,17 +109,18 @@ export function validateVariants(variants: ProductVariant[], options: string[]):
  */
 export function sizeScales(cards: { size: string; weight?: string | null }[]): number[] {
   const rel = (ns: (number | null)[]) => {
-    if (!ns.length || ns.some((n) => n === null || !(n > 0))) return null;
+    if (!ns.length || ns.some((n) => n === null || !(n > 0) || !Number.isFinite(n))) return null;
     const max = Math.max(...(ns as number[]));
     return (ns as number[]).map((n) => Math.round((n / max) * 1000) / 1000);
   };
   const length = (s: string) => {
-    const m = /([\d.]+)\s*(cm|inch|inches|in|")(?![a-z])/i.exec(s);
-    return m ? Number(m[1]) * (m[2].toLowerCase() === 'cm' ? 1 : 2.54) : null;
+    const m = LENGTH_RE.exec(s);
+    return m ? measure(m[1], true) * (m[2].toLowerCase() === 'cm' ? 1 : 2.54) : null;
   };
   const grams = (s?: string | null) => {
-    const m = /([\d.]+)\s*(kg|g)\b/i.exec(s || '');
-    return m ? Number(m[1]) * (m[2].toLowerCase() === 'kg' ? 1000 : 1) : null;
+    const m = WEIGHT_RE.exec(s || '');
+    const kilo = /^k/i.test(m?.[2] || '');
+    return m ? measure(m[1], !kilo) * (kilo ? 1000 : 1) : null;
   };
   return rel(cards.map((c) => length(c.size))) || rel(cards.map((c) => grams(c.weight))) || cards.map((_, i) => (cards.length < 2 ? 1 : 0.4 + (0.6 * i) / (cards.length - 1)));
 }
