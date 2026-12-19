@@ -45,8 +45,8 @@ export const DeliveryEstimateLine: React.FC<{ pincode: string; cod?: boolean }> 
   return text ? <p className="muted" aria-live="polite" style={{ margin: '4px 0 0', fontSize: 13 }}>{text}</p> : null;
 };
 
-/** Small pincode box for the cart summary. Hidden when Shiprocket is not connected. */
-export const DeliveryEstimateBox: React.FC = () => {
+/** Pincode box for the cart summary; `label` = the product page's version. Hidden when Shiprocket is not connected. */
+export const DeliveryEstimateBox: React.FC<{ label?: string }> = ({ label }) => {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [pin, setPin] = useState('');
   const [text, setText] = useState<string | null>(null);
@@ -69,9 +69,10 @@ export const DeliveryEstimateBox: React.FC = () => {
         setBusy(false);
       }}
     >
+      {label && <label htmlFor="est-pin" className="pin-label">{label}</label>}
       <div style={{ display: 'flex', gap: 8 }}>
-        <label htmlFor="est-pin" className="sr-only">Pincode for a delivery estimate</label>
-        <input id="est-pin" className="in" style={{ flex: 1, minWidth: 0 }} inputMode="numeric" maxLength={6} placeholder="Pincode for delivery date" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))} autoComplete="postal-code" />
+        {!label && <label htmlFor="est-pin" className="sr-only">Pincode for a delivery estimate</label>}
+        <input id="est-pin" className="in" style={{ flex: 1, minWidth: 0 }} inputMode="numeric" maxLength={6} placeholder={label ? '560064' : 'Pincode for delivery date'} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))} autoComplete="postal-code" />
         <button type="submit" className="btn btn-out" disabled={busy}>{busy ? '…' : 'Check'}</button>
       </div>
       {text && <p className="muted" aria-live="polite" style={{ margin: 0, fontSize: 13 }}>{text}</p>}

@@ -53,13 +53,13 @@ export const ProductReviews: React.FC<{ productId: string }> = ({ productId }) =
         What customers <span className="script">say</span>
       </h2>
       {reviews.length > 0 && (
-        <ul id={`reviews-${productId}`} style={{ listStyle: 'none', padding: 0, margin: '0 0 24px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
+        <ul id={`reviews-${productId}`} className="pdp-reviews">
           {visibleReviews(reviews, all).map((r) => (
-            <li key={r.id} className="hud" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <li key={r.id} className="hud">
               {typeof r.rating === 'number' && <Stars n={r.rating} />}
-              {r.title && <strong className="serif" style={{ fontSize: 22, fontWeight: 400 }}>{r.title}</strong>}
-              <p style={{ margin: 0, fontSize: 15 }}>“{r.body}”</p>
-              <span style={{ fontSize: 13, color: 'var(--color-taupe)' }}>{[r.authorName, r.city].filter(Boolean).join(', ')}{r.source === 'owner-import' ? '' : ' · Verified buyer'}</span>
+              {r.title && <strong className="serif">{r.title}</strong>}
+              <p>“{r.body}”</p>
+              <span className="by">{[r.authorName, r.city].filter(Boolean).join(', ')}{r.source === 'owner-import' ? '' : ' · Verified buyer'}</span>
             </li>
           ))}
         </ul>

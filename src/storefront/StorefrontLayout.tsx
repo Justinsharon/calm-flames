@@ -19,7 +19,7 @@ export const StorefrontLayout: React.FC = () => {
   const location = useLocation();
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const match = matchRoute(location.pathname);
-  const variant = !match || ['product', 'cart', 'checkout', 'orderConfirmed', 'account'].includes(match.name) ? 'solid' : 'overlay';
+  const variant = !match || ['cart', 'checkout', 'orderConfirmed', 'account'].includes(match.name) ? 'solid' : 'overlay';
 
   // New page: start at the top (but keep in-page #anchors working).
   useEffect(() => {

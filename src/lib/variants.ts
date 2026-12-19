@@ -91,3 +91,25 @@ export function validateVariants(variants: ProductVariant[], options: string[]):
   }
   return null;
 }
+
+/**
+ * Phase 4K-4: how big each size is drawn on the size cards, relative to the largest (1). Uses the
+ * length in the size name ("3.5 inch", "8 cm") when every size has one, else the weight, else even
+ * steps in list order.
+ */
+export function sizeScales(cards: { size: string; weight?: string | null }[]): number[] {
+  const rel = (ns: (number | null)[]) => {
+    if (!ns.length || ns.some((n) => n === null || !(n > 0))) return null;
+    const max = Math.max(...(ns as number[]));
+    return (ns as number[]).map((n) => Math.round((n / max) * 1000) / 1000);
+  };
+  const length = (s: string) => {
+    const m = /([\d.]+)\s*(cm|inch|inches|in|")(?![a-z])/i.exec(s);
+    return m ? Number(m[1]) * (m[2].toLowerCase() === 'cm' ? 1 : 2.54) : null;
+  };
+  const grams = (s?: string | null) => {
+    const m = /([\d.]+)\s*(kg|g)\b/i.exec(s || '');
+    return m ? Number(m[1]) * (m[2].toLowerCase() === 'kg' ? 1000 : 1) : null;
+  };
+  return rel(cards.map((c) => length(c.size))) || rel(cards.map((c) => grams(c.weight))) || cards.map((_, i) => (cards.length < 2 ? 1 : 0.4 + (0.6 * i) / (cards.length - 1)));
+}
