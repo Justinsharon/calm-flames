@@ -77,7 +77,8 @@ export async function encodeVariant(buf: Buffer, width: number, format: VariantF
   const base = sharp(buf).rotate().resize({ width, withoutEnlargement: true });
   switch (format) {
     case 'avif':
-      return base.avif({ quality: QUALITY.avif, effort: 4 }).toBuffer();
+      // tune 'ssim' pinned: sharp 0.35's aom 'auto' tune makes ~20% bigger files at the same quality.
+      return base.avif({ quality: QUALITY.avif, effort: 4, tune: 'ssim' }).toBuffer();
     case 'webp':
       return base.webp({ quality: QUALITY.webp, alphaQuality: 90 }).toBuffer();
     case 'jpg':
