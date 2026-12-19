@@ -12,7 +12,7 @@
  */
 import fs from 'fs';
 import path from 'path';
-import sharp from 'sharp';
+import sharp, { type Sharp } from 'sharp';
 
 const SRC = 'scripts/backdrops/originals';
 const OUT = 'src/assets/backdrops';
@@ -20,9 +20,9 @@ const MODULE = 'src/storefront/lib/backdrops.generated.ts';
 const WIDTHS = [640, 1280, 1920];
 const MAX_BYTES = 180 * 1024;
 const FORMATS = [
-  { ext: 'avif', q: [55, 48, 42, 36, 30, 25], enc: (s: sharp.Sharp, q: number) => s.avif({ quality: q, effort: 6 }) },
-  { ext: 'webp', q: [72, 64, 56, 48, 40, 32, 25, 18], enc: (s: sharp.Sharp, q: number) => s.webp({ quality: q, effort: 6 }) },
-  { ext: 'jpg', q: [74, 66, 58, 50, 42, 36, 30, 25], enc: (s: sharp.Sharp, q: number) => s.jpeg({ quality: q, mozjpeg: true, progressive: true }) }
+  { ext: 'avif', q: [55, 48, 42, 36, 30, 25], enc: (s: Sharp, q: number) => s.avif({ quality: q, effort: 6, tune: 'ssim' }) },
+  { ext: 'webp', q: [72, 64, 56, 48, 40, 32, 25, 18], enc: (s: Sharp, q: number) => s.webp({ quality: q, effort: 6 }) },
+  { ext: 'jpg', q: [74, 66, 58, 50, 42, 36, 30, 25], enc: (s: Sharp, q: number) => s.jpeg({ quality: q, mozjpeg: true, progressive: true }) }
 ] as const;
 
 const camel = (s: string) => s.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
@@ -48,8 +48,9 @@ async function main() {
         let used = 0;
         for (const q of fmt.q) {
           used = q;
-          buf = await fmt.enc(sharp(input).rotate().resize({ width: w, withoutEnlargement: true }), q).toBuffer();
-          if (buf.length <= MAX_BYTES || w !== Math.max(...widths)) break;
+          const encoded: Buffer = await fmt.enc(sharp(input).rotate().resize({ width: w, withoutEnlargement: true }), q).toBuffer();
+          buf = encoded;
+          if (encoded.length <= MAX_BYTES || w !== Math.max(...widths)) break;
         }
         const out = `${name}-${w}.${fmt.ext}`;
         fs.writeFileSync(path.join(OUT, out), buf!);

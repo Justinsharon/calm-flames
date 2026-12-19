@@ -29,12 +29,12 @@
     "fix:cod-orders": "tsx scripts/fix-cod-orders.ts"
   },
   "dependencies": {
-    "compression": "^1.7.5",
+    "compression": "^1.8.2",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
     "firebase-admin": "^13.10.0",
     "react-router": "^7.18.5",
-    "sharp": "^0.34.5"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",
