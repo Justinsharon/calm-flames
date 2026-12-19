@@ -8,7 +8,7 @@
  * ({{coSub}} reads "<size> urli" on the board for inch sizes, so it becomes "{size} urli" there).
  * The dot position is stored as a percentage of the box (dot = vertical centre of the tag).
  */
-import type { ProductCallout, StageCopy } from '../../src/lib/callouts';
+import { MAX_CALLOUTS, type ProductCallout, type StageCopy } from '../../src/lib/callouts';
 
 const unescape = (s: string) =>
   s.replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').trim();
@@ -37,9 +37,10 @@ export function boardCallouts(html: string, sizes: string[] = [], burnTimes: str
       .replace(/\{\{coSub\}\}/g, inch ? '{size} urli' : '{size}');
     return /\{\{/.test(out) ? null : out;
   };
-  const re = /<div class="co( l)?\s*" style="(left|right):\s*(-?\d+)px;\s*top:\s*(-?\d+)px"[^>]*>[\s\S]*?<span class="micro">([^<]*)<\/span><b>([^<]*)<\/b>(?:<span[^>]*>([^<]*)<\/span>)?/g;
+  const re = /<div class="co( l)?\s*" style="(left|right):\s*(-?\d+)px;\s*top:\s*(-?\d+)px"[^>]*>(?:(?!<div class="co[ "])[\s\S])*?<span class="micro">([^<]*)<\/span><b>([^<]*)<\/b>(?:<span[^>]*>([^<]*)<\/span>)?/g;
   const callouts: ProductCallout[] = [];
-  for (const m of html.matchAll(re)) {
+  const found = [...html.matchAll(re)];
+  for (const m of found) {
     const left = Boolean(m[1]);
     const px = Number(m[3]);
     const top = Number(m[4]);
@@ -57,8 +58,11 @@ export function boardCallouts(html: string, sizes: string[] = [], burnTimes: str
     const pct = (n: number, of: number) => Math.round((n / of) * 1000) / 10;
     callouts.push({ label, value, ...(sub ? { sub } : {}), x: pct(xPx, w), y: pct(yPx, h), side: left ? 'left' : 'right' });
   }
+  const drawn = (html.match(/<div class="co[ "]/g) || []).length;
+  if (drawn > found.length) problems.push(`${drawn - found.length} callout(s) without a readable label`);
+  if (callouts.length > MAX_CALLOUTS) problems.push(`${callouts.length} callouts on the board, only the first ${MAX_CALLOUTS} kept`);
   if (!callouts.length && !problems.length) problems.push('no callouts found');
-  return { callouts: callouts.slice(0, 3), problems };
+  return { callouts: callouts.slice(0, MAX_CALLOUTS), problems };
 }
 
 /** The board's other product wording: heading (main + script part), ghost word and ingredients line. */
@@ -79,7 +83,7 @@ export function boardStageCopy(html: string): { stage?: StageCopy; ingredients?:
 export function boardCardNotes(boards: Record<string, string>): Record<string, string> {
   const out: Record<string, string> = {};
   for (const html of Object.values(boards)) {
-    for (const m of html.matchAll(/<a href="P-([a-z0-9-]+)\.dc\.html" class="pc">[\s\S]*?<span class="nm">[^<]*<\/span><span class="muted"[^>]*>([^<]*)</g)) out[m[1]] ??= unescape(m[2]);
+    for (const m of html.matchAll(/<a href="P-([a-z0-9-]+)\.dc\.html" class="pc">(?:(?!<\/a>)[\s\S])*?<span class="nm">[^<]*<\/span><span class="muted"[^>]*>([^<]*)</g)) out[m[1]] ??= unescape(m[2]);
   }
   return out;
 }
