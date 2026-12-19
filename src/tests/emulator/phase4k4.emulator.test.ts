@@ -47,7 +47,7 @@ describe('callouts import', () => {
     expect(again.callouts.kept.sort()).toEqual(['classic-pillar', 'rosebud-coconut']);
     expect((await getData('products', 'rosebud-coconut'))!.callouts).toEqual([{ label: 'Shell', value: 'My own words' }]);
     expect((await getData('products', 'classic-pillar'))!.callouts).toEqual([]);
-  });
+  }, 120_000); // runs the launch-pack importer three times (~25 s on a slow machine)
   it('--board-copy fills only what is missing and leaves prices, text and stored wording alone', async () => {
     const ref = getAdminDb().collection('products').doc('classic-pillar');
     const before = { name: 'Owner name', price: 777, priceStatus: 'active', isActive: true, shortDescription: 'Mine', ingredients: 'Beeswax', variants: [] };
