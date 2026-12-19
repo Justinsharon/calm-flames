@@ -57,6 +57,9 @@ describe('4K-3 sizes in a separate public bucket', () => {
     expect(variantUrl(SET, 800, 'avif', '')).toBe('https://storage.googleapis.com/calm-flames-img/products/jar/v/0123456789abcdef0123/800.avif');
     const emu = { ...SET, src: `http://127.0.0.1:9199/v0/b/${BUCKET}/o/products%2Fjar%2Fp1.jpeg?alt=media` };
     expect(variantUrl(emu, 400, 'jpg', '')).toBe(`http://127.0.0.1:9199/v0/b/calm-flames-img/o/${encodeURIComponent('products/jar/v/0123456789abcdef0123/400.jpg')}?alt=media`);
+    // A photo stored with its plain Cloud Storage URL is production too, not the emulator.
+    const gcs = { ...SET, src: `https://storage.googleapis.com/${BUCKET}/products/jar/p1.jpeg` };
+    expect(variantUrl(gcs, 800, 'avif', '')).toBe('https://storage.googleapis.com/calm-flames-img/products/jar/v/0123456789abcdef0123/800.avif');
     const snap = { products: [{ imageSets: [SET] }] } as any;
     expect(photoOrigin(snap, '')).toBe('https://storage.googleapis.com');
     expect(photoOrigin(snap, 'https://img.thecalmflames.com')).toBe('https://img.thecalmflames.com');
