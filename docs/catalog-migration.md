@@ -221,3 +221,25 @@ npx firebase-tools deploy --only firestore:indexes --config firebase.deploy.json
 After the import, edit prices, options, fragrances and per-option photos in **Admin → Products →
 edit → Sizes × options**. An empty variant price means "Price coming soon": that size/option cannot
 be bought, and the server refuses it at checkout.
+
+### Product-page wording from the boards (Phase 4K-4)
+
+Products already in Firestore need their callouts, heading split and ingredients once. Deploy the
+Firestore rules first (they allow the new `callouts` and `stage` fields to be edited in Admin):
+
+```bash
+npx firebase-tools deploy --only firestore:rules --config firebase.deploy.json --project groovy-patrol-413416
+```
+
+Then the wording. This mode never touches prices, stock, photos or anything already filled in:
+
+```bash
+npm run import:launch-pack -- --board-copy
+```
+
+```bash
+npm run import:launch-pack -- --board-copy --apply
+```
+
+Edit them later in **Admin → Products → edit**. In a callout, `{burn}`, `{size}`, `{weight}` and
+`{colour}` follow what the shopper picks; clearing all three brings back the Wax / Finish / Burn set.
