@@ -120,6 +120,9 @@ export function imageCdnBase(): string {
   return normalizeCdnBase(env);
 }
 
+/** Production Storage hosts; any other host of an original is the local emulator. */
+const GOOGLE_STORAGE_HOSTS = new Set(['firebasestorage.googleapis.com', 'storage.googleapis.com']);
+
 /**
  * URL of one copy. With a CDN base: `<base>/<path>/<w>.<ext>`. Otherwise the public Storage URL in
  * the original's own bucket and host (production or the local emulator), no token needed: the
@@ -132,7 +135,7 @@ export function variantUrl(set: ImageSet, width: number, format: VariantFormat, 
   if (set.variants.bucket) {
     // A separate public bucket (Phase 4K-3): plain Cloud Storage URL; on the local emulator, the
     // emulator's download URL for that bucket.
-    if (u.hostname === 'firebasestorage.googleapis.com') return `https://storage.googleapis.com/${set.variants.bucket}/${object}`;
+    if (GOOGLE_STORAGE_HOSTS.has(u.hostname)) return `https://storage.googleapis.com/${set.variants.bucket}/${object}`;
     return `${u.origin}/v0/b/${set.variants.bucket}/o/${encodeURIComponent(object)}?alt=media`;
   }
   const m = /^\/v0\/b\/([^/]+)\/o\//.exec(u.pathname);

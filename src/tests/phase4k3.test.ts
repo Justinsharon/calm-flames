@@ -7,6 +7,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import sharp from 'sharp';
 import { parseImageSets, variantUrl, type ImageSet } from '../lib/imageSets';
 import { ensureImageSet, type BucketLike } from '../server/imageVariants';
+import { syncProductImageSets } from '../server/productImageSync';
 import { photoOrigin } from '../server/ssr';
 import { getSizesBucket } from '../server/firestoreAdmin';
 import config from '../../firebase-applet-config.json';
@@ -57,6 +58,9 @@ describe('4K-3 sizes in a separate public bucket', () => {
     expect(variantUrl(SET, 800, 'avif', '')).toBe('https://storage.googleapis.com/calm-flames-img/products/jar/v/0123456789abcdef0123/800.avif');
     const emu = { ...SET, src: `http://127.0.0.1:9199/v0/b/${BUCKET}/o/products%2Fjar%2Fp1.jpeg?alt=media` };
     expect(variantUrl(emu, 400, 'jpg', '')).toBe(`http://127.0.0.1:9199/v0/b/calm-flames-img/o/${encodeURIComponent('products/jar/v/0123456789abcdef0123/400.jpg')}?alt=media`);
+    // A photo stored with its plain Cloud Storage URL is production too, not the emulator.
+    const gcs = { ...SET, src: `https://storage.googleapis.com/${BUCKET}/products/jar/p1.jpeg` };
+    expect(variantUrl(gcs, 800, 'avif', '')).toBe('https://storage.googleapis.com/calm-flames-img/products/jar/v/0123456789abcdef0123/800.avif');
     const snap = { products: [{ imageSets: [SET] }] } as any;
     expect(photoOrigin(snap, '')).toBe('https://storage.googleapis.com');
     expect(photoOrigin(snap, 'https://img.thecalmflames.com')).toBe('https://img.thecalmflames.com');
@@ -75,5 +79,62 @@ describe('4K-3 sizes in a separate public bucket', () => {
     expect(getSizesBucket().name).toBe('calm-flames-img');
     process.env.IMAGE_BUCKET = 'Not A Bucket';
     expect(() => getSizesBucket()).toThrow(/IMAGE_BUCKET/);
+  });
+});
+
+/** One product doc in memory, with just the Firestore calls syncProductImageSets makes. */
+function fakeDb(doc: Record<string, any>) {
+  const state = { doc, writes: 0 };
+  const ref = { get: async () => ({ exists: true, data: () => state.doc }) };
+  const tx = {
+    get: () => ref.get(),
+    update: (_ref: unknown, patch: Record<string, any>) => {
+      state.doc = { ...state.doc, ...patch };
+      state.writes++;
+    }
+  };
+  const db = { collection: () => ({ doc: () => ref }), runTransaction: (fn: (t: typeof tx) => Promise<void>) => fn(tx) };
+  return { db: db as any, state };
+}
+
+describe('4K-3 moving sets to IMAGE_BUCKET when a photo cannot be rebuilt', () => {
+  const PHOTO2 = PHOTO.replace('p1.jpeg', 'p2.jpeg');
+  const { bucket: _b, ...inStore } = SET.variants;
+  const OLD: ImageSet = { ...SET, variants: inStore };
+  const OLD2: ImageSet = { ...OLD, src: PHOTO2, variants: { ...inStore, path: 'products/jar/v/abcdef0123456789abcd' } };
+
+  /** Store bucket whose downloads fail, except for the paths in `ok`. */
+  function storeBucket(ok: Record<string, Buffer> = {}): BucketLike {
+    const { bucket } = fakeBucket(BUCKET);
+    return {
+      name: BUCKET,
+      file: (p: string) => ({
+        ...bucket.file(p),
+        download: async () => {
+          if (!ok[p]) throw new Error('storage unavailable');
+          return [ok[p]] as [Buffer];
+        }
+      })
+    };
+  }
+
+  it('a failed rebuild keeps the existing set, reports the failure and writes nothing', async () => {
+    const { db, state } = fakeDb({ images: [PHOTO], imageSets: [OLD] });
+    const r = await syncProductImageSets(db, storeBucket(), 'jar', { apply: true, sizesBucket: fakeBucket('calm-flames-img').bucket });
+    expect(r.failed).toEqual([{ url: PHOTO, error: 'storage unavailable' }]);
+    expect(state.doc.imageSets).toEqual([OLD]);
+    expect(r).toMatchObject({ added: [], dropped: 0, changed: false });
+    expect(state.writes).toBe(0);
+  });
+
+  it('when one photo fails and another is rebuilt, only the rebuilt one moves; unused sets still go', async () => {
+    const buf = await sharp({ create: { width: 500, height: 400, channels: 3, background: { r: 90, g: 30, b: 40 } } }).jpeg().toBuffer();
+    const unused = { ...OLD, src: PHOTO.replace('p1.jpeg', 'gone.jpeg') };
+    const { db, state } = fakeDb({ images: [PHOTO, PHOTO2], imageSets: [OLD, OLD2, unused] });
+    const r = await syncProductImageSets(db, storeBucket({ 'products/jar/p2.jpeg': buf }), 'jar', { apply: true, sizesBucket: fakeBucket('calm-flames-img').bucket });
+    expect(r).toMatchObject({ added: [PHOTO2], dropped: 1, changed: true });
+    expect(state.doc.imageSets).toHaveLength(2);
+    expect(state.doc.imageSets[0]).toEqual(OLD);
+    expect(state.doc.imageSets[1]).toMatchObject({ src: PHOTO2, variants: { bucket: 'calm-flames-img' } });
   });
 });
