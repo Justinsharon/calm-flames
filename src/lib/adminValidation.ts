@@ -44,6 +44,7 @@ export function validatePhoto(file: { type: string; size: number }): string | nu
 }
 
 // ---- Phase 4a: product details, taxonomy ----
+import { validateCallouts, type ProductCallout, type StageCopy } from './callouts';
 import {
   COLLECTION_SLUGS,
   SCENT_FAMILY_SLUGS,
@@ -70,6 +71,10 @@ export interface ProductDetailsUpdate {
   /** Phase 4H2: the size it goes into gift boxes at (null = not in boxes). */
   boxSize: string | null;
   mrp: number | null;
+  /** Phase 4K-4: stage callouts; undefined = leave the stored ones alone. */
+  callouts?: ProductCallout[];
+  /** Product-page heading, ghost word, card note; undefined = leave alone. */
+  stage?: StageCopy;
 }
 
 export function splitList(text: string): string[] {
@@ -93,6 +98,14 @@ export function validateProductDetails(u: ProductDetailsUpdate): string | null {
   if (u.ingredients !== null && u.ingredients.length > 2000) return 'Ingredients are too long.';
   if (u.shortDescription !== null && u.shortDescription.length > 500) return 'Short description is too long (max 500).';
   if (u.description !== null && u.description.length > 5000) return 'Description is too long (max 5000).';
+  if (u.stage) {
+    if (Object.values(u.stage).some((v) => (v || '').length > 60)) return 'Product page wording is too long (max 60 characters each).';
+    if (u.stage.title && !u.stage.script) return 'The heading needs its script part too (or leave both blank).';
+  }
+  if (u.callouts) {
+    const err = validateCallouts(u.callouts);
+    if (err) return err;
+  }
   if (!u.badges.every((b) => isOneOf(PRODUCT_BADGE_TAGS, b))) return 'Unknown tag.';
   if (!u.occasions.every((o) => isOneOf(OCCASION_SLUGS, o))) return 'Unknown occasion.';
   return null;

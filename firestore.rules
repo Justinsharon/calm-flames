@@ -102,6 +102,9 @@ service cloud.firestore {
         && (!('boxEligible' in d) || d.boxEligible is bool)
         && (!('boxSize' in d) || d.boxSize == null || (d.boxSize is string && d.boxSize.size() > 0 && d.boxSize.size() <= 60))
         && optNumber(d, 'mrp')
+        // Phase 4K-4: stage callouts (shape checked by the admin editor).
+        && (!('callouts' in d) || (d.callouts is list && d.callouts.size() <= 3))
+        && (!('stage' in d) || (d.stage is map && d.stage.keys().hasOnly(['title', 'script', 'ghost', 'note'])))
         // Phase 4G: sizes × options. Per-variant fields are checked by the admin editor and the
         // server (which prices only from these docs); rules bound their shape and size.
         && (!('optionLabel' in d) || d.optionLabel == null || d.optionLabel in ['Colour', 'Glass', 'Design', 'Message card'])
