@@ -38,7 +38,7 @@ describe('4H3 server rendering (emulator)', () => {
     expect(res.status).toBe(200);
     const root = /<div id="root">([\s\S]*)<\/div><script>window.__TCF_DATA__=/.exec(res.text)?.[1] || '';
     expect(root).toContain('Seeded Saffron Jar');
-    expect(root).toMatch(/aria-live="polite"[^>]*>₹349</);
+    expect(root).toMatch(/aria-live="polite"[^>]*><span class="serif">₹349</);
     expect(root).toContain('Add to cart · ₹349');
     expect(res.text).toContain('window.__TCF_DATA__=');
     expect(res.text).toContain('application/ld+json');

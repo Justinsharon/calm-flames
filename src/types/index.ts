@@ -135,6 +135,10 @@ export interface Product {
   /** Phase 4H2: the size this product goes into gift boxes at (null/absent = not in boxes). */
   boxSize?: string | null;
   mrp?: number;
+  /** Phase 4K-4: stage callouts in board order (owner-editable; tokens {burn} {size} {weight} {colour}). */
+  callouts?: import('../lib/callouts').ProductCallout[];
+  /** Phase 4K-4: product-page heading, ghost word and card note. */
+  stage?: import('../lib/callouts').StageCopy;
   // ---- Phase 4G: sizes × options (see src/lib/variants.ts) ----
   optionLabel?: import('../lib/variants').OptionLabel;
   options?: string[];

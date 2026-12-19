@@ -205,6 +205,8 @@ async function updateProductDetailsWrite(
     boxEligible: u.boxEligible,
     boxSize: u.boxSize?.trim() || null,
     mrp: orDelete(u.mrp),
+    ...(u.callouts ? { callouts: u.callouts } : {}),
+    ...(u.stage ? { stage: u.stage } : {}),
     updatedAt: new Date().toISOString()
   });
 }

@@ -8,6 +8,7 @@ import {
   TAXONOMY_SEED_NAMES,
   isOneOf
 } from '../../lib/taxonomy';
+import { MAX_CALLOUTS, type ProductCallout, type StageCopy } from '../../lib/callouts';
 import { splitList, type ProductDetailsUpdate } from '../../lib/adminValidation';
 
 /** Editor form state (strings for inputs; blank = clear the field). */
@@ -29,6 +30,12 @@ export interface DetailsForm {
   /** Phase 4H2: '' = not in gift boxes. */
   boxSize: string;
   mrp: string;
+  /** Phase 4K-4: always three rows; a blank row is not saved. */
+  callouts: ProductCallout[];
+  /** Only saved when edited, so an untouched product can still be filled by the importer. */
+  calloutsTouched: boolean;
+  stage: StageCopy;
+  stageTouched: boolean;
 }
 
 export function detailsFormFromProduct(p: Product): DetailsForm {
@@ -51,8 +58,19 @@ export function detailsFormFromProduct(p: Product): DetailsForm {
     occasions: p.occasions || [],
     boxEligible: p.boxEligible === true,
     boxSize: p.boxSize || '',
-    mrp: p.mrp !== undefined ? String(p.mrp) : ''
+    mrp: p.mrp !== undefined ? String(p.mrp) : '',
+    callouts: Array.from({ length: MAX_CALLOUTS }, (_, i) => p.callouts?.[i] || { label: '', value: '' }),
+    calloutsTouched: false,
+    stage: p.stage || { title: '', script: '' },
+    stageTouched: false
   };
+}
+
+/** Trim, and skip rows with no text at all (a half-filled row is kept so validation reports it). */
+function calloutsFromForm(rows: ProductCallout[]): ProductCallout[] {
+  return rows
+    .map(({ sub, ...c }) => ({ ...c, label: c.label.trim(), value: c.value.trim(), ...(sub?.trim() ? { sub: sub.trim() } : {}) }))
+    .filter((c) => c.label || c.value || 'sub' in c);
 }
 
 const numOrNull = (s: string) => (s.trim() === '' ? null : Number(s));
@@ -75,7 +93,9 @@ export function detailsUpdateFromForm(f: DetailsForm): ProductDetailsUpdate {
     occasions: f.occasions,
     boxEligible: f.boxEligible,
     boxSize: f.boxSize.trim() || null,
-    mrp: numOrNull(f.mrp)
+    mrp: numOrNull(f.mrp),
+    ...(f.stageTouched ? { stage: { title: f.stage.title.trim(), script: f.stage.script.trim(), ghost: (f.stage.ghost || '').trim(), note: (f.stage.note || '').trim() } } : {}),
+    ...(f.calloutsTouched ? { callouts: calloutsFromForm(f.callouts) } : {})
   };
 }
 
@@ -88,6 +108,7 @@ const label = 'block text-[11px] font-medium text-[#79716B] mb-1';
  */
 export const ProductDetailsFields: React.FC<{ form: DetailsForm; onChange: (f: DetailsForm) => void; sizes?: string[] }> = ({ form, onChange, sizes = [] }) => {
   const set = (patch: Partial<DetailsForm>) => onChange({ ...form, ...patch });
+  const setCallouts = (callouts: ProductCallout[]) => set({ callouts, calloutsTouched: true });
   const toggle = (key: 'badges' | 'occasions', v: string) =>
     set({ [key]: form[key].includes(v) ? form[key].filter((x) => x !== v) : [...form[key], v] } as Partial<DetailsForm>);
   const legacyScent = form.scentFamily && !isOneOf(SCENT_FAMILY_SLUGS, form.scentFamily);
@@ -193,6 +214,41 @@ export const ProductDetailsFields: React.FC<{ form: DetailsForm; onChange: (f: D
         </div>
         <p className="text-[11px] text-[#79716B] self-end">Customers pick the colour/design and (optionally) a fragrance per candle. The box price is the size price in Store settings.</p>
       </div>
+      <fieldset className="space-y-2">
+        <legend className={label}>Product page wording (blank = from the product name)</legend>
+        <div className="grid grid-cols-2 gap-2">
+          {([['title', 'Heading, e.g. Ribbed Pillar'], ['script', 'Script part, e.g. Candle'], ['ghost', 'Big word behind the candle'], ['note', 'Card note, e.g. Multiple heights']] as const).map(([k, ph]) => (
+            <input key={k} aria-label={ph} value={form.stage[k] || ''} maxLength={60} placeholder={ph} onChange={(e) => set({ stage: { ...form.stage, [k]: e.target.value }, stageTouched: true })} className={input} />
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="space-y-2">
+        <legend className={label}>Callouts on the product photo (up to 3, in order)</legend>
+        {form.callouts.map((c, i) => {
+          const edit = (patch: Partial<ProductCallout>) => setCallouts(form.callouts.map((x, k) => (k === i ? { ...x, ...patch } : x)));
+          // Wording moves; each place on the photo (dot + side) stays where it is.
+          const swap = (j: number) =>
+            setCallouts(
+              form.callouts.map((x, k) => {
+                if (k !== i && k !== j) return x;
+                const from = form.callouts[k === i ? j : i];
+                const { label: _l, value: _v, sub: _s, ...place } = x;
+                return { ...place, label: from.label, value: from.value, ...(from.sub ? { sub: from.sub } : {}) };
+              })
+            );
+          return (
+            <div key={i} className="flex gap-2 items-center">
+              <input aria-label={`Callout ${i + 1} label`} value={c.label} maxLength={60} placeholder="Label" onChange={(e) => edit({ label: e.target.value })} className={input} />
+              <input aria-label={`Callout ${i + 1} value`} value={c.value} maxLength={60} placeholder="Value" onChange={(e) => edit({ value: e.target.value })} className={input} />
+              <input aria-label={`Callout ${i + 1} sub-line`} value={c.sub || ''} maxLength={60} placeholder="Sub-line" onChange={(e) => edit({ sub: e.target.value })} className={input} />
+              <button type="button" aria-label={`Move callout ${i + 1} up`} disabled={i === 0} onClick={() => swap(i - 1)} className="px-2 text-xs disabled:opacity-30">↑</button>
+              <button type="button" aria-label={`Move callout ${i + 1} down`} disabled={i === form.callouts.length - 1} onClick={() => swap(i + 1)} className="px-2 text-xs disabled:opacity-30">↓</button>
+              <button type="button" onClick={() => edit({ label: '', value: '', sub: '' })} className="px-2 text-xs underline">Clear</button>
+            </div>
+          );
+        })}
+        <p className="text-[11px] text-[#79716B]">{'{burn} {size} {weight} {colour}'} follow what the customer picks. All blank = Wax / Finish / Burn from the product&apos;s own details.</p>
+      </fieldset>
       <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#1F1B18]">
         <span className="text-[11px] font-medium text-[#79716B] w-full">Occasions</span>
         {OCCASION_SLUGS.map((o) => (

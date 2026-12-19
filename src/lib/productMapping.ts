@@ -3,6 +3,7 @@
  * type. Shared by the browser, the server and the migration script so all three agree on what
  * "priced", "active" and "buyable" mean.
  */
+import { parseCallouts, parseStage } from './callouts';
 import { parseImageSets } from './imageSets';
 import { parseVariants, lowestVariantPrice, parseOptionLabel, parseStringList, parseOptionImages } from './variants';
 import type { Product, BrandCategoryKey, MoodKey } from '../types';
@@ -81,6 +82,9 @@ export interface ProductDoc {
   boxEligible?: boolean;
   /** Phase 4H2: size this product goes into gift boxes at (null = not in boxes). */
   boxSize?: string | null;
+  /** Phase 4K-4: stage callouts (src/lib/callouts.ts). */
+  callouts?: unknown;
+  stage?: unknown;
   /** Printed MRP (optional). Never used as the selling price. */
   mrp?: number;
   createdAt?: string;
@@ -193,6 +197,8 @@ export function productFromDoc(id: string, d: Record<string, any>): Product {
     boxEligible: d.boxEligible === true,
     boxSize: typeof d.boxSize === 'string' && d.boxSize.trim() ? d.boxSize.trim().slice(0, 60) : null,
     mrp,
+    callouts: parseCallouts(d.callouts),
+    stage: parseStage(d.stage),
     // Phase 4G
     optionLabel: parseOptionLabel(d.optionLabel),
     options: parseStringList(d.options),

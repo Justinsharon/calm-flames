@@ -108,7 +108,7 @@ describe('4H3 hydration', () => {
     const render = serverRender;
     // The page's own price (not just a card's): the first priced variant is chosen on the server.
     const page = await render('/products/saffron-jar', SNAPSHOT);
-    expect(page).toMatch(/aria-live="polite"[^>]*>₹349</);
+    expect(page).toMatch(/aria-live="polite"[^>]*><span class="serif">₹349</);
     expect(page).toContain('Choose a fragrance'); // fixture offers fragrances: one must be picked first
     expect(await render('/products/bouquet', SNAPSHOT)).toContain('Price coming soon');
     expect(await render('/collections/jar-candles', SNAPSHOT)).toContain('Saffron Jar');

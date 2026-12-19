@@ -13,6 +13,9 @@
  *  - Phase 4H2: sets `boxSize` on products from box.json (null for products not in boxes) and
  *    prints the box sizes/prices/ribbons for the owner to enter in Admin → Store settings (it
  *    never writes settings/store).
+ *  - Phase 4K-4: copies each product's stage callouts from its board (design/P-<id>.dc.html) into
+ *    `callouts`, create-only: a product that already has `callouts` (edited in Admin) keeps them.
+ *    The board's heading / ghost word / card note (`stage`) and `ingredients` are create-only too.
  * Dry run by default; `apply` writes. Idempotent: a second run reports everything unchanged.
  *
  * Phase 4K-2: photos come from images-2x/<name> when the pack has it, else images/<name> (same
@@ -26,6 +29,7 @@ import fs from 'fs';
 import path from 'path';
 import type { Firestore } from 'firebase-admin/firestore';
 import { downloadUrl } from './migrate';
+import { boardCallouts, boardCardNotes, boardStageCopy } from './boardCallouts';
 import { lowestVariantPrice, type ProductVariant } from '../../src/lib/variants';
 import { productPhotoUrls, type ImageSet } from '../../src/lib/imageSets';
 import { ensureImageSet } from '../../src/server/imageVariants';
@@ -131,6 +135,8 @@ export interface LaunchPack {
   images2xDir?: string;
   /** Phase 4H2: box.json (absent in older packs = boxSize left unset). */
   box?: BoxRules;
+  /** Phase 4K-4: product board HTML by product id (design/P-<id>.dc.html), for the callouts. */
+  boards?: Record<string, string>;
 }
 
 const readJson = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -146,8 +152,18 @@ export function readLaunchPack(dir: string): LaunchPack {
     blobMap: readJson(path.join(dir, 'design', 'blob-map.json')),
     imagesDir: path.join(dir, 'images'),
     ...(fs.existsSync(path.join(dir, 'images-2x')) ? { images2xDir: path.join(dir, 'images-2x') } : {}),
-    ...(fs.existsSync(path.join(dir, 'box.json')) ? { box: readBoxRules(dir) } : {})
+    ...(fs.existsSync(path.join(dir, 'box.json')) ? { box: readBoxRules(dir) } : {}),
+    boards: readBoards(path.join(dir, 'design'), cat.products.map((p: { id: string }) => p.id))
   };
+}
+
+function readBoards(designDir: string, ids: string[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const id of ids) {
+    const f = path.join(designDir, `P-${id}.dc.html`);
+    if (fs.existsSync(f)) out[id] = fs.readFileSync(f, 'utf8');
+  }
+  return out;
 }
 
 /** Problems that stop the import (nothing is written when there are any). */
@@ -318,6 +334,8 @@ export interface LaunchPackOptions {
   storageEmulatorHost?: string;
   /** Phase 4K-2: photos only (see the header). */
   imagesOnly?: boolean;
+  /** Phase 4K-4: only fill missing board wording (callouts, stage, ingredients, care page) on existing products. */
+  boardCopyOnly?: boolean;
   /** Phase 4K-2: make the fixed sizes + imageSets (default true; tests of other parts turn it off). */
   imageSizes?: boolean;
 }
@@ -331,12 +349,15 @@ export interface LaunchPackReport {
   /** imagesOnly: products in the pack that are not in Firestore yet (left for a full import). */
   skippedMissing: string[];
   imagesOnly: boolean;
+  boardCopyOnly: boolean;
   inventory: { create: string[]; existing: string[] };
   collections: { create: string[]; existing: string[] };
   reviews: Counts;
   pages: Counts;
   /** Phase 4H2: products that go in boxes (id → size) and the owner settings text. */
   box: { products: Record<string, string>; ownerSettings: string | null };
+  /** Phase 4K-4: callouts written (new), kept (owner's), and boards that could not be read. */
+  callouts: { set: string[]; kept: string[]; unreadable: string[] };
 }
 
 const md5 = (b: Buffer) => crypto.createHash('md5').update(b).digest('base64');
@@ -357,14 +378,62 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
     products: counts(),
     skippedMissing: [],
     imagesOnly: Boolean(o.imagesOnly),
+    boardCopyOnly: Boolean(o.boardCopyOnly),
     inventory: { create: [], existing: [] },
     collections: { create: [], existing: [] },
     reviews: counts(),
     pages: counts(),
-    box: { products: o.pack.box ? Object.fromEntries(boxSizeByProduct(o.pack.box)) : {}, ownerSettings: o.pack.box ? formatBoxSettingsForOwner(o.pack.box) : null }
+    box: { products: o.pack.box ? Object.fromEntries(boxSizeByProduct(o.pack.box)) : {}, ownerSettings: o.pack.box ? formatBoxSettingsForOwner(o.pack.box) : null },
+    callouts: { set: [], kept: [], unreadable: [] }
   };
   if (report.errors.length) return { ...report, applied: false };
   const { db, pack } = o;
+  const cardNotes = boardCardNotes(pack.boards || {});
+  /** Board wording the product does not have yet (create-only: anything stored, even [], is the owner's). */
+  const boardFieldsFor = (id: string, cur: Record<string, any> | undefined): Record<string, unknown> => {
+    const html = pack.boards?.[id];
+    const out: Record<string, unknown> = {};
+    if (cur?.callouts !== undefined) report.callouts.kept.push(id);
+    else {
+      const vs = pack.variants.filter((v) => v.productId === id);
+      const got = html ? boardCallouts(html, vs.map((v) => v.size), vs.map((v) => v.burnTime).filter(Boolean) as string[]) : { callouts: [], problems: ['no board'] };
+      if (got.problems.length) report.callouts.unreadable.push(`${id} (${got.problems.join('; ')})`);
+      if (got.callouts.length) {
+        out.callouts = got.callouts;
+        report.callouts.set.push(id);
+      }
+    }
+    const copy = boardStageCopy(html || '');
+    if (copy.stage && cur?.stage === undefined) out.stage = { ...copy.stage, ...(cardNotes[id] ? { note: cardNotes[id] } : {}) };
+    if (copy.ingredients && !cur?.ingredients) out.ingredients = copy.ingredients;
+    return out;
+  };
+  /** The boards' "How to burn & care" text → pages/candle-care, only when that page is missing. */
+  const carePage = async () => {
+    const body = Object.values(pack.boards || {}).map((h) => boardStageCopy(h).care).find(Boolean);
+    if (!body) return;
+    const ref = db.collection('pages').doc('candle-care');
+    if ((await ref.get()).exists) return;
+    report.pages.create.push('candle-care');
+    const now = new Date().toISOString();
+    if (o.apply) await ref.set({ slug: 'candle-care', type: 'care', title: 'How to burn & care', body, published: true, publishedAt: now, source: 'owner-import', updatedAt: now });
+  };
+  if (o.boardCopyOnly) {
+    for (const p of pack.products) {
+      const ref = db.collection('products').doc(p.id);
+      const snap = await ref.get();
+      if (!snap.exists) {
+        report.skippedMissing.push(p.id);
+        continue;
+      }
+      const fields = boardFieldsFor(p.id, snap.data());
+      const changed = Object.keys(fields).length > 0;
+      report.products[changed ? 'update' : 'unchanged'].push(p.id);
+      if (o.apply && changed) await ref.update({ ...fields, updatedAt: new Date().toISOString() });
+    }
+    await carePage();
+    return report;
+  }
   const urls = new Map<string, string>();
   /** Phase 4K-2: download URL → the bytes uploaded there (for the fixed sizes). */
   const bytesByUrl = new Map<string, Buffer>();
@@ -505,18 +574,20 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
     }
     const sets = await imageSetsFor(p.id, doc);
     if (sets) (doc as Record<string, any>).imageSets = sets;
+    const boardFields = boardFieldsFor(p.id, snap.data());
     const invRef = db.collection('inventory').doc(p.id);
     const invExists = (await invRef.get()).exists;
     const stockFields = invExists ? {} : { inStock: true, inventoryStatus: 'in_stock', availableStock: LAUNCH_STOCK };
+    const newBoardFields = Object.keys(boardFields).length > 0;
     if (!snap.exists) report.products.create.push(p.id);
-    else if (same(pick(snap.data(), PRODUCT_KEYS), pick(doc, PRODUCT_KEYS))) report.products.unchanged.push(p.id);
+    else if (!newBoardFields && same(pick(snap.data(), PRODUCT_KEYS), pick(doc, PRODUCT_KEYS))) report.products.unchanged.push(p.id);
     else report.products.update.push(p.id);
     if (invExists) report.inventory.existing.push(p.id);
     else report.inventory.create.push(p.id);
     if (o.apply) {
       const now = new Date().toISOString();
-      if (!snap.exists || !same(pick(snap.data(), PRODUCT_KEYS), pick(doc, PRODUCT_KEYS)) || !invExists) {
-        await ref.set({ id: p.id, ...doc, ...stockFields, ...(snap.exists ? {} : { createdAt: now }), updatedAt: now }, { merge: true });
+      if (!snap.exists || newBoardFields || !same(pick(snap.data(), PRODUCT_KEYS), pick(doc, PRODUCT_KEYS)) || !invExists) {
+        await ref.set({ id: p.id, ...doc, ...boardFields, ...stockFields, ...(snap.exists ? {} : { createdAt: now }), updatedAt: now }, { merge: true });
       }
       if (!invExists) {
         await invRef.set({ productId: p.id, quantity: LAUNCH_STOCK, availableQuantity: LAUNCH_STOCK, reservedQuantity: 0, inStock: true, status: 'in_stock', updatedAt: now });
@@ -590,6 +661,7 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
     report.pages[kind].push(pg.slug);
     if (o.apply && kind !== 'unchanged') await ref.set({ ...clean, source: 'owner-import', updatedAt: new Date().toISOString() });
   }
+  if (pack.infoPages.length) await carePage();
   return report;
 }
 
@@ -598,6 +670,7 @@ export function formatLaunchPackReport(r: LaunchPackReport): string {
   return [
     r.applied ? 'APPLIED' : 'DRY RUN (nothing written; add --apply to write)',
     ...(r.imagesOnly ? ['Photos only (--images-only): prices, stock, text, reviews and pages are not touched.'] : []),
+    ...(r.boardCopyOnly ? ['Board wording only (--board-copy): fills missing callouts, headings, ingredients and the care page; nothing already stored is changed.'] : []),
     ...(r.errors.length ? ['', 'Errors:', ...r.errors.map((e) => `  - ${e}`)] : []),
     '',
     `Images       upload ${r.images.upload.length} · unchanged ${r.images.unchanged.length} · from images-2x ${r.images.from2x.length}`,
@@ -608,7 +681,9 @@ export function formatLaunchPackReport(r: LaunchPackReport): string {
     `Collections  create ${r.collections.create.length} · existing ${r.collections.existing.length}`,
     line('Reviews', r.reviews),
     line('Pages', r.pages),
-    ...(r.box.ownerSettings
+    `Callouts     from boards ${r.callouts.set.length} · kept (already set) ${r.callouts.kept.length}`,
+    ...(r.callouts.unreadable.length ? [`             could not read: ${r.callouts.unreadable.join(', ')}`] : []),
+    ...(r.box.ownerSettings && !r.boardCopyOnly
       ? ['', `Box items   ${Object.keys(r.box.products).length} products get a boxSize (all others: none)`, ...Object.entries(r.box.products).map(([id, s]) => `             ${id} → ${s}`), '', r.box.ownerSettings, '(Not written by this script: settings/store is entered by the owner.)']
       : [])
   ].join('\n');

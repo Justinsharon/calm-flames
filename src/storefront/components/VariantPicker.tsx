@@ -1,7 +1,8 @@
+import { findImageSet } from '../../lib/imageSets';
 import React from 'react';
 import type { Product } from '../../types';
 import { type ProductVariant, allowedFragrances, sizesOf } from '../../lib/variants';
-import { ProductImage } from './ProductImage';
+import { resolveCallouts, type ResolvedCallout } from '../../lib/callouts';
 
 export interface VariantChoice {
   size: string;
@@ -22,20 +23,34 @@ export function keepFragrance(p: Product, c: VariantChoice): VariantChoice {
   return v && c.fragrance && !allowedFragrances(p, v).includes(c.fragrance) ? { ...c, fragrance: '' } : c;
 }
 
-/** The three callouts on the product stage: burn time + size, the chosen option, weight. */
-export function productCallouts(p: Product, c: VariantChoice): { label: string; value: string; sub?: string }[] {
-  const v = selectedVariant(p, c);
-  const out: { label: string; value: string; sub?: string }[] = [];
-  if (v?.burnTime) out.push({ label: 'Burn', value: v.burnTime, sub: v.size });
-  if (p.optionLabel && c.option) out.push({ label: p.optionLabel, value: c.option });
-  if (v?.weight) out.push({ label: 'Weight', value: v.weight, sub: v.size });
-  return out.slice(0, 3);
+/** The product stage's callouts for the choice (src/lib/callouts.ts). */
+export function productCallouts(p: Product, c: VariantChoice): ResolvedCallout[] {
+  return resolveCallouts(p, selectedVariant(p, c), c.option);
 }
 
 /** The cut-out on the stage follows the chosen option (option image, else variant photo, else product cut-out). */
 export function stageImage(p: Product, c: VariantChoice): string | undefined {
   const v = selectedVariant(p, c);
   return (c.option && p.optionImages?.[c.option]) || v?.image || p.cutoutImage || p.image || undefined;
+}
+
+/**
+ * Width ÷ height of the stage box, fixed while options change: the shape most option cut-outs
+ * share (first on a tie), else the main cut-out's. Undefined when no photo size is known.
+ */
+export function stageRatio(p: Product): number | undefined {
+  const of = (url?: string) => {
+    const set = findImageSet(p.imageSets, url);
+    return set && set.h > 0 ? set.w / set.h : undefined;
+  };
+  const ratios = (p.options || []).map((o) => of(p.optionImages?.[o])).filter((r): r is number => r !== undefined);
+  const votes = ratios.map((r) => ratios.filter((x) => Math.abs(x - r) < 0.01).length);
+  return ratios[votes.indexOf(Math.max(...votes))] ?? of(p.cutoutImage);
+}
+
+/** False when the stage has only a group photo: it is shown without callouts. */
+export function hasCutout(p: Product, c: VariantChoice): boolean {
+  return Boolean((c.option && p.optionImages?.[c.option]) || selectedVariant(p, c)?.image || p.cutoutImage);
 }
 
 export function selectedVariant(p: Product, c: VariantChoice): ProductVariant | undefined {
@@ -56,10 +71,10 @@ export const VariantPicker: React.FC<{ product: Product; value: VariantChoice; o
     onChange(keepFragrance(p, { ...value, size, option: opt }));
   };
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       {sizes.length > 1 && (
         <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-          <legend className="lab" style={{ marginBottom: 8 }}>Size</legend>
+          <legend className="micro">Size</legend>
           <div role="group" aria-label="Size" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {sizes.map((s) => (
               <button key={s} type="button" aria-pressed={value.size === s} className={`chip${value.size === s ? ' on' : ''}`} onClick={() => pickSize(s)}>
@@ -71,14 +86,12 @@ export const VariantPicker: React.FC<{ product: Product; value: VariantChoice; o
       )}
       {p.optionLabel && options.length > 0 && (
         <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-          <legend className="lab" style={{ marginBottom: 8 }}>
+          <legend className="micro">
             {p.optionLabel}
-            {value.option ? `: ${value.option}` : ''}
           </legend>
           <div role="group" aria-label={p.optionLabel} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {options.map((o) => (
               <button key={o} type="button" aria-pressed={value.option === o} className={`chip${value.option === o ? ' on' : ''}`} onClick={() => onChange(keepFragrance(p, { ...value, option: o }))}>
-                {p.optionImages?.[o] && <ProductImage src={p.optionImages[o]} sizes="22px" maxWidth={400} fallbackWidths={[320]} style={{ width: 22, height: 22, borderRadius: 11, objectFit: 'cover' }} />}
                 {o}
               </button>
             ))}
@@ -87,8 +100,8 @@ export const VariantPicker: React.FC<{ product: Product; value: VariantChoice; o
       )}
       {frs.length > 0 && (
         <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-          <legend className="lab" style={{ marginBottom: 8 }}>
-            Fragrance{value.fragrance ? `: ${value.fragrance}` : ''}
+          <legend className="micro">
+            Fragrance{value.fragrance && <> · <span className="pick">{value.fragrance}</span></>}
           </legend>
           <div role="group" aria-label="Fragrance" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {frs.map((f) => (

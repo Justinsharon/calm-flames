@@ -36,17 +36,16 @@ describe('variant selection', () => {
     expect(c).toMatchObject({ size: 'Small', option: 'Ivory' });
     expect(selectedVariant(pillar, c)?.price).toBe(499);
     expect(stageImage(pillar, c)).toBe('cut.png');
-    expect(productCallouts(pillar, c)).toEqual([
-      { label: 'Burn', value: '15–17 hrs', sub: 'Small' },
-      { label: 'Colour', value: 'Ivory' },
-      { label: 'Weight', value: '180 g', sub: 'Small' }
+    expect(productCallouts(pillar, c).map(({ label, value, sub }) => [label, value, sub])).toEqual([
+      ['Finish', 'Ivory', undefined],
+      ['Burn', '15–17 hrs', 'Small']
     ]);
     const burg = { ...c, option: 'Burgundy' };
     expect(selectedVariant(pillar, burg)?.price).toBe(549);
     expect(stageImage(pillar, burg)).toBe('burg.png'); // option swaps the hero cut-out
     const large = { ...c, size: 'Large' };
     expect(selectedVariant(pillar, large)?.price).toBe(899);
-    expect(productCallouts(pillar, large)[0]).toEqual({ label: 'Burn', value: '40 hrs', sub: 'Large' });
+    expect(productCallouts(pillar, large)[1]).toMatchObject({ label: 'Burn', value: '40 hrs', sub: 'Large' });
   });
   it('drops a fragrance the new variant does not offer', () => {
     expect(keepFragrance(pillar, { size: 'Large', option: 'Ivory', fragrance: 'Sandalwood' }).fragrance).toBe('');

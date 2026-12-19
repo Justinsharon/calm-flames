@@ -145,6 +145,11 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
   bucket (`calm-flames-img`; `getSizesBucket()`), never making the store bucket (which holds `support/`) public; each set
   records `variants.bucket`, and `images:backfill` remakes older sets there. `docs/cdn.md`: backend bucket + Cloud CDN,
   global external HTTPS LB, managed cert for `img.thecalmflames.com`, the one GoDaddy A record, `IMAGE_CDN_BASE`, purge, cost.
+- **Phase 4K-4 — Product page as the boards (on `phase-4k4-product-page`):** products carry `callouts` (≤3 {label, value, sub,
+  x, y, side}; tokens `{burn}` `{size}` `{weight}` `{colour}` filled from the chosen variant, `src/lib/callouts.ts`) and `stage`
+  ({title, script, ghost, note}); both, plus `ingredients` and `pages/candle-care`, are filled from the boards by the importer
+  create-only (`scripts/catalog/boardCallouts.ts`; `--board-copy` writes only those) and edited in Admin → Products. No callouts
+  (or `[]`) = the Wax / Finish / Burn fallback. Size cards scale one shared picture by inches/cm, else weight (`sizeScales`).
 - **Phase 4 — Go live:** owner enters prices/photos/settings in Firebase; owner sets Razorpay env vars +
   webhook; test payment; enable checkout; deploy to Cloud Run; point thecalmflames.com.
 - **Later:** UI polish.
@@ -165,6 +170,7 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
 - Go-live readiness (read-only): `npm run golive:check [-- --url https://…]`
 - COD order fix (Phase 4K-0, once): `npm run fix:cod-orders [-- --apply]` (dry run by default; idempotent)
 - Photo sizes (Phase 4K-2): `npm run images:backfill [-- --apply]` (dry run by default; idempotent) · `npm run import:launch-pack -- --images-only [--apply]`
+- Board wording (Phase 4K-4, once): `npm run import:launch-pack -- --board-copy [--apply]` (fills missing callouts/headings/ingredients only)
 - Maintenance sweep: `npm run expire-reservations` (also `POST /api/admin/maintenance/expire-reservations`)
 - Real checkout additionally requires `CHECKOUT_ENABLED=true` (Phase 4 only) and shipping set in `settings/store`.
 - Env: copy `.env.example` → `.env.local`.
