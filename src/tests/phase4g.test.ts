@@ -140,4 +140,13 @@ describe('launch pack (real files) and the importer', () => {
     for (const f of appSources) expect(fs.readFileSync(f, 'utf8')).not.toMatch(/launch-pack/);
     expect(fs.readFileSync(path.join(root, '.dockerignore'), 'utf8')).toMatch(/^launch-pack$/m);
   });
+  it('exceljs (known advisories, only fix is a downgrade) is a dev-only tool for scripts, never in the app', () => {
+    const files = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+    const root = path.resolve(__dirname, '../..');
+    const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+    expect(pkg.dependencies?.exceljs).toBeUndefined();
+    expect(pkg.devDependencies?.exceljs).toBeDefined();
+    const appSources = [...files(path.join(root, 'src')).filter((f) => !f.includes(`${path.sep}tests${path.sep}`)), path.join(root, 'server.ts')];
+    for (const f of appSources) expect(fs.readFileSync(f, 'utf8'), f).not.toMatch(/exceljs/);
+  });
 });
