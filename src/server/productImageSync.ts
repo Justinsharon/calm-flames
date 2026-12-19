@@ -61,7 +61,9 @@ export async function syncProductImageSets(
       res.failed.push({ url, error: e?.message || String(e) });
     }
   }
-  const merged = mergeImageSets(existing.filter((s) => have.has(s.src)), fresh, urls);
+  // Start from every existing set, not only those in `have`: a set that could not be remade in the
+  // sizes bucket stays as it was until a later run succeeds. Fresh sets replace old ones by URL.
+  const merged = mergeImageSets(existing, fresh, urls);
   res.dropped = existing.filter((s) => !urls.includes(s.src)).length;
   const current = Array.isArray(d.imageSets) ? (d.imageSets as ImageSet[]) : [];
   res.changed = !sameSets(current, merged);
