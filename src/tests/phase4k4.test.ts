@@ -5,7 +5,7 @@ import { sizeScales } from '../lib/variants';
 import { detailsFormFromProduct, detailsUpdateFromForm } from '../components/admin/ProductDetailsFields';
 import { validateProductDetails } from '../lib/adminValidation';
 import { hasCutout, stageRatio } from '../storefront/components/VariantPicker';
-import { boardCallouts, boardStageCopy } from '../../scripts/catalog/boardCallouts';
+import { boardCallouts, boardCardNotes, boardStageCopy } from '../../scripts/catalog/boardCallouts';
 import { readLaunchPack } from '../../scripts/catalog/importLaunchPack';
 
 const v = (size: string, option: string | null, burnTime: string | null, weight: string | null = null) => ({ id: size, size, option, price: 1, burnTime, weight, image: '', fragrances: null }) as any;
@@ -35,6 +35,7 @@ describe('callouts', () => {
     expect(resolveCallouts(f, v('S', 'Red', '2 hrs'), 'Red').map((c) => [c.label, c.value, c.sub])).toEqual([['Wax', 'Soy', 'Hand-poured'], ['Finish', 'Red', undefined], ['Burn', '2 hrs', 'S']]);
     expect(resolveCallouts(product({}), v('S', null, '2 hrs'), null).map((c) => c.label)).toEqual(['Burn']);
     expect(waxName({ ingredients: 'Cotton wick' })).toBeUndefined();
+    expect(waxName({ ingredients: 'Beeswax · coconut oil' })).toBe('Beeswax');
   });
   it('a product with only a group photo has no cut-out (so no callouts)', () => {
     const c = { size: 'S', option: null, fragrance: '' };
@@ -67,6 +68,21 @@ describe('boards', () => {
   it('reports a board it cannot read', () => {
     expect(boardCallouts('<html></html>')).toEqual({ callouts: [], problems: ['no stage box'] });
   });
+  it('reports a callout without a label, and more than three, instead of mixing or hiding them', () => {
+    const box = '<div style="position: absolute; left: 0px; top: 0px; width: 100px; height: 100px; perspective: 1px">';
+    const co = (top: number, inner: string) => `<div class="co" style="left: 10px; top: ${top}px">${inner}</div>`;
+    const ok = (l: string) => `<span class="micro">${l}</span><b>v</b>`;
+    const r = boardCallouts(box + co(1, '<b>lost</b>') + co(54, ok('Two')));
+    expect(r.callouts).toMatchObject([{ label: 'Two', y: 90 }]);
+    expect(r.problems).toEqual(['1 callout(s) without a readable label']);
+    const four = boardCallouts(box + ['A', 'B', 'C', 'D'].map((l) => co(1, ok(l))).join(''));
+    expect(four.callouts).toHaveLength(3);
+    expect(four.problems).toEqual(['4 callouts on the board, only the first 3 kept']);
+  });
+  it('a card without a note does not take the next card\'s note', () => {
+    const card = (id: string, note: string) => `<a href="P-${id}.dc.html" class="pc"><span class="nm">N</span>${note}</a>`;
+    expect(boardCardNotes({ a: card('x', '') + card('y', '<span class="muted">Y note</span>') })).toEqual({ y: 'Y note' });
+  });
 });
 
 describe('size cards', () => {
@@ -74,6 +90,14 @@ describe('size cards', () => {
     expect(sizeScales([{ size: '3.5 inch' }, { size: '7 inch' }, { size: '10 inch' }])).toEqual([0.35, 0.7, 1]);
     expect(sizeScales([{ size: 'Small', weight: '250 g' }, { size: 'Medium', weight: '350 g' }, { size: 'Large', weight: '450 g' }])).toEqual([0.556, 0.778, 1]);
     expect(sizeScales([{ size: 'A' }, { size: 'B', weight: '1 kg' }])).toEqual([0.4, 1]);
+  });
+  it('reads fractions, decimal commas, thousands and spelled-out units', () => {
+    const w = (...ws: string[]) => sizeScales(ws.map((weight, i) => ({ size: `S${i}`, weight })));
+    expect(sizeScales([{ size: '1/2 inch' }, { size: '3/4 inch' }, { size: '1 1/2 inches' }])).toEqual([0.333, 0.5, 1]);
+    expect(w('750 g', '1,5 kg')).toEqual([0.5, 1]);
+    expect(w('500 grams', '1 kg')).toEqual([0.5, 1]);
+    expect(w('750 g', '1,500 g')).toEqual([0.5, 1]);
+    expect(sizeScales([{ size: '1/0 inch' }, { size: '2 inch' }])).toEqual([0.4, 1]);
   });
 });
 
