@@ -2,138 +2,126 @@ import React from 'react';
 import { Link, useParams } from 'react-router';
 import { useCatalog } from '../../context/CatalogContext';
 import { useTaxonomy } from '../../context/TaxonomyContext';
-import { commonNotes, fragranceOptions, inScentFamily, tileImage, withProducts } from '../../lib/storefront';
 import { paths } from '../../lib/routes';
 import { useDocumentMeta } from '../hooks/useMotion';
-import { PageHero, HeroTitle } from '../components/PageHero';
-import { ProductGrid } from '../components/ProductCard';
-import { Room, Portal } from '../components/Room';
+import { BoardCard, BoardHead, BoardHero, BoardPortal, SoftPhoto, Stats } from '../components/Board';
+import { Picture } from '../components/Picture';
 import { EmptyNote } from '../components/ui';
+import { BOARD_HEROES } from '../lib/boardHeroes';
+import { BACKDROPS } from '../lib/backdrops.generated';
+import { FAMILY_BOARDS, numberWord, productsInFamily, scentCounts } from '../lib/board';
 import { NotFoundPage } from './NotFoundPage';
-import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
-import { ProductImage } from '../components/ProductImage';
+
+/** The board's family list opens on eight candles; the rest are one tap away. */
+const FIRST = 8;
 
 /**
- * /scent and /scent/:family, on the Scent board (2027): hero with live counts, family picker,
- * the chosen family as a room (description, notes, arch photo), its candles, then a portal to
- * Gifting. Families come from the taxonomy docs; only families with live products are listed.
- * "Signature blends" (recipes with %) is not rendered: there is no data source for blend recipes.
+ * /scent and /scent/:family (Scent board): hero with live counts, the six families, the chosen one as
+ * a room, its candles, then Gifting. The board's "Signature blends" recipes are not shown: there is
+ * no blend data in Firestore, and the board's percentages are examples.
  */
 export const ScentPage: React.FC = () => {
   const { family } = useParams();
   const { products, loading } = useCatalog();
   const { scentFamilies } = useTaxonomy();
-  const live = withProducts(scentFamilies, products, inScentFamily);
+  const [showAll, setShowAll] = React.useState<string | null>(null);
+  const live = products.filter((p) => p.isActive !== false && !p.isHistorical);
   const unknown = family && !scentFamilies.some((f) => f.slug === family);
-  const selected = family ? scentFamilies.find((f) => f.slug === family) : live[0];
-  useDocumentMeta(family ? (selected ? `${selected.name} scents` : 'Page not found') : 'Shop by Scent', selected?.description);
-  if (unknown) return <NotFoundPage />;
+  const selected = (family ? scentFamilies.find((f) => f.slug === family) : undefined) || scentFamilies[0];
+  const copy = FAMILY_BOARDS[selected?.slug];
+  const text = selected?.description || copy?.text;
+  useDocumentMeta(family ? (unknown ? 'Page not found' : `${selected.name} scents`) : 'Shop by Scent', family ? text : undefined);
+  if (unknown || !selected) return <NotFoundPage />;
 
-  const inFamily = selected ? inScentFamily(products, selected.slug) : [];
-  const familyNames = Object.fromEntries(scentFamilies.map((f) => [f.slug, f.name]));
-  const famImage = selected ? tileImage(selected, inFamily) : undefined;
-  const oils = fragranceOptions(products.filter((p) => p.isActive !== false && !p.isHistorical));
+  const inFamily = productsInFamily(live, selected.slug);
+  const shown = showAll === selected.slug ? inFamily : inFamily.slice(0, FIRST);
+  const counts = scentCounts(live);
+  const photo = selected.headerImage || copy?.photo;
   const stats = [
-    live.length ? { label: 'Families', value: live.length } : null,
-    oils.length ? { label: 'Fragrances', value: oils.length } : null,
-    { label: 'Candles', value: products.filter((p) => p.isActive !== false && !p.isHistorical).length }
-  ].filter((x): x is { label: string; value: number } => Boolean(x && x.value));
+    { label: 'Families', value: scentFamilies.length },
+    { label: 'Core oils', value: counts.oils },
+    { label: 'Blends', value: counts.blends }
+  ].filter((s) => s.value > 0);
 
   return (
     <>
-      <PageHero
+      <BoardHero
         image={BOARD_HEROES.scent}
         side={0.55}
-        crumbs={[{ label: 'Home', to: paths.home() }, { label: 'Shop by scent', to: family ? paths.scent() : undefined }, ...(family && selected ? [{ label: selected.name }] : [])]}
-        eyebrow={live.length ? `${live.length} fragrance famil${live.length === 1 ? 'y' : 'ies'}` : 'Fragrance families'}
-        title={<HeroTitle before="Shop by" script="Scent" />}
-        minHeight={720}
-      >
-        <div className="hero-row fade-in" style={{ animationDelay: '.6s' }}>
-          <p className="serif hero-sub" style={{ margin: 0, maxWidth: 480, fontSize: 24, lineHeight: 1.4, color: 'var(--color-ivory-2)' }}>
-            Our core fragrance oils and curated blends. Start with how you want the room to feel.
-          </p>
-          {!loading && stats.length > 0 && (
-            <div className="hud stat-hud" aria-label="Scents at a glance">
-              {stats.map((s) => (
-                <div key={s.label}>
-                  <span className="micro" style={{ margin: 0 }}>{s.label}</span>
-                  <span className="v num">{s.value}</span>
-                </div>
-              ))}
-            </div>
+        crumbs={[{ label: 'Home', to: paths.home() }, { label: 'Shop by scent' }]}
+        eyebrow="Six fragrance families"
+        before="Shop by"
+        script="Scent"
+        sub={`${counts.oils ? `${numberWord(counts.oils)} core` : 'Our core'} fragrance oils and our curated blends. Start with how you want the room to feel.`}
+        subMax={480}
+        aside={<Stats items={stats} label="Scents at a glance" />}
+      />
+
+      <section aria-label="Choose a family">
+        <nav className="b-w b-g b-g3 one" style={{ padding: '40px 0 0', gap: 14 }} aria-label="Scent families">
+          {scentFamilies.map((f) => {
+            const on = f.slug === selected.slug;
+            const img = f.headerImage || FAMILY_BOARDS[f.slug]?.photo;
+            return (
+              <Link key={f.slug} to={paths.scent(f.slug)} state={{ keepScroll: true }} className={`b-hud b-opt b-famopt${on ? ' on' : ''}`} aria-current={on ? 'true' : undefined}>
+                {img && <Picture image={img} sizes="58px" widths={[320]} />}
+                <span className="tx">
+                  <span className="b-serif" style={{ fontSize: 24 }}>{f.name}</span>
+                  <span className="b-muted" style={{ fontSize: 13 }}>{FAMILY_BOARDS[f.slug]?.oils}</span>
+                </span>
+                <span className="b-micro b-num" style={{ marginLeft: 'auto' }}>{productsInFamily(live, f.slug).length}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </section>
+
+      <section className="b-room" style={{ marginTop: 40, height: 640 }} aria-labelledby="h-fam">
+        {photo && <SoftPhoto image={photo} />}
+        <div className="b-w b-split b-65 b-fam-split" style={{ height: '100%', gap: 72, alignItems: 'center' }}>
+          <div>
+            <p className="b-micro b-rose" style={{ margin: '0 0 18px' }}>{copy?.room}</p>
+            <h2 className="b-h2" id="h-fam">
+              <span className="b-script" style={{ fontSize: '1.2em' }}>{selected.name}</span>
+            </h2>
+            {text && <p className="b-lede" style={{ marginTop: 22 }}>{text}</p>}
+            {copy && <p className="b-micro" style={{ margin: '22px 0 0' }}>{copy.oils}</p>}
+            {inFamily.length > 0 && (
+              <>
+                <a href="#fam-list" className="b-btn pri" style={{ marginTop: 32 }}>See the candles</a>
+                <span className="b-micro b-num" style={{ marginLeft: 18 }}>{inFamily.length} candle{inFamily.length === 1 ? '' : 's'} in this family</span>
+              </>
+            )}
+          </div>
+          <div className="b-arch" style={{ height: 520, boxShadow: '0 50px 90px -30px rgba(0,0,0,.8)' }}>
+            {photo && <Picture image={photo} sizes="(min-width: 960px) 540px, 100vw" />}
+          </div>
+        </div>
+      </section>
+
+      <section id="fam-list" aria-labelledby="h-fl">
+        <div className="b-w" style={{ padding: '90px 0 100px' }}>
+          <BoardHead eyebrow="In this family" before={selected.name} script="candles" id="h-fl" action={<Link to={paths.shop()} className="b-q">Shop all candles →</Link>} />
+          {loading ? (
+            <p role="status" className="b-muted">Loading…</p>
+          ) : inFamily.length ? (
+            <>
+              <div className="b-g b-g4" style={{ gap: '40px 24px' }}>
+                {shown.map((p) => <BoardCard key={p.id} product={p} square sizes={false} note={false} nameSize={23} />)}
+              </div>
+              {inFamily.length > shown.length && (
+                <p style={{ margin: '48px 0 0', textAlign: 'center' }}>
+                  <button type="button" className="b-btn out" onClick={() => setShowAll(selected.slug)}>Show all {inFamily.length} candles</button>
+                </p>
+              )}
+            </>
+          ) : (
+            <EmptyNote>No candles in this family yet.</EmptyNote>
           )}
         </div>
-      </PageHero>
+      </section>
 
-      {loading ? (
-        <p className="wrap" role="status" style={{ paddingTop: 48, paddingBottom: 110, color: 'var(--color-muted)' }}>Loading…</p>
-      ) : live.length === 0 ? (
-        <section className="wrap" style={{ paddingTop: 48, paddingBottom: 110 }}>
-          <EmptyNote>Our scent families are being catalogued. Please check back soon.</EmptyNote>
-        </section>
-      ) : (
-        <>
-          <section className="wrap" style={{ paddingTop: 40 }} aria-label="Choose a family">
-            <nav aria-label="Scent families" className="fam-grid">
-              {live.map((f) => {
-                const ps = inScentFamily(products, f.slug);
-                const img = tileImage(f, ps);
-                const on = selected?.slug === f.slug;
-                return (
-                  <Link key={f.slug} to={paths.scent(f.slug)} className={`hud opt fam-opt${on ? ' on' : ''}`} aria-current={on ? 'page' : undefined}>
-                    {img ? <ProductImage src={img} sizes="(min-width: 900px) 25vw, 50vw" maxWidth={800} fallbackWidths={[480]} /> : <span className="noimg" />}
-                    <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3, minWidth: 0 }}>
-                      <span className="serif" style={{ fontSize: 24 }}>{f.name}</span>
-                      {commonNotes(ps, 3).length > 0 && <span className="muted" style={{ fontSize: 13 }}>{commonNotes(ps, 3).join(' · ')}</span>}
-                    </span>
-                    <span className="micro num" style={{ margin: '0 0 0 auto' }}>{ps.length}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-          </section>
-
-          {selected && (
-            <Room image={famImage} soft className="fam-room" label={selected.name} style={{ marginTop: 40 }}>
-              <div className="wrap fam-split" style={{ paddingTop: 90, paddingBottom: 90 }}>
-                <div>
-                  <p className="micro" style={{ color: 'var(--color-rose)' }}>{inFamily.length} candle{inFamily.length === 1 ? '' : 's'} in this family</p>
-                  <h2 className="h2x">
-                    <span className="script" style={{ fontSize: '1.2em' }}>{selected.name}</span>
-                  </h2>
-                  {selected.description && <p className="lede" style={{ marginTop: 22 }}>{selected.description}</p>}
-                  {commonNotes(inFamily, 5).length > 0 && <p className="micro" style={{ margin: '22px 0 0' }}>{commonNotes(inFamily, 5).join(' · ')}</p>}
-                  {inFamily.length > 0 && (
-                    <a href="#fam-list" className="btn btn-pri" style={{ marginTop: 32 }}>See the candles</a>
-                  )}
-                </div>
-                {famImage && (
-                  <div className="arch">
-                    <img src={famImage} alt="" loading="lazy" decoding="async" />
-                  </div>
-                )}
-              </div>
-            </Room>
-          )}
-
-          {selected && (
-            <section id="fam-list" className="wrap" style={{ paddingTop: 90, paddingBottom: 100 }} aria-labelledby="h-fl">
-              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, marginBottom: 48 }}>
-                <div>
-                  <p className="micro">In this family</p>
-                  <h2 className="h2x" id="h-fl">
-                    {selected.name} <span className="script">candles</span>
-                  </h2>
-                </div>
-                <Link to={paths.shop()} className="q">Shop all candles →</Link>
-              </div>
-              {inFamily.length ? <ProductGrid products={inFamily} familyNames={familyNames} /> : <EmptyNote>No candles in this family yet. <Link className="lnk" to={paths.scent()}>See all scents</Link></EmptyNote>}
-            </section>
-          )}
-        </>
-      )}
-      <Portal to={paths.gifting()} image={BOARD_HEROES.gifting} eyebrow="Continue · Gifting" before="The art of" script="gifting" text="Hand-wrapped candles and hampers for the moments that matter." />
+      <BoardPortal to={paths.gifting()} image={BACKDROPS.bRosewood} eyebrow="Continue · Gifting" before="The art of" script="gifting" text="Hand-wrapped candles for Christmas, birthdays, weddings, new homes and your team." />
     </>
   );
 };
