@@ -110,10 +110,10 @@ describe('storefront helpers', () => {
 
 describe('launch pack (real files) and the importer', () => {
   const pack = readLaunchPack(path.resolve(__dirname, '../../launch-pack'));
-  it('is valid: 28 products, 136 variants, every image present, 4 unpriced bouquets', () => {
+  it('is valid: 28 products, 137 variants, every image present, 4 unpriced bouquets', () => {
     expect(validatePack(pack)).toEqual([]);
     expect(pack.products).toHaveLength(28);
-    expect(pack.variants).toHaveLength(136);
+    expect(pack.variants).toHaveLength(137);
     const unpriced = pack.products.filter((p) => pack.variants.filter((v) => v.productId === p.id).every((v) => v.price === null)).map((p) => p.id);
     expect(unpriced.sort()).toEqual(['blush-rose-hatbox', 'garden-basket-bouquet', 'lavender-peony-bouquet', 'teddy-hatbox-bouquet']);
     expect(new Set(pack.products.map((p) => COLLECTION_BY_NAME[p.collection])).size).toBe(6);
