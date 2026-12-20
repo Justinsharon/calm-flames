@@ -78,6 +78,22 @@ export function findVariant(variants: ProductVariant[] | undefined, size: string
   return (variants || []).find((v) => v.size === size && (v.option ?? null) === (option ?? null));
 }
 
+/**
+ * What a product opens on: the first size that has a priced variant (else the first size) and, in
+ * that size, the first of the product's options (in the order its buttons show) that is priced.
+ */
+export function defaultVariant<T extends Pick<ProductVariant, 'price'> & { size?: string; option?: string | null }>(p: { variants?: T[]; options?: string[] }): T | undefined {
+  const vs = p.variants || [];
+  const first = vs.find((v) => v.price !== null) || vs[0];
+  if (!first) return undefined;
+  const same = vs.filter((v) => v.size === first.size && (v.price !== null || first.price === null));
+  for (const o of p.options || []) {
+    const v = same.find((x) => x.option === o);
+    if (v) return v;
+  }
+  return first;
+}
+
 /** Admin validation of a variant table (null = fine). */
 export function validateVariants(variants: ProductVariant[], options: string[]): string | null {
   const ids = new Set<string>();

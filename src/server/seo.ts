@@ -7,6 +7,7 @@ import { matchRoute, pageTitle, metaDescription, INFO_PAGE_TITLES, type InfoPage
 import { getAdminDb } from './firestoreAdmin';
 import { productJsonLd } from './siteIndex';
 import { productFromDoc, isActiveProduct } from '../lib/productMapping';
+import { defaultVariant } from '../lib/variants';
 import { pageFromDoc } from '../lib/pages';
 import { TAXONOMY_SEED_NAMES, isOneOf, COLLECTION_SLUGS, SCENT_FAMILY_SLUGS, OCCASION_SLUGS, type TaxonomyKind } from '../lib/taxonomy';
 import { imageSrcSet, sizedImage, SOFT_BACKDROP_WIDTH, STAGE_MAX_WIDTH, STAGE_SIZES, STAGE_WIDTHS } from '../lib/imageUrl';
@@ -213,8 +214,7 @@ export async function resolveMeta(pathname: string): Promise<PageMeta> {
 }
 
 /** Same image the product page puts on the stage first (see VariantPicker initialChoice + stageImage). */
-export function productStageImage(p: { variants?: { price: number | null; option?: string | null; image?: string }[]; optionImages?: Record<string, string>; cutoutImage?: string; image?: string }): string | undefined {
-  const vs = p.variants || [];
-  const v = vs.find((x) => x.price !== null) || vs[0];
+export function productStageImage(p: { options?: string[]; variants?: { size?: string; price: number | null; option?: string | null; image?: string }[]; optionImages?: Record<string, string>; cutoutImage?: string; image?: string }): string | undefined {
+  const v = defaultVariant(p);
   return (v?.option && p.optionImages?.[v.option]) || v?.image || p.cutoutImage || p.image || undefined;
 }
