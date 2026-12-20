@@ -1,82 +1,73 @@
-import { Portal } from '../components/Room';
-import { fragranceOptions, formatInr as _formatInr } from '../../lib/storefront';
-import { useStoreSettings } from '../../context/StoreSettingsContext';
 import React, { useMemo } from 'react';
-import { useParams, useSearchParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
+import type { Product } from '../../types';
 import { useCatalog } from '../../context/CatalogContext';
 import { useTaxonomy } from '../../context/TaxonomyContext';
-import {
-  filterAndSort,
-  inCollection,
-  inScentFamily,
-  priceBuckets,
-  sizeOptions,
-  tileImage,
-  withProducts,
-  type SortKey
-} from '../../lib/storefront';
+import { useStoreSettings } from '../../context/StoreSettingsContext';
+import { filterAndSort, formatInr, fragranceOptions, inCollection, priceBuckets, sizeOptions, tileImage, type SortKey } from '../../lib/storefront';
+import { hasVerifiedPrice } from '../../lib/productMapping';
+import type { BuildABoxSettings } from '../../lib/storeSettings';
 import { paths } from '../../lib/routes';
 import { useDocumentMeta } from '../hooks/useMotion';
-import { PageHero, HeroTitle } from '../components/PageHero';
-import { ProductGrid } from '../components/ProductCard';
-import { ArchTile } from '../components/Tiles';
-import { ButtonLink, EmptyNote, SectionHead } from '../components/ui';
-import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
+import { ArchCard, BoardCard, BoardHead, BoardHero, BoardPortal, SoftPhoto, Stats } from '../components/Board';
+import { EmptyNote } from '../components/ui';
+import { COLLECTION_HEROES } from '../lib/boardHeroes';
+import { BACKDROPS } from '../lib/backdrops.generated';
+import { COLLECTION_BOARDS, inBoardOrder, numberWord, orList, productHeading, sizeGuide, sizesLabel, splitName } from '../lib/board';
 import { NotFoundPage } from './NotFoundPage';
 
 const SORTS: { id: SortKey; label: string }[] = [
   { id: 'featured', label: 'Featured' },
-  { id: 'price-asc', label: 'Price: low to high' },
-  { id: 'price-desc', label: 'Price: high to low' },
+  { id: 'price-asc', label: 'Price, low to high' },
+  { id: 'price-desc', label: 'Price, high to low' },
   { id: 'name', label: 'Name A–Z' }
 ];
 
-/** Splits "Jar Candles" into "Jar" + script "Candles" for the hero title. */
+/** Splits "Jar Candles" into "Jar" + script "Candles" for the product page's headings. */
 export function splitTitle(name: string): { before?: string; script: string } {
   const words = name.split(' ');
   if (words.length === 1) return { script: name };
   return { before: words.slice(0, -1).join(' '), script: words[words.length - 1] };
 }
 
-/** /collections/:slug, and /shop (every active product) with `all`. */
-export const CollectionPage: React.FC<{ all?: boolean }> = ({ all: shopAll = false }) => {
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** /collections/:slug, the six collection boards. Every number comes from the products. */
+export const CollectionPage: React.FC = () => {
   const { slug = '' } = useParams();
   const { products, loading } = useCatalog();
-  const { collections, scentFamilies } = useTaxonomy();
+  const { collections } = useTaxonomy();
   const [params, setParams] = useSearchParams();
   const { buildABox } = useStoreSettings();
-  const formatInr = _formatInr;
-  const found = collections.find((c) => c.slug === slug);
-  const collection = shopAll ? { slug: '', name: 'Shop all', description: 'Every candle we pour, from pillars to bouquets.', sortOrder: 0 } : found;
-  useDocumentMeta(shopAll ? 'Shop all candles' : collection ? `${collection.name} collection` : 'Page not found', collection?.description);
+  const ordered = inBoardOrder(collections);
+  const collection = ordered.find((c) => c.slug === slug);
+  const board = COLLECTION_BOARDS[slug];
+  const intro = collection?.description || board?.intro;
+  useDocumentMeta(collection ? `${collection.name} collection` : 'Page not found', intro);
 
-  const all = useMemo(() => (shopAll ? products.filter((p) => p.isActive !== false && !p.isHistorical) : inCollection(products, slug)), [products, slug, shopAll]);
+  const all = useMemo(() => inCollection(products, slug), [products, slug]);
   const fragrances = fragranceOptions(all);
-  const priced = all.filter((p) => p.price > 0).map((p) => p.price);
-  const burns = all.flatMap((p) => (p.variants || []).map((v) => v.burnTime)).filter(Boolean);
-  const stats = [
-    { label: 'Designs', value: String(all.length) },
-    sizeOptions(all).length ? { label: 'Sizes', value: String(sizeOptions(all).length) } : null,
-    priced.length ? { label: 'From', value: formatInr(Math.min(...priced)) } : null,
-    burns.length ? { label: 'Burn', value: burnRange(burns) } : null
-  ].filter(Boolean) as { label: string; value: string }[];
-  const buckets = useMemo(() => priceBuckets(all), [all]);
-  const families = scentFamilies.filter((f) => inScentFamily(all, f.slug).length > 0);
   const sizes = sizeOptions(all);
+  const buckets = useMemo(() => priceBuckets(all), [all]);
+  const priced = all.filter(hasVerifiedPrice).map((p) => p.price);
+  const burns = all.flatMap((p) => (p.variants || []).map((v) => v.burnTime)).filter(Boolean);
+  const range = board?.sizes === 'count' ? (sizes.length ? String(sizes.length) : '') : sizesLabel(sizes);
+  const stats = [
+    { label: 'Designs', value: all.length ? String(all.length) : '' },
+    board?.second ?? { label: 'Sizes', value: range },
+    priced.length ? { label: 'From', value: formatInr(Math.min(...priced)) } : { label: 'Price', value: all.length ? 'Coming soon' : '' },
+    { label: 'Burn', value: priced.length && burns.length ? burnRange(burns) : '' }
+  ].filter((x) => x.value);
+
   const filters = {
     price: params.get('price') || undefined,
-    scentFamily: params.get('scent') || undefined,
     size: params.get('size') || undefined,
     fragrance: params.get('fragrance') || undefined,
-    inStock: params.get('stock') === '1',
+    // The boards open with "In stock" chosen; ?stock=all shows sold-out designs too.
+    inStock: params.get('stock') !== 'all',
     sort: (params.get('sort') as SortKey) || 'featured'
   };
   const shown = filterAndSort(all, filters, buckets);
-  const familyNames = Object.fromEntries(scentFamilies.map((f) => [f.slug, f.name]));
-  const others = withProducts(collections, products, inCollection).filter((c) => c.slug !== slug);
-  const nextCol = others[0];
-  const nextProduct = nextCol ? inCollection(products, nextCol.slug)[0] : undefined;
-
   const set = (key: string, value?: string) => {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
@@ -85,120 +76,120 @@ export const CollectionPage: React.FC<{ all?: boolean }> = ({ all: shopAll = fal
   };
 
   if (!collection) return <NotFoundPage />;
-  const t = splitTitle(collection.name);
+  const others = ordered.filter((c) => c.slug !== slug && inCollection(products, c.slug).length > 0);
+  const inOrder = filterAndSort(all, {});
+  const first = inOrder[0];
+  const t = splitName(collection.name);
+
+  const select = (key: 'size' | 'fragrance' | 'price', label: string, options: { value: string; label: string }[]) => (
+    <select className={`b-chip${filters[key] ? ' on' : ''}`} aria-label={label} disabled={options.length < 2} value={filters[key] || ''} onChange={(e) => set(key, e.target.value || undefined)}>
+      <option value="">{label} ▾</option>
+      {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+    </select>
+  );
 
   return (
     <>
-      <PageHero
-        image={shopAll ? BOARD_HEROES.shopAll : COLLECTION_HEROES[collection.slug] || tileImage(collection as any, all)}
-        position={shopAll ? '50% 45%' : '50% 40%'}
-        side={shopAll ? 0.6 : 0.55}
-        crumbs={[{ label: 'Home', to: paths.home() }, ...(shopAll ? [{ label: 'Shop all' }] : [{ label: 'Shop all', to: paths.shop() }, { label: collection.name }])]}
-        title={<HeroTitle before={t.before} script={t.script} />}
-        sub={collection.description || undefined}
-        minHeight={560}
-      >
-        {stats.length > 0 && (
-          <div className="hud-row hud fade-in" style={{ marginTop: 28, maxWidth: 560, animationDelay: '.8s' }} aria-label="About this collection">
-            {stats.map((x) => (
-              <div key={x.label}>
-                <span className="micro" style={{ margin: 0 }}>{x.label}</span>
-                <span className="v">{x.value}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </PageHero>
+      <BoardHero
+        image={COLLECTION_HEROES[collection.slug] || tileImage(collection, all)}
+        position="50% 40%"
+        side={0.55}
+        crumbs={[{ label: 'Home', to: paths.home() }, { label: 'Shop all', to: paths.shop() }, { label: collection.name }]}
+        eyebrow={`${pad(ordered.indexOf(collection) + 1)} / ${pad(ordered.length)}`}
+        {...t}
+        sub={intro}
+        subMax={480}
+        aside={<Stats items={stats} label="About this collection" />}
+      />
 
-      {all.length > 0 && (
-        <section className="wrap" style={{ paddingTop: 40 }}>
-          <div className="glass" role="group" aria-label="Filter and sort" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, padding: '14px 16px', position: 'relative', zIndex: 5 }}>
-            <span className="eyebrow" style={{ margin: '0 8px 0 6px' }}>Filter</span>
-            {buckets.length > 0 && (
-              <select className={`chip${filters.price ? ' on' : ''}`} aria-label="Price" value={filters.price || ''} onChange={(e) => set('price', e.target.value || undefined)}>
-                <option value="">Price</option>
-                {buckets.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
+      <section aria-label="Products">
+        <div className="b-w" style={{ padding: '56px 0 110px' }}>
+          {all.length > 0 && (
+            <div className="b-filter" role="group" aria-label="Filter and sort">
+              <span className="b-micro" style={{ marginRight: 10 }}>Filter</span>
+              {select('size', 'Size', sizes.map((s) => ({ value: s, label: s })))}
+              {select('fragrance', 'Fragrance', fragrances.map((f) => ({ value: f, label: f })))}
+              {select('price', 'Price', buckets.map((b) => ({ value: b.id, label: b.label })))}
+              <button type="button" className={`b-chip${filters.inStock ? ' on' : ''}`} aria-pressed={filters.inStock} onClick={() => set('stock', filters.inStock ? 'all' : undefined)}>In stock</button>
+              <span className="b-micro b-num end" style={{ marginLeft: 'auto' }} aria-live="polite">{shown.length} design{shown.length === 1 ? '' : 's'}</span>
+              <select className="b-chip" aria-label="Sort" value={filters.sort} onChange={(e) => set('sort', e.target.value === 'featured' ? undefined : e.target.value)}>
+                {SORTS.map((s) => <option key={s.id} value={s.id}>Sort: {s.label} ▾</option>)}
               </select>
-            )}
-            {families.length > 1 && (
-              <select className={`chip${filters.scentFamily ? ' on' : ''}`} aria-label="Scent family" value={filters.scentFamily || ''} onChange={(e) => set('scent', e.target.value || undefined)}>
-                <option value="">Scent family</option>
-                {families.map((f) => <option key={f.slug} value={f.slug}>{f.name}</option>)}
-              </select>
-            )}
-            {sizes.length > 1 && (
-              <select className={`chip${filters.size ? ' on' : ''}`} aria-label="Size" value={filters.size || ''} onChange={(e) => set('size', e.target.value || undefined)}>
-                <option value="">Size</option>
-                {sizes.map((s) => <option key={s} value={s}>{/^[\d.]+$/.test(s) ? `${s} cm` : s}</option>)}
-              </select>
-            )}
-            {fragrances.length > 1 && (
-              <select className={`chip${filters.fragrance ? ' on' : ''}`} aria-label="Fragrance" value={filters.fragrance || ''} onChange={(e) => set('fragrance', e.target.value || undefined)}>
-                <option value="">Fragrance</option>
-                {fragrances.map((f) => <option key={f} value={f}>{f}</option>)}
-              </select>
-            )}
-            <button type="button" className={`chip${filters.inStock ? ' on' : ''}`} aria-pressed={filters.inStock} onClick={() => set('stock', filters.inStock ? undefined : '1')}>
-              In stock
-            </button>
-            <span style={{ marginLeft: 'auto', fontSize: 13, color: 'var(--color-muted)' }} aria-live="polite">
-              {shown.length} candle{shown.length === 1 ? '' : 's'}
-            </span>
-            <select className="chip" aria-label="Sort" value={filters.sort} onChange={(e) => set('sort', e.target.value === 'featured' ? undefined : e.target.value)}>
-              {SORTS.map((s) => <option key={s.id} value={s.id}>Sort: {s.label}</option>)}
-            </select>
-          </div>
-        </section>
-      )}
-
-      <section className="wrap" style={{ paddingTop: 48, paddingBottom: 110 }}>
-        {loading ? (
-          <p role="status" style={{ color: 'var(--color-muted)' }}>Loading the collection…</p>
-        ) : all.length === 0 ? (
-          <EmptyNote>New pieces for this collection are on their way.</EmptyNote>
-        ) : shown.length === 0 ? (
-          <EmptyNote>No candles match these filters.</EmptyNote>
-        ) : (
-          <ProductGrid products={shown} familyNames={familyNames} />
-        )}
+            </div>
+          )}
+          {loading ? (
+            <p role="status" className="b-muted">Loading the collection…</p>
+          ) : all.length === 0 ? (
+            <EmptyNote>New pieces for this collection are on their way.</EmptyNote>
+          ) : (
+            <div className="b-g b-g3" style={{ gap: '48px 28px' }}>
+              {shown.map((p) => <BoardCard key={p.id} product={p} photoSizes="(min-width: 960px) 33vw, 50vw" />)}
+              {shown.length === 0 && <p className="b-muted" style={{ margin: 0 }}>No candles match these filters.</p>}
+              <GridCard slug={slug} products={inOrder} box={buildABox} />
+            </div>
+          )}
+        </div>
       </section>
 
-      {buildABox && all.some((p) => Boolean(p.boxSize)) && (
-        <section className="wrap" style={{ paddingBottom: 90 }} aria-label="Build your own box">
-          <div className="hud" style={{ padding: 28, maxWidth: 420 }}>
-            <p className="micro">Gift it</p>
-            <h2 className="serif" style={{ margin: '0 0 10px', fontWeight: 400, fontSize: 30 }}>
-              Mix it in a <span className="script" style={{ color: 'var(--color-rose)' }}>box</span>
-            </h2>
-            <div className="hud-row" style={{ margin: '16px 0' }}>
-              {buildABox.sizes.map((z) => (
-                <div key={z.count}>
-                  <span className="v">{z.count}</span>
-                  <span className="micro" style={{ margin: 0 }}>+ {formatInr(z.price)}</span>
-                </div>
-              ))}
-            </div>
-            <ButtonLink to={paths.buildBox()} style={{ width: '100%' }}>Build your own box</ButtonLink>
-          </div>
-        </section>
-      )}
-
       {others.length > 0 && (
-        <section style={{ background: 'var(--color-ink-2)' }}>
-          <div className="wrap" style={{ paddingTop: 100, paddingBottom: 100 }}>
-            <SectionHead eyebrow="Keep browsing" before="Other" script="collections" />
-            <div className="p3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 26 }}>
-              {others.map((c) => (
-                <ArchTile key={c.slug} to={paths.collection(c.slug)} name={c.name} image={tileImage(c, inCollection(products, c.slug))} cta="" />
-              ))}
+        <section className="b-room" aria-labelledby="h-more">
+          <SoftPhoto image={slug === 'pillar-sculptural' ? BACKDROPS.tP41 : BACKDROPS.bP13} />
+          <div className="b-w" style={{ padding: '100px 0' }}>
+            <BoardHead eyebrow="Keep browsing" before="Other" script="collections" id="h-more" />
+            <div className="b-p3 b-g b-g5" style={{ gap: 22 }}>
+              {others.map((c) => <ArchCard key={c.slug} to={paths.collection(c.slug)} name={c.name} image={COLLECTION_BOARDS[c.slug]?.arch} cta="Explore →" />)}
             </div>
           </div>
         </section>
       )}
-      {nextCol && (
-        <Portal to={paths.collection(nextCol.slug)} image={tileImage(nextCol, inCollection(products, nextCol.slug))} eyebrow={`Continue · ${nextCol.name}`} before={splitTitle(nextCol.name).before || ''} script={splitTitle(nextCol.name).script} text={nextCol.description || nextProduct?.shortDescription} />
-      )}
+      {first && <BoardPortal to={paths.product(first)} image={board?.portal || first.image} eyebrow="Continue · First design" {...productHeading(first)} text={first.shortDescription} />}
     </>
+  );
+};
+
+/** The extra card at the end of the grid: a size guide with live prices, or "Mix it in a box". */
+const GridCard: React.FC<{ slug: string; products: Product[]; box: BuildABoxSettings | null }> = ({ slug, products, box }) => {
+  const card = COLLECTION_BOARDS[slug]?.card;
+  if (card?.kind === 'sizes') {
+    const rows = sizeGuide(products.find((p) => p.id === card.productId) || products[0]);
+    if (rows.length < 2) return null;
+    return (
+      <div className="b-hud" style={{ padding: 30, alignSelf: 'start' }}>
+        <span className="b-micro">Size guide</span>
+        <h3 className="b-h3" style={{ margin: '10px 0 20px' }}>
+          {card.lead} <span className="b-script">{numberWord(rows.length).toLowerCase()} sizes</span>
+        </h3>
+        {rows.map((r) => (
+          <React.Fragment key={r.size}>
+            <div className="b-sg">
+              <span className="b-serif" style={{ fontSize: 22 }}>{r.size}</span>
+              <span className="b-bar" aria-hidden="true"><span style={{ width: `${r.bar}%` }} /></span>
+              <span className="b-num" style={{ fontWeight: 700 }}>{formatInr(r.price)}</span>
+            </div>
+            {card.burn && r.burn && <p className="b-micro" style={{ margin: '-6px 0 8px 88px' }}>{r.burn}</p>}
+          </React.Fragment>
+        ))}
+      </div>
+    );
+  }
+  if (card?.kind !== 'box' || !box) return null;
+  return (
+    <div className="b-hud" style={{ padding: 30, alignSelf: 'start', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <span className="b-micro">Gift it</span>
+      <h3 className="b-h3">
+        Mix it in a <span className="b-script">box</span>
+      </h3>
+      <p className="b-muted" style={{ margin: 0, fontSize: 15 }}>{card.text.replace('{sizes}', orList(box.sizes.map((s) => s.count)))}</p>
+      <div className="b-cells">
+        {box.sizes.map((z) => (
+          <div key={z.count}>
+            <span className="b-serif b-num v">{z.count}</span>
+            <span className="b-micro b-num">{formatInr(z.price)}</span>
+          </div>
+        ))}
+      </div>
+      <Link to={paths.buildBox()} className="b-btn pri">Build your own box</Link>
+    </div>
   );
 };
 

@@ -38,19 +38,21 @@ export function webglAvailable(): boolean {
 export interface GiftBox3DHandle {
   /** Close the lid (the bow pops on); resolves when the animation has played. */
   close: () => Promise<void>;
+  /** Lift the lid again. */
+  open: () => void;
 }
 
 /**
  * The 3D gift box (three.js, loaded on demand). Without WebGL, or with reduced motion, it shows
  * the still image instead (`fallback`). The lid opens on load and closes with a bow on add.
  */
-export const GiftBox3D = React.forwardRef<GiftBox3DHandle, { count: number; items: Product[]; ribbon: string; note: string; fallback: React.ReactNode }>(
-  ({ count, items, ribbon, note, fallback }, ref) => {
+export const GiftBox3D = React.forwardRef<GiftBox3DHandle, { count: number; items?: Product[]; /** Engine shapes to show instead of products (decorative box on Home). */ shapes?: number[]; label?: string; ribbon: string; note: string; fallback: React.ReactNode }>(
+  ({ count, items = [], shapes, label, ribbon, note, fallback }, ref) => {
     const reduce = useReducedMotion();
     const canvas = useRef<HTMLCanvasElement>(null);
     const engine = useRef<any>(null);
     const [mode, setMode] = useState<'loading' | '3d' | 'still'>('loading');
-    const cfg = { n: count, items: items.map(makerIndex), ribbon: ribbonColour(ribbon || 'blush'), note: note.trim() || 'With love', open: true };
+    const cfg = { n: count, items: shapes || items.map(makerIndex), ribbon: ribbonColour(ribbon || 'blush'), note: note.trim() || 'With love', open: true };
     const cfgRef = useRef(cfg);
     cfgRef.current = cfg;
 
@@ -86,7 +88,8 @@ export const GiftBox3D = React.forwardRef<GiftBox3DHandle, { count: number; item
           if (!engine.current) return resolve();
           engine.current.update({ ...cfgRef.current, open: false });
           setTimeout(resolve, 1900);
-        })
+        }),
+      open: () => engine.current?.update({ ...cfgRef.current, open: true })
     }));
 
     return (
@@ -95,7 +98,7 @@ export const GiftBox3D = React.forwardRef<GiftBox3DHandle, { count: number; item
           <canvas
             ref={canvas}
             role="img"
-            aria-label={`Your gift box of ${count}, ${items.length} candle${items.length === 1 ? '' : 's'} chosen. Drag to turn it.`}
+            aria-label={label || `Your gift box of ${count}, ${items.length} candle${items.length === 1 ? '' : 's'} chosen. Drag to turn it.`}
             style={{ width: '100%', height: '100%', display: 'block', opacity: mode === '3d' ? 1 : 0, transition: 'opacity .6s' }}
           />
         )}
