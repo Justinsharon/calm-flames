@@ -311,11 +311,11 @@ const Letters: React.FC<{ offer?: string }> = ({ offer }) => {
     try {
       const res = await fetch('/api/newsletter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || 'Please try again.');
-      setState('done');
-    } catch (err: any) {
+      setState(res.ok ? 'done' : 'error');
+      if (!res.ok) setMsg(body.error || 'Something went wrong. Please try again.');
+    } catch {
       setState('error');
-      setMsg(err?.message || 'Please try again.');
+      setMsg('We could not reach the studio. Check your connection and try again.');
     }
   };
   return (
@@ -328,7 +328,7 @@ const Letters: React.FC<{ offer?: string }> = ({ offer }) => {
           <p className="b-lede" style={{ marginTop: 18 }}>{offer ? `New pours, seasonal blends and ${offer.replace(/\.$/, '')}.` : 'New pours and seasonal blends.'}</p>
         </div>
         {state === 'done' ? (
-          <p className="b-script" role="status" style={{ fontSize: 44, margin: 0 }}>Thank you</p>
+          <p className="b-script" role="status" style={{ fontSize: 44, lineHeight: 1.15, margin: 0 }}>You're in. Check your inbox.</p>
         ) : (
           <form onSubmit={submit}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
@@ -339,6 +339,9 @@ const Letters: React.FC<{ offer?: string }> = ({ offer }) => {
               <button type="submit" className="b-btn pri" disabled={state === 'sending'}>{state === 'sending' ? 'Joining…' : 'Subscribe'}</button>
             </div>
             {state === 'error' && <p role="alert" className="b-err" style={{ marginTop: 12 }}>{msg}</p>}
+            <p className="b-muted" style={{ margin: '14px 0 0', fontSize: 14 }}>
+              We'll only email you about new scents and offers. Unsubscribe any time. <Link to={paths.info('privacy')} style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>Privacy</Link>
+            </p>
           </form>
         )}
       </div>

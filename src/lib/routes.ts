@@ -35,7 +35,8 @@ export type RouteName =
   | 'signIn'
   | 'account'
   | 'shop'
-  | 'infoAll';
+  | 'infoAll'
+  | 'unsubscribe';
 
 /** Order matters only for readability: patterns do not overlap. */
 export const ROUTES: { name: RouteName; path: string }[] = [
@@ -57,7 +58,8 @@ export const ROUTES: { name: RouteName; path: string }[] = [
   { name: 'signIn', path: '/sign-in' },
   { name: 'account', path: '/account' },
   { name: 'shop', path: '/shop' },
-  { name: 'infoAll', path: '/info' }
+  { name: 'infoAll', path: '/info' },
+  { name: 'unsubscribe', path: '/unsubscribe' }
 ];
 
 export interface RouteMatch {

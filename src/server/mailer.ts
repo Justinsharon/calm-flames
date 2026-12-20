@@ -12,6 +12,8 @@ export interface MailMessage {
   subject: string;
   text: string;
   html: string;
+  /** Extra headers, e.g. List-Unsubscribe. */
+  headers?: Record<string, string>;
 }
 export interface Mailer {
   name: string;
@@ -28,7 +30,7 @@ export function getMailer(env: NodeJS.ProcessEnv = process.env, fetchImpl: typeo
         const r = await fetchImpl('https://api.resend.com/emails', {
           method: 'POST',
           headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ from, to: [m.to], subject: m.subject, text: m.text, html: m.html }),
+          body: JSON.stringify({ from, to: [m.to], subject: m.subject, text: m.text, html: m.html, ...(m.headers ? { headers: m.headers } : {}) }),
           signal: AbortSignal.timeout(15000)
         });
         if (!r.ok) throw new Error(`Resend responded ${r.status}`);

@@ -23,6 +23,7 @@ import { loadCoupon } from './src/server/couponService';
 import { newViewToken, hashViewToken, getOrderForViewer } from './src/server/orderView';
 import { afterOrderPlaced } from './src/server/purchases';
 import { safeEqual } from './src/server/safeCompare';
+import { applyResendEvent, listSubscribers, subscribe, unsubscribe, verifyResendWebhook } from './src/server/newsletter';
 import {
   applyParcelEvent,
   cancelShiprocketOrder,
@@ -72,6 +73,7 @@ export const limits = {
   order: rateLimit({ name: 'order', windowMs: 10 * 60_000, max: 20 }),
   verify: rateLimit({ name: 'verify', windowMs: 60_000, max: 30 }),
   newsletter: rateLimit({ name: 'newsletter', windowMs: 60 * 60_000, max: 5 }),
+  unsubscribe: rateLimit({ name: 'unsubscribe', windowMs: 10 * 60_000, max: 30 }),
   giftGuide: rateLimit({ name: 'giftGuide', windowMs: 10 * 60_000, max: 20 }),
   support: rateLimit({ name: 'support', windowMs: 60 * 60_000, max: 5 }),
   supportPhoto: rateLimit({ name: 'supportPhoto', windowMs: 60 * 60_000, max: 10 }),
@@ -2265,17 +2267,57 @@ app.post('/api/newsletter', limits.newsletter, async (req: Request, res: Respons
     return res.status(400).json({ error: 'Please enter a valid email address.' });
   }
   try {
-    const db = getAdminDb();
-    const id = crypto.createHash('sha256').update(email).digest('hex');
-    const ref = db.collection('newsletterSubscribers').doc(id);
-    await db.runTransaction(async (tx) => {
-      const snap = await tx.get(ref);
-      if (!snap.exists) tx.create(ref, { email, source: 'storefront', createdAt: new Date().toISOString() });
-    });
+    await subscribe(email);
     return res.json({ subscribed: true });
   } catch (err) {
     console.error('Newsletter sign-up failed:', err);
     return res.status(503).json({ error: 'Sign-up is unavailable right now. Please try again later.' });
+  }
+});
+
+/**
+ * Signed unsubscribe link (GET from the email; POST = the mail app's one-click button). Acts, then
+ * redirects to the same page with ?status= so the token leaves the address bar.
+ */
+app.all('/unsubscribe', limits.unsubscribe, async (req: Request, res: Response, next) => {
+  res.setHeader('X-Robots-Tag', 'noindex');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  if (req.method !== 'GET' && req.method !== 'POST') return next();
+  if (req.method === 'GET' && req.query.t === undefined) return next(); // the page itself
+  let status: 'done' | 'invalid' | 'error';
+  try {
+    status = await unsubscribe(req.query.t);
+  } catch (err) {
+    console.error('Newsletter unsubscribe failed:', err);
+    status = 'error';
+  }
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'POST') return res.status(status === 'done' ? 200 : status === 'invalid' ? 400 : 503).json({ status });
+  return res.redirect(303, `/unsubscribe?status=${status}`);
+});
+
+/** Resend contact events (a broadcast's own unsubscribe link). Off unless RESEND_WEBHOOK_SECRET is set. */
+app.post('/api/hooks/resend', async (req: Request, res: Response) => {
+  const secret = process.env.RESEND_WEBHOOK_SECRET;
+  if (!secret) return res.status(503).json({ error: 'Not configured.' });
+  if (!verifyResendWebhook((req as any).rawBody, req.headers, secret)) return res.status(401).json({ error: 'Invalid signature.' });
+  try {
+    return res.json({ ok: true, applied: await applyResendEvent(req.body) });
+  } catch (err) {
+    console.error('Resend webhook failed:', err);
+    return res.status(500).json({ error: 'Please retry.' }); // Resend sends it again
+  }
+});
+
+/** Admin → Subscribers. The collection is closed to every browser by the Firestore rules. */
+app.get('/api/admin/newsletter/subscribers', async (req: Request, res: Response) => {
+  if (!(await requireAdmin(req, res))) return;
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    return res.json({ subscribers: await listSubscribers() });
+  } catch (err) {
+    console.error('Subscriber list failed:', err);
+    return res.status(503).json({ error: 'Could not load subscribers right now.' });
   }
 });
 
@@ -2364,6 +2406,16 @@ export function featureStatus(env: NodeJS.ProcessEnv = process.env): { feature: 
       feature: 'Order emails (MAIL_PROVIDER=resend + RESEND_API_KEY + MAIL_FROM)',
       on: env.MAIL_PROVIDER === 'resend' && Boolean(env.RESEND_API_KEY && env.MAIL_FROM),
       whenOff: 'confirmation emails are logged and skipped'
+    },
+    {
+      feature: 'Newsletter audience (RESEND_API_KEY + RESEND_AUDIENCE_ID)',
+      on: Boolean(env.RESEND_API_KEY && env.RESEND_AUDIENCE_ID),
+      whenOff: 'sign-ups are saved in Firestore only'
+    },
+    {
+      feature: 'Newsletter welcome email and unsubscribe links (NEWSLETTER_SECRET)',
+      on: Boolean(env.NEWSLETTER_SECRET && env.NEWSLETTER_SECRET.length >= 16),
+      whenOff: 'no welcome email is sent'
     }
   ];
 }

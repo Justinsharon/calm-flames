@@ -190,6 +190,8 @@ export async function resolveMeta(pathname: string): Promise<PageMeta> {
         return { ...base('Our story & help', 'Our story, shipping, returns, privacy, terms, corporate gifting and FAQ.'), backdrop: 'b-x040' };
       case 'signIn':
         return { ...base('Sign in', 'Sign in with Google to keep your favourites and orders in one place.'), backdrop: 'b-rosewood' };
+      case 'unsubscribe':
+        return base('Unsubscribe', 'Newsletter preferences.');
       case 'account':
         return base('Your account');
       case 'orderConfirmed':

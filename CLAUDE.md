@@ -157,6 +157,12 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
   the owner supplies data: signature blends, and the newsletter offer (`settings/store.newsletterOffer`, optional, ≤80 characters,
   needs the new Firestore rules). Reviews carry an optional `label`; `pages/support-faq` holds the Support page's questions (else
   `pages/faq`). Both, plus missing card notes, are filled create-only by `import:launch-pack -- --board-copy`.
+- **Newsletter (on `newsletter-resend`):** `POST /api/newsletter` saves `newsletterSubscribers/{sha256(email)}` first, then copies
+  the contact to Resend and sends one welcome email (`src/server/newsletter.ts`, `resendContacts.ts`). Resend renamed Audiences to
+  Segments: `RESEND_AUDIENCE_ID` holds the segment ID. Firestore is the record; a Resend failure only sets `syncError`, which
+  `newsletter:sync` retries. `/unsubscribe?t=` (HMAC, `NEWSLETTER_SECRET`) acts, then redirects to `?status=`. `POST /api/hooks/resend`
+  (`RESEND_WEBHOOK_SECRET`) follows `contact.updated`. Admin → Subscribers reads through the server; the rules close the collection
+  to every browser. All three secrets go on **production only** (docs/newsletter.md).
 - **Phase 4 — Go live:** owner enters prices/photos/settings in Firebase; owner sets Razorpay env vars +
   webhook; test payment; enable checkout; deploy to Cloud Run; point thecalmflames.com.
 - **Later:** UI polish.
@@ -178,6 +184,7 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
 - COD order fix (Phase 4K-0, once): `npm run fix:cod-orders [-- --apply]` (dry run by default; idempotent)
 - Photo sizes (Phase 4K-2): `npm run images:backfill [-- --apply]` (dry run by default; idempotent) · `npm run import:launch-pack -- --images-only [--apply]`
 - Board wording (Phase 4K-4, once): `npm run import:launch-pack -- --board-copy [--apply]` (fills missing callouts/headings/ingredients, and since 4K-5 review labels, card notes and support questions)
+- Newsletter catch-up (no emails sent): `npm run newsletter:sync [-- --apply]` (dry run by default; idempotent)
 - Maintenance sweep: `npm run expire-reservations` (also `POST /api/admin/maintenance/expire-reservations`)
 - Real checkout additionally requires `CHECKOUT_ENABLED=true` (Phase 4 only) and shipping set in `settings/store`.
 - Env: copy `.env.example` → `.env.local`.

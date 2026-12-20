@@ -58,6 +58,7 @@ import { PagesEditor } from './PagesEditor';
 import { CouponsEditor } from './CouponsEditor';
 import { variantDetail } from '../../lib/lineDetail';
 import { SupportEditor } from './SupportEditor';
+import { SubscribersPanel } from './SubscribersPanel';
 import { validateProductDetails } from '../../lib/adminValidation';
 import { Product, OrderRecord } from '../../types';
 import { ADMIN_STATUS_OPTIONS, isAbandoned, orderCounts, paymentLabel, statusLabel, visibleOrders } from '../../lib/orderLabels';
@@ -96,7 +97,7 @@ const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
   const { user, profile, isAdmin } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'orders' | 'products' | 'inventory' | 'analytics' | 'reviews' | 'controls' | 'taxonomy' | 'storeSettings' | 'pages' | 'coupons' | 'support'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'orders' | 'products' | 'inventory' | 'analytics' | 'reviews' | 'controls' | 'taxonomy' | 'storeSettings' | 'pages' | 'coupons' | 'support' | 'subscribers'>('overview');
   const [trackingDraft, setTrackingDraft] = useState('');
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
@@ -469,6 +470,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
             >
               <MessageSquare className="w-4 h-4" />
               <span>Support</span>
+            </button>
+            <button
+              onClick={() => setActiveTab('subscribers')}
+              className={`py-3 px-3.5 border-b-2 flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+                activeTab === 'subscribers' ? 'border-[#2A2521] text-[#1F1B18]' : 'border-transparent text-[#79716B]'
+              }`}
+            >
+              <Users className="w-4 h-4" />
+              <span>Subscribers</span>
             </button>
           </div>
 
@@ -1184,6 +1194,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
             {activeTab === 'pages' && <PagesEditor onMessage={(m) => setFeedback(m)} />}
             {activeTab === 'coupons' && <CouponsEditor onMessage={(m) => setFeedback(m)} />}
             {activeTab === 'support' && <SupportEditor onMessage={(m) => setFeedback(m)} />}
+            {activeTab === 'subscribers' && <SubscribersPanel />}
 
             {activeTab === 'controls' && (
               <div className="space-y-6">

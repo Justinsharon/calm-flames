@@ -269,6 +269,10 @@ done
 for s in SHIPROCKET_EMAIL SHIPROCKET_PASSWORD SHIPROCKET_WEBHOOK_TOKEN; do
   if gcloud secrets describe "$s" >/dev/null 2>&1; then SECRETS="${SECRETS:+$SECRETS,}$s=$s:latest"; fi
 done
+# Newsletter (docs/newsletter.md): production only. Never mount these on staging.
+for s in RESEND_AUDIENCE_ID NEWSLETTER_SECRET RESEND_WEBHOOK_SECRET; do
+  if gcloud secrets describe "$s" >/dev/null 2>&1; then SECRETS="${SECRETS:+$SECRETS,}$s=$s:latest"; fi
+done
 echo "Mounting: ${SECRETS:-none}"
 gcloud run deploy "$PROD_SERVICE" --image "$IMAGE" --region "$REGION" --service-account "$SA" --allow-unauthenticated --memory 512Mi --min-instances 1 --max-instances 10 \
   --update-env-vars "NODE_ENV=production,PUBLIC_SITE_URL=$SITE" ${SECRETS:+--set-secrets "$SECRETS"}
