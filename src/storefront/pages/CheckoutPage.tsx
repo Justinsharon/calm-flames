@@ -1,4 +1,3 @@
-import { codLine } from '../../lib/storeSettings';
 import { DeliveryEstimateLine } from '../components/DeliveryEstimate';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -10,21 +9,28 @@ import { INDIAN_STATES, type CheckoutCustomer, type CustomerErrors, validateCust
 import { useDocumentMeta } from '../hooks/useMotion';
 import { payWithRazorpay, type RazorpayMethod } from '../lib/razorpay';
 import { Button, ButtonLink } from '../components/ui';
-import { Room } from '../components/Room';
+
 import { Ticks } from './CartPage';
 import type { ImageSource } from '../lib/backdrops';
 import { useAuth } from '../../context/AuthContext';
 import { variantDetail } from '../../lib/lineDetail';
 import { getAddresses, saveAddress } from '../../services/accountService';
-import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
+import { BoardRoom } from '../components/Board';
+import { BOARD_HEROES } from '../lib/boardHeroes';
+import { codAbove } from '../lib/board';
+import type { CodConfig } from '../../lib/storeSettings';
 import { ProductImage } from '../components/ProductImage';
 
 type Pay = RazorpayMethod | 'cod';
 const PAY_OPTIONS: { id: Pay; label: string; sub: string }[] = [
-  { id: 'upi', label: 'UPI', sub: 'GPay, PhonePe, Paytm' },
+  { id: 'upi', label: 'UPI', sub: 'Google Pay, PhonePe, Paytm' },
   { id: 'card', label: 'Card', sub: 'Credit or debit' },
   { id: 'netbanking', label: 'Netbanking', sub: 'All major banks' }
 ];
+
+/** "Orders above ₹999 · ₹100 fee", from the owner's COD settings. */
+const codNote = (c: CodConfig) =>
+  [c.codMinOrder > 0 ? `Orders above ${codAbove(c)}` : 'Pay when it arrives', c.codFee > 0 && `${formatInr(c.codFee)} fee`].filter(Boolean).join(' · ');
 
 const EMPTY: CheckoutCustomer = { fullName: '', email: '', phone: '', addressLine1: '', addressLine2: '', city: '', state: '', pincode: '' };
 
@@ -37,18 +43,18 @@ function newAttemptKey(): string {
 
 /** Shown instead of the form while CHECKOUT_ENABLED is off (Phase 4), styled like the board. */
 const OpeningSoon: React.FC<{ image?: ImageSource }> = ({ image }) => (
-  <Room image={BOARD_HEROES.checkout} soft eager label="Checkout">
-    <div className="wrap" style={{ paddingTop: 150, paddingBottom: 140, minHeight: '70vh' }}>
-      <h1 className="h2x">
-        Check<span className="script" style={{ fontSize: '1.15em' }}>out</span>
+  <BoardRoom image={BOARD_HEROES.checkout} label="Checkout">
+    <div className="b-w" style={{ paddingTop: 150, paddingBottom: 140, minHeight: '70vh' }}>
+      <h1 className="b-h2">
+        Check<span className="b-script">out</span>
       </h1>
       <div className="hud" style={{ marginTop: 40, maxWidth: 680, padding: 'clamp(26px, 4vw, 44px)', display: 'flex', flexDirection: 'column', gap: 18 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span className="micro" style={{ margin: 0 }}>Online checkout</span>
+          <span className="b-micro" style={{ margin: 0 }}>Online checkout</span>
           <Ticks />
         </div>
         <p className="serif" style={{ margin: 0, fontSize: 'clamp(2rem, 4vw, 44px)', lineHeight: 1.05 }}>
-          Opening <span className="script" style={{ color: 'var(--color-rose)' }}>soon</span>
+          Opening <span className="b-script" style={{ color: 'var(--color-rose)' }}>soon</span>
         </p>
         <p className="lede" style={{ maxWidth: 560 }}>
           We're putting the finishing touches on our online checkout. Your cart is saved on this device, so it will be waiting for you when we open.
@@ -59,7 +65,7 @@ const OpeningSoon: React.FC<{ image?: ImageSource }> = ({ image }) => (
         </div>
       </div>
     </div>
-  </Room>
+  </BoardRoom>
 );
 
 const Field: React.FC<{
@@ -76,12 +82,11 @@ const Field: React.FC<{
   optional?: boolean;
   wide?: boolean;
 }> = ({ id, label, value, error, onChange, onBlur, type = 'text', autoComplete, inputMode, maxLength, optional, wide }) => (
-  <label className={`lab${wide ? ' span-2' : ''}`} htmlFor={`co-${id}`}>
-    {label}
-    {optional && <span style={{ color: 'var(--color-taupe)' }}> (optional)</span>}
+  <label className={`b-lab${wide ? ' span-2' : ''}`} htmlFor={`co-${id}`}>
+    <span>{label}{optional && ' (optional)'}</span>
     <input
       id={`co-${id}`}
-      className="in"
+      className="b-in"
       type={type}
       value={value}
       autoComplete={autoComplete}
@@ -193,15 +198,15 @@ export const CheckoutPage: React.FC = () => {
   if (!enabled) return <OpeningSoon image={backdrop} />;
   if (lines.length === 0) {
     return (
-      <Room image={BOARD_HEROES.checkout} soft eager label="Checkout">
-        <div className="wrap" style={{ paddingTop: 150, paddingBottom: 140, minHeight: '70vh' }}>
-          <h1 className="h2x">
-            Check<span className="script" style={{ fontSize: '1.15em' }}>out</span>
+      <BoardRoom image={BOARD_HEROES.checkout} label="Checkout">
+        <div className="b-w" style={{ paddingTop: 150, paddingBottom: 140, minHeight: '70vh' }}>
+          <h1 className="b-h2">
+            Check<span className="b-script">out</span>
           </h1>
           <p className="lede" style={{ margin: '22px 0 32px' }}>Your cart is empty.</p>
           <ButtonLink to={paths.shop()}>Explore candles</ButtonLink>
         </div>
-      </Room>
+      </BoardRoom>
     );
   }
 
@@ -275,18 +280,16 @@ export const CheckoutPage: React.FC = () => {
 
   const cta = busy ? 'Placing your order…' : quote ? (pay === 'cod' ? `Place order · ${formatInr(quote.total)}` : `Pay ${formatInr(quote.total)}`) : 'Place order';
 
-  const contactDone = !errors.fullName && !errors.email && !errors.phone;
-  const deliveryDone = !errors.addressLine1 && !errors.city && !errors.state && !errors.pincode;
   const lineImage = (l: (typeof lines)[number]) =>
     l.kind === 'box'
       ? l.products.find((p) => p.cutoutImage)?.cutoutImage || l.products.find((p) => p.image)?.image
       : (l.variant?.option && l.product.optionImages?.[l.variant.option]) || l.variant?.image || l.product.cutoutImage || l.product.image;
 
   return (
-    <Room image={BOARD_HEROES.checkout} soft eager label="Checkout">
+    <BoardRoom image={BOARD_HEROES.checkout} label="Checkout">
       <form
         noValidate
-        className="wrap co-grid"
+        className="b-w co-grid"
         style={{ paddingTop: 140, paddingBottom: 110 }}
         onSubmit={(e) => {
           e.preventDefault();
@@ -295,17 +298,12 @@ export const CheckoutPage: React.FC = () => {
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 40, minWidth: 0 }}>
           <div>
-            <nav aria-label="Breadcrumb">
-              <p className="micro">
-                <Link to={paths.cart()} style={{ color: 'inherit' }}>Cart</Link> · <span aria-current="page">Checkout</span>
-              </p>
-            </nav>
-            <h1 className="h2x">
-              Check<span className="script" style={{ fontSize: '1.15em' }}>out</span>
+            <h1 className="b-h2">
+              Check<span className="b-script">out</span>
             </h1>
             <ol aria-label="Steps" style={{ listStyle: 'none', padding: 0, margin: '24px 0 0', display: 'flex', flexWrap: 'wrap', gap: '12px 26px' }}>
               {['Contact', 'Delivery', 'Payment'].map((t, i) => (
-                <li key={t} className={`step${i === 0 || (i === 1 && contactDone) || (i === 2 && contactDone && deliveryDone) ? ' on' : ''}`}>
+                <li key={t} className="b-step on">
                   <b>{i + 1}</b>
                   {t}
                 </li>
@@ -314,25 +312,25 @@ export const CheckoutPage: React.FC = () => {
           </div>
 
           <fieldset className="co-fields">
-            <legend className="micro">01 · Contact</legend>
+            <legend className="b-micro">01 · Contact</legend>
             <Field id="fullName" label="Full name" autoComplete="name" value={form.fullName} error={show('fullName')} onChange={set('fullName')} onBlur={blur('fullName')} />
             <Field id="phone" label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} error={show('phone')} onChange={set('phone')} onBlur={blur('phone')} />
             <Field id="email" label="Email for your receipt" type="email" autoComplete="email" wide value={form.email} error={show('email')} onChange={set('email')} onBlur={blur('email')} />
           </fieldset>
 
           <fieldset className="co-fields">
-            <legend className="micro">02 · Delivery address</legend>
+            <legend className="b-micro">02 · Delivery address</legend>
             <Field id="addressLine1" label="House, street and area" autoComplete="address-line1" wide value={form.addressLine1} error={show('addressLine1')} onChange={set('addressLine1')} onBlur={blur('addressLine1')} />
             <div>
               <Field id="pincode" label="Pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={form.pincode} error={show('pincode')} onChange={set('pincode')} onBlur={blur('pincode')} />
               <DeliveryEstimateLine pincode={form.pincode} cod={method === 'cod'} />
             </div>
             <Field id="city" label="City" autoComplete="address-level2" value={form.city} error={show('city')} onChange={set('city')} onBlur={blur('city')} />
-            <label className="lab" htmlFor="co-state">
+            <label className="b-lab" htmlFor="co-state">
               State
               <select
                 id="co-state"
-                className="in"
+                className="b-in"
                 value={form.state}
                 autoComplete="address-level1"
                 aria-invalid={show('state') ? true : undefined}
@@ -360,7 +358,7 @@ export const CheckoutPage: React.FC = () => {
           </fieldset>
 
           <fieldset className="co-fields" style={{ display: 'block' }}>
-            <legend className="micro">03 · Payment</legend>
+            <legend className="b-micro">03 · Payment</legend>
             <div role="radiogroup" aria-label="Payment method" className="grid-2" style={{ gap: 12 }}>
               {PAY_OPTIONS.map((o) => (
                 <button key={o.id} type="button" role="radio" aria-checked={pay === o.id} className="hud opt" style={{ borderRadius: 20 }} onClick={() => setPay(o.id)}>
@@ -372,7 +370,7 @@ export const CheckoutPage: React.FC = () => {
                 <button type="button" role="radio" aria-checked={pay === 'cod'} className="hud opt" style={{ borderRadius: 20 }} disabled={codBlocked} onClick={() => setPay('cod')}>
                   <span className="serif" style={{ fontSize: 24 }}>Cash on delivery</span>
                   <span className="muted" style={{ fontSize: 13 }}>
-                    {codBlocked && quote?.cod.reason ? quote.cod.reason : codLine(codCfg!)}
+                    {codBlocked && quote?.cod.reason ? quote.cod.reason : codNote(codCfg!)}
                   </span>
                 </button>
               )}
@@ -384,7 +382,7 @@ export const CheckoutPage: React.FC = () => {
         </div>
 
         <aside className="hud summary" aria-label="Your order">
-          <span className="micro" style={{ margin: 0 }}>Your order</span>
+          <span className="b-micro" style={{ margin: 0 }}>Your order</span>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
             {lines.map((l, i) => {
               const img = lineImage(l);
@@ -426,6 +424,6 @@ export const CheckoutPage: React.FC = () => {
           <Link to={paths.cart()} className="lnk" style={{ textAlign: 'center' }}>Back to cart</Link>
         </aside>
       </form>
-    </Room>
+    </BoardRoom>
   );
 };

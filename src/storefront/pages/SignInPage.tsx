@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../../context/AuthContext';
 import { useDocumentMeta } from '../hooks/useMotion';
 import { SignInPanel } from '../components/SignInPanel';
-import { Room } from '../components/Room';
+import { BoardRoom } from '../components/Board';
 import { safeNext } from '../lib/recentlyViewed';
 import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
 import { PENDING_FAVOURITE_KEY } from '../../context/WishlistContext';
@@ -20,9 +20,9 @@ export const SignInPage: React.FC = () => {
   }, [user, loading, next, navigate]);
 
   return (
-    <Room image={BOARD_HEROES.signIn} eager className="signin-room" label="Sign in">
+    <BoardRoom image={BOARD_HEROES.signIn} dim className="signin-room" label="Sign in">
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 50%, rgba(30,11,15,.35), rgba(30,11,15,.85))' }} />
-      <div className="wrap" style={{ position: 'relative', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 140, paddingBottom: 80 }}>
+      <div className="b-w b-signin" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 140, paddingBottom: 80 }}>
         <SignInPanel
           onClose={() => navigate(safeNext(params.get('next'), '/'))}
           onGuest={() => {
@@ -35,6 +35,6 @@ export const SignInPage: React.FC = () => {
           }}
         />
       </div>
-    </Room>
+    </BoardRoom>
   );
 };

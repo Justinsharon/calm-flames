@@ -6,8 +6,8 @@ import { Button } from './ui';
 
 const BENEFITS: [string, string, React.ReactNode][] = [
   ['Favourites, saved', 'Your liked candles follow you to any device.', <path key="h" d="M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.6 12 20 12 20z" />],
-  ['Faster checkout', 'Saved addresses, filled in for you.', <path key="b" d="M4 8h16v11H4zM8 8V6a4 4 0 0 1 8 0v2" />],
-  ['Order history', 'Track every order in one place.', <path key="t" d="M3 7h11v9H3zM14 10h4l3 3v3h-7" />]
+  ['Faster checkout', 'Saved addresses and gift notes.', <path key="b" d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8" />],
+  ['Order history', 'Track every order in one place.', <path key="t" d="M3 7h11v9H3zM14 10h4l3 3v3h-7M5.4 17.5a1.6 1.6 0 103.2 0 1.6 1.6 0 10-3.2 0M15.4 17.5a1.6 1.6 0 103.2 0 1.6 1.6 0 10-3.2 0" />]
 ];
 
 const GoogleG = () => (

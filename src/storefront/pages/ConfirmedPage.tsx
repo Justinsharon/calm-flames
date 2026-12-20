@@ -1,13 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useParams } from 'react-router';
 import { formatInr } from '../../lib/storefront';
 import { paths } from '../../lib/routes';
-import { sortJournal } from '../../lib/pages';
 import { useDocumentMeta } from '../hooks/useMotion';
-import { usePublishedPages } from '../hooks/usePages';
 import { ButtonLink } from '../components/ui';
-import { Room, Portal } from '../components/Room';
-import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
+
+import { BoardPortal, BoardRoom } from '../components/Board';
+import { BACKDROPS } from '../lib/backdrops.generated';
+import { BOARD_HEROES } from '../lib/boardHeroes';
 import { tokenStorageKey } from './CheckoutPage';
 
 interface OrderView {
@@ -52,8 +52,6 @@ export const ConfirmedPage: React.FC = () => {
   const { hash } = useLocation();
   const [order, setOrder] = useState<OrderView | null>(null);
   const [state, setState] = useState<'loading' | 'ok' | 'missing' | 'error'>('loading');
-  const { pages: journal } = usePublishedPages('journal');
-  const stories = useMemo(() => sortJournal(journal).slice(0, 3), [journal]);
 
   useEffect(() => {
     const token = readViewToken(hash, id);
@@ -87,10 +85,10 @@ export const ConfirmedPage: React.FC = () => {
   if (state === 'loading') return <div style={{ minHeight: '80vh' }} />;
   if (state !== 'ok' || !order) {
     return (
-      <Room image={BOARD_HEROES.confirmed} soft eager label="Order">
-        <div className="wrap" style={{ paddingTop: 170, paddingBottom: 140, minHeight: '70vh', textAlign: 'center' }}>
-          <h1 className="h2x">
-            We couldn't open <span className="script">this order</span>
+      <BoardRoom image={BOARD_HEROES.confirmed} label="Order">
+        <div className="b-w" style={{ paddingTop: 170, paddingBottom: 140, minHeight: '70vh', textAlign: 'center' }}>
+          <h1 className="b-h2">
+            We couldn't open <span className="b-script">this order</span>
           </h1>
           <p className="lede" style={{ margin: '20px auto 32px', maxWidth: 560 }}>
             {state === 'error'
@@ -102,7 +100,7 @@ export const ConfirmedPage: React.FC = () => {
             <ButtonLink to={paths.support()} variant="out">Contact us</ButtonLink>
           </div>
         </div>
-      </Room>
+      </BoardRoom>
     );
   }
 
@@ -112,15 +110,14 @@ export const ConfirmedPage: React.FC = () => {
   const shipped = SHIPPED.includes(order.status);
   const steps = [
     { t: 'Hand-packed', d: 'Wrapped in our studio', on: true },
-    { t: 'Shipped', d: order.trackingUrl ? 'Tracking link below' : 'Tracking link by email', on: shipped },
-    { t: 'Delivered', d: [order.city, order.pincode].filter(Boolean).join(' '), on: order.status === 'DELIVERED' }
+    { t: 'Shipped', d: 'With Shiprocket', on: shipped },
+    { t: 'Delivered', d: order.trackingUrl ? 'Tracking link below' : 'Tracking link by email', on: order.status === 'DELIVERED' }
   ];
-  const story = stories[0];
 
   return (
     <>
-      <Room image={BOARD_HEROES.confirmed} soft eager label="Order confirmed">
-        <div className="wrap" style={{ textAlign: 'center', paddingTop: 170, paddingBottom: 100 }}>
+      <BoardRoom image={BOARD_HEROES.confirmed} label="Order confirmed" className="b-thanks">
+        <div className="b-w" style={{ textAlign: 'center', paddingTop: 170, paddingBottom: 60 }}>
           <div className="match" role="img" aria-label="A matchstick lighting up">
             <span className="m-glow" />
             <span className="m-stick" />
@@ -128,8 +125,8 @@ export const ConfirmedPage: React.FC = () => {
             <span className="m-spark" />
             <span className="m-flame" />
           </div>
-          <h1 className="h1x after-lit">
-            <span className="script" style={{ fontSize: '1.15em', color: 'var(--color-rose)' }}>Thank you{order.firstName ? ',' : ''}</span> {order.firstName}
+          <h1 className="b-h1 after-lit">
+            <span className="b-script" style={{ fontSize: '1.15em', color: 'var(--color-rose)' }}>Thank you{order.firstName ? ',' : ''}</span> {order.firstName}
           </h1>
           <p className="lede after-lit" style={{ animationDelay: '1.9s', margin: '20px auto 0', maxWidth: 560 }} role="status">
             {pending ? (
@@ -139,11 +136,11 @@ export const ConfirmedPage: React.FC = () => {
             )}
           </p>
         </div>
-      </Room>
+      </BoardRoom>
 
-      <section className="wrap" aria-label="What happens next" style={{ paddingBottom: 90 }}>
+      <section className="b-w" aria-label="What happens next" style={{ paddingBottom: 90 }}>
         <div className="hud" style={{ maxWidth: 900, margin: '-60px auto 0', padding: 'clamp(24px, 4vw, 44px) clamp(20px, 4vw, 48px)', position: 'relative' }}>
-          <p className="micro" style={{ textAlign: 'center', margin: '0 0 24px' }}>What happens next</p>
+          <p className="b-micro" style={{ textAlign: 'center', margin: '0 0 24px' }}>What happens next</p>
           <ol className="grid-3" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 24 }}>
             {steps.map((s, i) => (
               <li key={s.t} style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -158,7 +155,15 @@ export const ConfirmedPage: React.FC = () => {
               <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" className="lnk">Track your parcel</a>
             </p>
           )}
-          <ul style={{ listStyle: 'none', margin: '30px 0 0', padding: '22px 0 0', borderTop: '1px solid rgba(244,237,231,.14)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="sum-row" style={{ alignItems: 'baseline', marginTop: 34, paddingTop: 22, borderTop: '1px solid rgba(244,237,231,.14)' }}>
+            <span>
+              {items} item{items === 1 ? '' : 's'} · {order.paymentMethod === 'cod' ? 'Cash on delivery' : paid ? 'Paid online' : 'Payment confirming'}
+            </span>
+            <span className="serif num" style={{ fontSize: 26 }}>{formatInr(order.total)}</span>
+          </div>
+          <details style={{ marginTop: 14 }}>
+            <summary className="b-micro" style={{ cursor: 'pointer' }}>Order details</summary>
+          <ul style={{ listStyle: 'none', margin: '16px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
             {order.lines.map((l, i) => (
               <li key={i} className="sum-row">
                 <span>
@@ -172,12 +177,7 @@ export const ConfirmedPage: React.FC = () => {
             <li className="sum-row"><span className="muted">Shipping</span><span className="num">{order.shipping ? formatInr(order.shipping) : 'Free'}</span></li>
             {order.codFee > 0 && <li className="sum-row"><span className="muted">Cash on delivery fee</span><span className="num">{formatInr(order.codFee)}</span></li>}
           </ul>
-          <div className="sum-row" style={{ alignItems: 'baseline', marginTop: 22, paddingTop: 22, borderTop: '1px solid rgba(244,237,231,.14)' }}>
-            <span>
-              {items} item{items === 1 ? '' : 's'} · {order.paymentMethod === 'cod' ? 'Cash on delivery' : paid ? 'Paid online' : 'Payment confirming'}
-            </span>
-            <span className="serif num" style={{ fontSize: 26 }}>{formatInr(order.total)}</span>
-          </div>
+          </details>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginTop: 36, justifyContent: 'center' }}>
           <ButtonLink to={paths.shop()}>Continue shopping</ButtonLink>
@@ -186,9 +186,7 @@ export const ConfirmedPage: React.FC = () => {
         </div>
       </section>
 
-      {story && (
-        <Portal to={paths.journal(story.slug)} image={story.heroImage} eyebrow="Continue · From the Journal" before="While you" script="wait" text={story.title} cta="Read →" />
-      )}
+      <BoardPortal to={paths.journal()} image={BACKDROPS.bWoodbowl} eyebrow="Continue · From the Journal" before="While you" script="wait" text="Rituals, scent notes and the botanical heritage behind every candle." />
     </>
   );
 };

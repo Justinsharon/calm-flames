@@ -72,8 +72,8 @@ export const DeliveryEstimateBox: React.FC<{ label?: string }> = ({ label }) => 
       {label && <label htmlFor="est-pin" className="pin-label">{label}</label>}
       <div style={{ display: 'flex', gap: 8 }}>
         {!label && <label htmlFor="est-pin" className="sr-only">Pincode for a delivery estimate</label>}
-        <input id="est-pin" className="in" style={{ flex: 1, minWidth: 0 }} inputMode="numeric" maxLength={6} placeholder={label ? '560064' : 'Pincode for delivery date'} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))} autoComplete="postal-code" />
-        <button type="submit" className="btn btn-out" disabled={busy}>{busy ? '…' : 'Check'}</button>
+        <input id="est-pin" className="b-in" style={{ flex: 1, minWidth: 0 }} inputMode="numeric" maxLength={6} placeholder={label ? '560064' : 'Pincode for delivery date'} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))} autoComplete="postal-code" />
+        <button type="submit" className="b-btn out" disabled={busy}>{busy ? '…' : 'Check'}</button>
       </div>
       {text && <p className="muted" aria-live="polite" style={{ margin: 0, fontSize: 13 }}>{text}</p>}
     </form>
