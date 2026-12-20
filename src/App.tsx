@@ -27,6 +27,7 @@ const CheckoutPage = lazy(() => import('./storefront/pages/CheckoutPage').then((
 const ConfirmedPage = lazy(() => import('./storefront/pages/ConfirmedPage').then((m) => ({ default: m.ConfirmedPage })));
 const SignInPage = lazy(() => import('./storefront/pages/SignInPage').then((m) => ({ default: m.SignInPage })));
 const InfoAllPage = lazy(() => import('./storefront/pages/InfoAllPage').then((m) => ({ default: m.InfoAllPage })));
+const UnsubscribePage = lazy(() => import('./storefront/pages/UnsubscribePage').then((m) => ({ default: m.UnsubscribePage })));
 const AccountPage = lazy(() => import('./storefront/pages/AccountPage').then((m) => ({ default: m.AccountPage })));
 const JournalPage = lazy(() => import('./storefront/pages/JournalPages').then((m) => ({ default: m.JournalPage })));
 const ArticlePage = lazy(() => import('./storefront/pages/JournalPages').then((m) => ({ default: m.ArticlePage })));
@@ -56,6 +57,7 @@ export function StorefrontRoutes() {
         <Route path="shop" element={<ShopPage />} />
         <Route path="info" element={<InfoAllPage />} />
         <Route path="sign-in" element={<SignInPage />} />
+        <Route path="unsubscribe" element={<UnsubscribePage />} />
         <Route path="account" element={<AccountPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

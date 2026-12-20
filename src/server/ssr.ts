@@ -30,7 +30,8 @@ export const SSR_ROUTES: ReadonlySet<RouteName> = new Set<RouteName>([
   'occasion',
   'journal',
   'article',
-  'infoAll'
+  'infoAll',
+  'unsubscribe'
 ]);
 
 /** Server-rendered? (Unknown URLs render the 404 page too.) */
@@ -230,7 +231,8 @@ const PAGE_MODULES: Partial<Record<RouteName, string>> = {
   occasion: 'src/storefront/pages/GiftingPage.tsx',
   journal: 'src/storefront/pages/JournalPages.tsx',
   article: 'src/storefront/pages/JournalPages.tsx',
-  infoAll: 'src/storefront/pages/InfoAllPage.tsx'
+  infoAll: 'src/storefront/pages/InfoAllPage.tsx',
+  unsubscribe: 'src/storefront/pages/UnsubscribePage.tsx'
 };
 
 /**
