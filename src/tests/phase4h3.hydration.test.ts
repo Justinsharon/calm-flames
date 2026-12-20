@@ -36,7 +36,7 @@ vi.mock('../lib/firebaseLazy', () => ({
 
 const V = (id: string, size: string, price: number | null, option: string | null = null) => ({ id, size, option, price, weight: '100 g', burnTime: '20 hrs', image: '', fragrances: null });
 const product = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
-  id, slug: id, name, price: 349, priceStatus: 'active', isActive: true, isHistorical: false, inStock: true, collection: 'jar-candles',
+  id, slug: id, name, price: 349, priceStatus: 'active', isActive: true, isHistorical: false, inStock: true, inventoryStatus: 'in_stock', collection: 'jar-candles',
   image: `https://img.example/${id}.jpg`, description: `${name} description.`, fragrances: ['Vanilla', 'Rose'], variants: [V(`${id}-100`, '100 g', 349), V(`${id}-200`, '200 g', 449)], ...extra
 });
 export const SNAPSHOT: SiteSnapshot = JSON.parse(

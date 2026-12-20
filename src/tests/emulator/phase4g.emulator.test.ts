@@ -112,7 +112,7 @@ describe('import:launch-pack on the real launch pack', () => {
     expect(first).toMatchObject({ applied: true, errors: [] });
     expect(first.products.create).toHaveLength(28);
     expect(first.reviews.create).toHaveLength(30);
-    expect(first.pages.create).toHaveLength(19);
+    expect(first.pages.create).toHaveLength(20); // incl. support-faq (4K-5)
     expect(first.inventory.create).toHaveLength(28);
 
     const jar = await getData('products', 'classic-jar');

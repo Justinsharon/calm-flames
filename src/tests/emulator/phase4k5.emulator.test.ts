@@ -27,7 +27,7 @@ it('settings/store accepts a short newsletter offer from an admin only', async (
 describe('--board-copy', () => {
   it('fills labels, card notes and support questions, then keeps the owner\'s versions', async () => {
     const full = readLaunchPack('launch-pack');
-    const reviews = full.reviews.slice(0, 2);
+    const reviews = full.reviews.slice(0, 2).map((r) => ({ ...r, productIds: [] })); // only the carousel is in this pack
     const pack = { ...full, products: full.products.filter((p) => p.id === 'carousel'), variants: full.variants.filter((v) => v.productId === 'carousel'), reviews, journal: [], infoPages: [], box: undefined };
     const db = getAdminDb();
     await db.collection('products').doc('carousel').set({ name: 'Carousel', price: 777, callouts: [], stage: { title: 'Mine', script: 'Own' } });
