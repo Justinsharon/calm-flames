@@ -26,7 +26,8 @@
     "build:backdrops": "tsx scripts/build-backdrops.ts",
     "images:backfill": "tsx scripts/images-backfill.ts",
     "retire:legacy": "tsx scripts/retire-legacy-products.ts",
-    "fix:cod-orders": "tsx scripts/fix-cod-orders.ts"
+    "fix:cod-orders": "tsx scripts/fix-cod-orders.ts",
+    "newsletter:sync": "tsx scripts/newsletter-sync.ts"
   },
   "dependencies": {
     "compression": "^1.8.2",
