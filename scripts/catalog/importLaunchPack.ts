@@ -29,7 +29,7 @@ import fs from 'fs';
 import path from 'path';
 import type { Firestore } from 'firebase-admin/firestore';
 import { downloadUrl } from './migrate';
-import { boardCallouts, boardCardNotes, boardStageCopy } from './boardCallouts';
+import { boardCallouts, boardCardNotes, boardStageCopy, boardSupportFaq } from './boardCallouts';
 import { lowestVariantPrice, type ProductVariant } from '../../src/lib/variants';
 import { productPhotoUrls, type ImageSet } from '../../src/lib/imageSets';
 import { ensureImageSet } from '../../src/server/imageVariants';
@@ -126,7 +126,7 @@ export function formatBoxSettingsForOwner(rules: BoxRules): string {
 export interface LaunchPack {
   products: PackProduct[];
   variants: PackVariant[];
-  reviews: { id: string; name: string; city?: string; text: string; title?: string; productIds: string[]; permission?: boolean; status?: string }[];
+  reviews: { id: string; name: string; city?: string; text: string; title?: string; /** What it is about, e.g. "Scented candle – general". */ prod?: string; productIds: string[]; permission?: boolean; status?: string }[];
   journal: { index: number; category: string; title: string; meta: string; html: string }[];
   infoPages: { id: string; html: string }[];
   blobMap: Record<string, { key: string; file: string | null }>;
@@ -137,6 +137,8 @@ export interface LaunchPack {
   box?: BoxRules;
   /** Phase 4K-4: product board HTML by product id (design/P-<id>.dc.html), for the callouts. */
   boards?: Record<string, string>;
+  /** Phase 4K-5: the page boards that carry owner wording (card notes, support questions). */
+  pageBoards?: Record<string, string>;
 }
 
 const readJson = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -153,14 +155,15 @@ export function readLaunchPack(dir: string): LaunchPack {
     imagesDir: path.join(dir, 'images'),
     ...(fs.existsSync(path.join(dir, 'images-2x')) ? { images2xDir: path.join(dir, 'images-2x') } : {}),
     ...(fs.existsSync(path.join(dir, 'box.json')) ? { box: readBoxRules(dir) } : {}),
-    boards: readBoards(path.join(dir, 'design'), cat.products.map((p: { id: string }) => p.id))
+    boards: readBoards(path.join(dir, 'design'), cat.products.map((p: { id: string }) => p.id)),
+    pageBoards: readBoards(path.join(dir, 'design'), ['Category', 'Pillar', 'Gifting', 'Support'], '')
   };
 }
 
-function readBoards(designDir: string, ids: string[]): Record<string, string> {
+function readBoards(designDir: string, ids: string[], prefix = 'P-'): Record<string, string> {
   const out: Record<string, string> = {};
   for (const id of ids) {
-    const f = path.join(designDir, `P-${id}.dc.html`);
+    const f = path.join(designDir, `${prefix}${id}.dc.html`);
     if (fs.existsSync(f)) out[id] = fs.readFileSync(f, 'utf8');
   }
   return out;
@@ -360,6 +363,9 @@ export interface LaunchPackReport {
   callouts: { set: string[]; kept: string[]; unreadable: string[] };
 }
 
+/** "Scented candle – general" → "Scented candle · general" (as the boards print it). */
+export const reviewLabelOf = (prod?: string): string | null => prod?.trim().replace(/\s+[–-]\s+/g, ' · ') || null;
+
 const md5 = (b: Buffer) => crypto.createHash('md5').update(b).digest('base64');
 /** Stable comparison of plain JSON values (key order ignored). */
 function same(a: unknown, b: unknown): boolean {
@@ -388,7 +394,7 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
   };
   if (report.errors.length) return { ...report, applied: false };
   const { db, pack } = o;
-  const cardNotes = boardCardNotes(pack.boards || {});
+  const cardNotes = boardCardNotes({ ...pack.boards, ...pack.pageBoards });
   /** Board wording the product does not have yet (create-only: anything stored, even [], is the owner's). */
   const boardFieldsFor = (id: string, cur: Record<string, any> | undefined): Record<string, unknown> => {
     const html = pack.boards?.[id];
@@ -405,6 +411,8 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
     }
     const copy = boardStageCopy(html || '');
     if (copy.stage && cur?.stage === undefined) out.stage = { ...copy.stage, ...(cardNotes[id] ? { note: cardNotes[id] } : {}) };
+    // Phase 4K-5: a heading saved before its card note was known gets the note only.
+    else if (cur?.stage && cur.stage.note === undefined && cardNotes[id]) out.stage = { ...cur.stage, note: cardNotes[id] };
     if (copy.ingredients && !cur?.ingredients) out.ingredients = copy.ingredients;
     return out;
   };
@@ -417,6 +425,16 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
     report.pages.create.push('candle-care');
     const now = new Date().toISOString();
     if (o.apply) await ref.set({ slug: 'candle-care', type: 'care', title: 'How to burn & care', body, published: true, publishedAt: now, source: 'owner-import', updatedAt: now });
+  };
+  /** Phase 4K-5: the support board's questions → pages/support-faq, only when that page is missing. */
+  const supportFaqPage = async () => {
+    const body = boardSupportFaq(pack.pageBoards?.Support || '');
+    if (!body) return;
+    const ref = db.collection('pages').doc('support-faq');
+    if ((await ref.get()).exists) return;
+    report.pages.create.push('support-faq');
+    const now = new Date().toISOString();
+    if (o.apply) await ref.set({ slug: 'support-faq', type: 'faq', title: 'Common questions', body, published: true, publishedAt: now, source: 'owner-import', updatedAt: now });
   };
   if (o.boardCopyOnly) {
     for (const p of pack.products) {
@@ -432,6 +450,15 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
       if (o.apply && changed) await ref.update({ ...fields, updatedAt: new Date().toISOString() });
     }
     await carePage();
+    await supportFaqPage();
+    // Phase 4K-5: label owner-imported reviews that have none yet.
+    for (const r of pack.reviews) {
+      const ref = db.collection('reviews').doc(`owner-import-${r.id}`);
+      const snap = await ref.get();
+      const fill = snap.exists && !snap.data()?.label && reviewLabelOf(r.prod);
+      if (snap.exists) report.reviews[fill ? 'update' : 'unchanged'].push(r.id);
+      if (fill && o.apply) await ref.update({ label: fill });
+    }
     return report;
   }
   const urls = new Map<string, string>();
@@ -598,10 +625,10 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
   if (o.imagesOnly) return report;
 
   // ---- reviews: approved owner-imported testimonials ----
-  const REVIEW_KEYS = ['productIds', 'productId', 'authorName', 'city', 'title', 'body', 'status', 'source'];
+  const REVIEW_KEYS = ['productIds', 'productId', 'authorName', 'city', 'title', 'label', 'body', 'status', 'source'];
   for (const r of pack.reviews) {
     if (r.permission === false || (r.status && r.status !== 'approved')) continue;
-    const doc = { productIds: r.productIds, productId: r.productIds[0], authorName: r.name, city: r.city || null, title: r.title || null, body: r.text, status: 'approved', source: 'owner-import' };
+    const doc = { productIds: r.productIds, productId: r.productIds[0], authorName: r.name, city: r.city || null, title: r.title || null, label: reviewLabelOf(r.prod), body: r.text, status: 'approved', source: 'owner-import' };
     const ref = db.collection('reviews').doc(`owner-import-${r.id}`);
     const snap = await ref.get();
     const kind = !snap.exists ? 'create' : same(pick(snap.data(), REVIEW_KEYS), doc) ? 'unchanged' : 'update';
@@ -662,6 +689,7 @@ export async function importLaunchPack(o: LaunchPackOptions): Promise<LaunchPack
     if (o.apply && kind !== 'unchanged') await ref.set({ ...clean, source: 'owner-import', updatedAt: new Date().toISOString() });
   }
   if (pack.infoPages.length) await carePage();
+  await supportFaqPage();
   return report;
 }
 
@@ -670,7 +698,7 @@ export function formatLaunchPackReport(r: LaunchPackReport): string {
   return [
     r.applied ? 'APPLIED' : 'DRY RUN (nothing written; add --apply to write)',
     ...(r.imagesOnly ? ['Photos only (--images-only): prices, stock, text, reviews and pages are not touched.'] : []),
-    ...(r.boardCopyOnly ? ['Board wording only (--board-copy): fills missing callouts, headings, ingredients and the care page; nothing already stored is changed.'] : []),
+    ...(r.boardCopyOnly ? ['Board wording only (--board-copy): fills missing callouts, headings, ingredients, review labels and the care page; nothing already stored is changed.'] : []),
     ...(r.errors.length ? ['', 'Errors:', ...r.errors.map((e) => `  - ${e}`)] : []),
     '',
     `Images       upload ${r.images.upload.length} · unchanged ${r.images.unchanged.length} · from images-2x ${r.images.from2x.length}`,

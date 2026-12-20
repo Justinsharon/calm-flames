@@ -79,6 +79,13 @@ export function boardStageCopy(html: string): { stage?: StageCopy; ingredients?:
   };
 }
 
+/** The Help & Support board's "Common questions" as FAQ markdown (`## question` + answer). '' when the board has none. */
+export function boardSupportFaq(html: string): string {
+  const from = html.indexOf('id="faq"');
+  const block = html.slice(from < 0 ? 0 : from, html.indexOf('id="contact"') > 0 ? html.indexOf('id="contact"') : undefined);
+  return [...block.matchAll(/<details class="acc"[^>]*><summary>([^<]*)<\/summary><div class="b">([^<]*)</g)].map((m) => `## ${unescape(m[1])}\n\n${unescape(m[2])}`).join('\n\n');
+}
+
 /** Card notes under a design's name ("Multiple heights"), read from the boards that show its card. */
 export function boardCardNotes(boards: Record<string, string>): Record<string, string> {
   const out: Record<string, string> = {};
