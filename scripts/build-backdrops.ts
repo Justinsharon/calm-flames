@@ -18,6 +18,8 @@ const SRC = 'scripts/backdrops/originals';
 const OUT = 'src/assets/backdrops';
 const MODULE = 'src/storefront/lib/backdrops.generated.ts';
 const WIDTHS = [640, 1280, 1920];
+/** `t-*` originals are tiles (arches, round chips, blurred section photos): small copies are enough. */
+const TILE_WIDTHS = [400, 800];
 const MAX_BYTES = 180 * 1024;
 const FORMATS = [
   { ext: 'avif', q: [55, 48, 42, 36, 30, 25], enc: (s: Sharp, q: number) => s.avif({ quality: q, effort: 6, tune: 'ssim' }) },
@@ -39,7 +41,7 @@ async function main() {
     const input = path.join(SRC, file);
     const meta = await sharp(input).metadata();
     const srcW = meta.width!;
-    const widths = [...new Set(WIDTHS.map((w) => Math.min(w, srcW)))];
+    const widths = [...new Set((name.startsWith('t-') ? TILE_WIDTHS : WIDTHS).map((w) => Math.min(w, srcW)))];
     const height = (w: number) => Math.round((meta.height! * w) / srcW);
     const sets: Record<string, string[]> = { avif: [], webp: [], jpg: [] };
     for (const fmt of FORMATS) {

@@ -7,14 +7,14 @@ import { useTaxonomy } from '../../context/TaxonomyContext';
 import { inCollection, withProducts } from '../../lib/storefront';
 import { paths } from '../../lib/routes';
 import { useStoreSettings } from '../../context/StoreSettingsContext';
+import { inBoardOrder } from '../lib/board';
 import { PersonIcon, Wordmark } from './ui';
 
 /**
- * Header: wordmark · Menu · account · Cart (n). Overlays the hero on pages with one, solid
- * elsewhere. Menu opens a glass panel (Collections | Explore); closes on Escape, outside click
+ * Header (every board): wordmark · Menu · account · Cart (n), over the page's opening photo. Menu opens a glass panel (Collections | Explore); closes on Escape, outside click
  * and navigation, and returns focus to the Menu button.
  */
-export const Header: React.FC<{ variant: 'overlay' | 'solid' }> = ({ variant }) => {
+export const Header: React.FC = () => {
   const [open, setOpen] = useState(false);
   const { totalItems } = useCart();
   const { buildABox } = useStoreSettings();
@@ -25,7 +25,7 @@ export const Header: React.FC<{ variant: 'overlay' | 'solid' }> = ({ variant }) 
   const panelRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
 
-  const liveCollections = withProducts(collections, products, inCollection);
+  const liveCollections = withProducts(inBoardOrder(collections), products, inCollection);
 
   useEffect(() => setOpen(false), [location.pathname]);
 
@@ -52,16 +52,16 @@ export const Header: React.FC<{ variant: 'overlay' | 'solid' }> = ({ variant }) 
   const initial = (profile?.fullName || user?.email || '?').trim().charAt(0).toUpperCase();
 
   return (
-    <header className={`site-header ${variant}`}>
-      <Link to={paths.home()} aria-label="The Calm Flame, home" style={{ textDecoration: 'none' }}>
+    <header className="site-header overlay">
+      <Link to={paths.home()} aria-label="The Calm Flame, home" className="logo">
         <Wordmark />
       </Link>
-      <nav aria-label="Main" style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
+      <nav aria-label="Main">
         <button ref={btnRef} type="button" className="nav-btn" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
           Menu
         </button>
         {user ? (
-          <Link to={paths.account()} className="nav-btn" aria-label="Your account" style={{ textDecoration: 'none' }}>
+          <Link to={paths.account()} className="nav-btn" aria-label="Your account">
             <span className="avatar-initial">{initial}</span>
           </Link>
         ) : (
@@ -69,23 +69,21 @@ export const Header: React.FC<{ variant: 'overlay' | 'solid' }> = ({ variant }) 
             <PersonIcon />
           </button>
         )}
-        <Link to={paths.cart()} className="nav-btn" aria-label={`Cart, ${totalItems} item${totalItems === 1 ? '' : 's'}`} style={{ textDecoration: 'none' }}>
+        <Link to={paths.cart()} className="nav-btn" aria-label={`Cart, ${totalItems} item${totalItems === 1 ? '' : 's'}`}>
           Cart ({totalItems})
         </Link>
       </nav>
       {open && (
-        <div ref={panelRef} id="site-menu" className="glass menu-panel" role="dialog" aria-label="Site menu">
-          {liveCollections.length > 0 && (
-            <div>
-              <p className="eyebrow" style={{ marginBottom: 8 }}>Collections</p>
-              <Link to={paths.shop()}>Shop all</Link>
-              {liveCollections.map((c) => (
-                <Link key={c.slug} to={paths.collection(c.slug)}>{c.name}</Link>
-              ))}
-            </div>
-          )}
+        <div ref={panelRef} id="site-menu" className="b-hud site-menu" role="dialog" aria-label="Site menu">
           <div>
-            <p className="eyebrow" style={{ marginBottom: 8 }}>Explore</p>
+            <p className="b-micro">Collections</p>
+            <Link to={paths.shop()}>Shop all</Link>
+            {liveCollections.map((c) => (
+              <Link key={c.slug} to={paths.collection(c.slug)}>{c.name}</Link>
+            ))}
+          </div>
+          <div>
+            <p className="b-micro">Explore</p>
             <Link to={paths.scent()}>Shop by Scent</Link>
             <Link to={paths.gifting()}>Gifting</Link>
             {buildABox && <Link to={paths.buildBox()}>Build your own box</Link>}

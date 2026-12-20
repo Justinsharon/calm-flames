@@ -28,6 +28,8 @@ export interface StoreSettings {
   /** Phase 4J: COD only when the goods (after discount) are worth at least this. Unset = no minimum. */
   codMinOrder?: number;
   buildABox?: BuildABoxSettings;
+  /** Phase 4K-5: newsletter sign-up offer, e.g. "10% off your first order". Unset = no offer is mentioned. */
+  newsletterOffer?: string;
 }
 
 const isMoney = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
@@ -43,6 +45,7 @@ export function parseStoreSettings(raw: unknown): StoreSettings {
   if (isMoney(r.codFee)) out.codFee = r.codFee;
   if (isMoney(r.codMaxOrder) && r.codMaxOrder > 0) out.codMaxOrder = r.codMaxOrder;
   if (isMoney(r.codMinOrder)) out.codMinOrder = r.codMinOrder;
+  if (typeof r.newsletterOffer === 'string' && r.newsletterOffer.trim()) out.newsletterOffer = r.newsletterOffer.trim().slice(0, 80);
   const b = r.buildABox;
   if (b && typeof b === 'object' && Array.isArray(b.sizes)) {
     const sizes: BoxSize[] = b.sizes

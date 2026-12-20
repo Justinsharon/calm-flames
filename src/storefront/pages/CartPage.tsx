@@ -4,16 +4,16 @@ import { Link } from 'react-router';
 import { useCart, type CartLine } from '../../context/CartContext';
 import { useCatalog } from '../../context/CatalogContext';
 import { useStoreSettings } from '../../context/StoreSettingsContext';
-import { codLine } from '../../lib/storeSettings';
 import { useTaxonomy } from '../../context/TaxonomyContext';
-import { canAddToCart, formatInr, productSubtitle, relatedProducts } from '../../lib/storefront';
+import { canAddToCart, formatInr, productSubtitle } from '../../lib/storefront';
 import { paths } from '../../lib/routes';
 import { MAX_BOX_QTY, MAX_MESSAGE } from '../../lib/cartLines';
 import { variantDetail } from '../../lib/lineDetail';
 import { useDocumentMeta } from '../hooks/useMotion';
-import { ProductCard } from '../components/ProductCard';
-import { Room, Portal } from '../components/Room';
-import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
+
+import { BoardCard, BoardPortal, BoardRoom } from '../components/Board';
+import { codAbove } from '../lib/board';
+import { BOARD_HEROES } from '../lib/boardHeroes';
 import { Button, ButtonLink, QtyStepper } from '../components/ui';
 import { ProductImage } from '../components/ProductImage';
 
@@ -24,7 +24,7 @@ export function shippingMessage(subtotal: number, threshold: number | null): { t
   return { text: `You're ${formatInr(threshold - subtotal)} away from free shipping.`, progress: Math.max(0, Math.min(1, subtotal / threshold)) };
 }
 
-const Line: React.FC<{ line: CartLine; total?: number; familyNames: Record<string, string> }> = ({ line, total, familyNames }) => {
+const Line: React.FC<{ line: CartLine; total?: number }> = ({ line, total }) => {
   const { setQuantity, removeLine } = useCart();
   const title = line.kind === 'box' ? `Build your own box · ${line.input.boxSize} candles` : line.product.name;
   const image =
@@ -36,7 +36,7 @@ const Line: React.FC<{ line: CartLine; total?: number; familyNames: Record<strin
       ? [line.products.map((p) => p.name).join(', '), line.input.ribbon && `${line.input.ribbon} ribbon`, ...(line.input.addOns || [])].filter(Boolean).join(' · ')
       : line.variant
         ? variantDetail({ size: line.variant.size, option: line.variant.option, fragrance: (line.input as { fragrance?: string }).fragrance })
-        : productSubtitle(line.product, line.product.scentFamilySlug ? familyNames[line.product.scentFamilySlug] : undefined);
+        : productSubtitle(line.product);
   const max = line.kind === 'box' ? MAX_BOX_QTY : typeof line.product.availableStock === 'number' && line.product.availableStock > 0 ? Math.min(100, line.product.availableStock) : 100;
   const photo = (
     <span className="mini-room" aria-hidden="true">
@@ -65,7 +65,7 @@ const Line: React.FC<{ line: CartLine; total?: number; familyNames: Record<strin
         {line.kind === 'box' && line.input.message && <span className="muted" style={{ fontSize: 13, fontStyle: 'italic' }}>“{line.input.message}”</span>}
         <span className="line-acts">
           <QtyStepper value={line.quantity} max={max} onChange={(n) => setQuantity(line.key, n)} label={`Quantity of ${title}`} />
-          <button type="button" className="q" onClick={() => removeLine(line.key)} aria-label={`Remove ${title}`}>
+          <button type="button" className="b-q" style={{ fontSize: 16 }} onClick={() => removeLine(line.key)} aria-label={`Remove ${title}`}>
             Remove
           </button>
         </span>
@@ -74,6 +74,8 @@ const Line: React.FC<{ line: CartLine; total?: number; familyNames: Record<strin
     </li>
   );
 };
+
+const EXTRAS = ['rose-flower', 'tulip-flower', 'daisy-flower'];
 
 /** Decorative tick marks on the summary card (as on the board). */
 export const Ticks: React.FC = () => (
@@ -88,28 +90,30 @@ export const CartPage: React.FC = () => {
   useDocumentMeta('Your cart', 'Your cart at The Calm Flame.');
   const { lines, giftMessage, setGiftMessage, quote, quoteError, quoting, couponCode, setCouponCode, totalItems } = useCart();
   const { products, loading } = useCatalog();
-  const { cod, buildABox } = useStoreSettings();
-  const { scentFamilies } = useTaxonomy();
+  const { cod, buildABox, shipping } = useStoreSettings();
   const [codeDraft, setCodeDraft] = useState(couponCode);
-  const familyNames = useMemo(() => Object.fromEntries(scentFamilies.map((f) => [f.slug, f.name])), [scentFamilies]);
+  const { collections } = useTaxonomy();
 
   // Totals are always the server's. Before the first quote, nothing is shown as a number.
   const ship = quote ? shippingMessage(quote.subtotal, quote.freeShippingThreshold) : null;
+  // The board's "Add a little extra": single flowers, then anything else small that is for sale.
   const suggestions = useMemo(() => {
-    const first = lines.find((l) => l.kind === 'product');
     const inCart = new Set(lines.flatMap((l) => (l.kind === 'product' ? [l.product.id] : l.products.map((p) => p.id))));
-    const base = first?.kind === 'product' ? relatedProducts(products, first.product, 12) : products;
-    return base.filter((p) => canAddToCart(p) && !inCart.has(p.id)).slice(0, 3);
+    const free = products.filter((p) => canAddToCart(p) && !inCart.has(p.id));
+    const flowers = EXTRAS.map((id) => free.find((p) => p.id === id)).filter((p): p is (typeof free)[number] => Boolean(p));
+    return [...new Set([...flowers, ...free.filter((p) => p.collection === 'flower-candles'), ...free])].slice(0, 3);
   }, [lines, products]);
-  const backdrop = lines.flatMap((l) => (l.kind === 'product' ? [l.product.image] : l.products.map((p) => p.image))).find(Boolean);
+  const collName = (slug?: string | null) => collections.find((c) => c.slug === slug)?.name || '';
+  const perFlower = suggestions.length > 0 && suggestions.every((p) => p.collection === 'flower-candles');
+  const freeOver = quote?.freeShippingThreshold || 0;
 
   if (!loading && lines.length === 0) {
     return (
-      <Room image={BOARD_HEROES.cart} soft eager className="cart-room" label="Your cart">
-        <div className="wrap" style={{ paddingTop: 160, paddingBottom: 140, minHeight: '70vh' }}>
-          <p className="micro">Your cart · 0 items</p>
-          <h1 className="h2x">
-            Your <span className="script">cart</span>
+      <BoardRoom image={BOARD_HEROES.cart} className="cart-room" label="Your cart">
+        <div className="b-w" style={{ paddingTop: 160, paddingBottom: 140, minHeight: '70vh' }}>
+          <p className="b-micro">Your cart · 0 items</p>
+          <h1 className="b-h2">
+            Your <span className="b-script">cart</span>
           </h1>
           <p className="lede" style={{ margin: '22px 0 32px' }}>Your cart is empty.</p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -117,56 +121,43 @@ export const CartPage: React.FC = () => {
             {buildABox && <ButtonLink to={paths.buildBox()} variant="out">Build your own box</ButtonLink>}
           </div>
         </div>
-      </Room>
+      </BoardRoom>
     );
   }
 
   return (
     <>
-      <Room image={BOARD_HEROES.cart} soft eager className="cart-room" label="Your cart">
-        <div className="wrap cart-grid" style={{ paddingTop: 140, paddingBottom: 100 }}>
+      <BoardRoom image={BOARD_HEROES.cart} className="cart-room" label="Your cart">
+        <div className="b-w cart-grid" style={{ paddingTop: 140, paddingBottom: 100 }}>
           <div style={{ minWidth: 0 }}>
-            <p className="micro">
+            <p className="b-micro" style={{ margin: '0 0 18px' }}>
               Your cart · <span className="num">{totalItems}</span> item{totalItems === 1 ? '' : 's'}
             </p>
-            <h1 className="h2x">
-              Your <span className="script">cart</span>
+            <h1 className="b-h2">
+              Your <span className="b-script">cart</span>
             </h1>
             <ul style={{ listStyle: 'none', margin: '40px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 18 }} aria-label="Items in your cart">
               {lines.map((l, i) => (
-                <Line key={l.key} line={l} total={quote?.items[i]?.totalPrice} familyNames={familyNames} />
+                <Line key={l.key} line={l} total={quote?.items[i]?.totalPrice} />
               ))}
             </ul>
-            <label className="lab" style={{ marginTop: 28 }}>
-              Gift message (optional)
-              <textarea className="in" rows={3} maxLength={MAX_MESSAGE} value={giftMessage} onChange={(e) => setGiftMessage(e.target.value)} placeholder="We'll handwrite it on a card." />
-            </label>
-            {buildABox && (
-              <div className="hud" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '22px 26px', marginTop: 18 }}>
-                <div>
-                  <p className="serif" style={{ fontSize: 24, margin: 0 }}>
-                    Make it a <span className="script" style={{ color: 'var(--color-rose)' }}>gift box?</span>
-                  </p>
-                  <p className="muted" style={{ margin: 0 }}>One price for the box, whichever candles you choose.</p>
-                </div>
-                <ButtonLink to={paths.buildBox()} variant="out">Build your own box</ButtonLink>
-              </div>
-            )}
             {suggestions.length > 0 && (
               <div style={{ marginTop: 60 }}>
-                <p className="micro" style={{ margin: '0 0 18px' }}>Add a little extra</p>
-                <div className="grid-3">
-                  {suggestions.map((p) => (
-                    <ProductCard key={p.id} product={p} familyName={p.scentFamilySlug ? familyNames[p.scentFamilySlug] : undefined} />
-                  ))}
+                <p className="b-micro" style={{ margin: '0 0 18px' }}>Add a little extra{perFlower ? ' · priced per flower' : ''}</p>
+                <div className="b-g b-g3" style={{ gap: 20 }}>
+                  {suggestions.map((p) => <BoardCard key={p.id} product={p} square sizes={false} note={collName(p.collection)} />)}
                 </div>
               </div>
             )}
+            <label className="b-lab" style={{ marginTop: 48 }}>
+              Gift message (optional)
+              <textarea className="b-in" rows={3} maxLength={MAX_MESSAGE} value={giftMessage} onChange={(e) => setGiftMessage(e.target.value)} placeholder="We'll handwrite it on a card." />
+            </label>
           </div>
 
           <aside className="hud summary" aria-label="Order summary">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="micro" style={{ margin: 0 }}>Order summary</span>
+              <span className="b-micro" style={{ margin: 0 }}>Order summary</span>
               <Ticks />
             </div>
             {quoteError ? (
@@ -176,8 +167,7 @@ export const CartPage: React.FC = () => {
                 <p className="sum-row"><span className="muted">Subtotal</span><span className="num" style={{ fontWeight: 700 }}>{quote ? formatInr(quote.subtotal) : '…'}</span></p>
                 {quote && quote.discount > 0 && <p className="sum-row"><span className="muted">Discount ({quote.couponCode})</span><span className="num">−{formatInr(quote.discount)}</span></p>}
                 <p className="sum-row"><span className="muted">Shipping</span><span className="num">{quote ? (quote.shipping === 0 ? 'Free' : formatInr(quote.shipping)) : '…'}</span></p>
-                <p className="sum-row"><span className="muted">GST</span><span>Included</span></p>
-                <DeliveryEstimateBox />
+                {freeOver > 0 && <p className="muted" style={{ margin: '-8px 0 0', fontSize: 13 }}>Free over {formatInr(freeOver)}{shipping?.shippingFee ? ` · else ${formatInr(shipping.shippingFee)}` : ''}</p>}
                 {ship && (
                   <div>
                     <span className="bar" aria-hidden="true">
@@ -188,6 +178,7 @@ export const CartPage: React.FC = () => {
                 )}
               </div>
             )}
+            <DeliveryEstimateBox />
             <form
               style={{ display: 'flex', gap: 8 }}
               onSubmit={(e) => {
@@ -196,7 +187,7 @@ export const CartPage: React.FC = () => {
               }}
             >
               <label htmlFor="coupon" className="sr-only">Coupon code</label>
-              <input id="coupon" className="in" style={{ flex: 1, minWidth: 0 }} placeholder="Coupon code" value={codeDraft} onChange={(e) => setCodeDraft(e.target.value)} autoComplete="off" />
+              <input id="coupon" className="b-in" style={{ flex: 1, minWidth: 0 }} placeholder="Coupon code" value={codeDraft} onChange={(e) => setCodeDraft(e.target.value)} autoComplete="off" />
               {couponCode ? (
                 <button type="button" className="chip" onClick={() => { setCouponCode(''); setCodeDraft(''); }}>Remove</button>
               ) : (
@@ -212,15 +203,13 @@ export const CartPage: React.FC = () => {
               <span className="serif num" style={{ fontSize: 36 }}>{quote ? formatInr(quote.total) : '…'}</span>
             </p>
             {quote && !quoteError ? <ButtonLink to={paths.checkout()}>Checkout securely</ButtonLink> : <Button disabled>Checkout securely</Button>}
-            <Link to={paths.shop()} className="lnk" style={{ textAlign: 'center' }}>Continue shopping</Link>
             <p className="muted" style={{ margin: 0, fontSize: 13, textAlign: 'center' }}>
-              UPI · Cards · Netbanking
+              UPI · Cards · Netbanking{cod ? ` · Cash on delivery${cod.codMinOrder > 0 ? ` above ${codAbove(cod)}` : ''}${cod.codFee > 0 ? ` (${formatInr(cod.codFee)} fee)` : ''}` : ''}
             </p>
-            {cod && <p className="muted" style={{ margin: 0, fontSize: 13, textAlign: 'center' }}>{codLine(cod)}</p>}
           </aside>
         </div>
-      </Room>
-      <Portal to={paths.checkout()} image={BOARD_HEROES.cart} eyebrow="Continue · Checkout" before="Check" script="out" text={`UPI, cards, netbanking${cod ? ' or cash on delivery' : ''}.`} />
+      </BoardRoom>
+      <BoardPortal to={paths.checkout()} image={BOARD_HEROES.checkout} eyebrow="Continue · Checkout" before="Check" script="out" text={`UPI, cards, netbanking${cod ? `, or cash on delivery${cod.codMinOrder > 0 ? ` above ${codAbove(cod)}` : ''}` : ''}.`} />
     </>
   );
 };

@@ -1,89 +1,147 @@
 import React, { useState } from 'react';
-import { GiftGuide } from '../components/GiftGuide';
-import { Link } from 'react-router';
-const giftingBackdrop = BOARD_HEROES.gifting;
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { useCatalog } from '../../context/CatalogContext';
 import { useTaxonomy } from '../../context/TaxonomyContext';
-import { forOccasion, hampers, tileImage, withProducts } from '../../lib/storefront';
+import { useStoreSettings } from '../../context/StoreSettingsContext';
+import { forOccasion, hampers } from '../../lib/storefront';
+import { studioFromContact } from '../../lib/studio';
 import { paths } from '../../lib/routes';
 import { useDocumentMeta } from '../hooks/useMotion';
-import { PageHero, HeroTitle } from '../components/PageHero';
-import { ProductGrid } from '../components/ProductCard';
-import { OccasionTile } from '../components/Tiles';
-import { Button, EmptyNote, MatchAvatar, SectionHead } from '../components/ui';
-import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
+import { usePage } from '../hooks/usePages';
+import { useApprovedReviews } from '../hooks/useReviews';
+import { ArchCard, BoardCard, BoardHead, BoardHero, BoardPortal, Eyebrow, H2, ReviewColumns, SoftPhoto } from '../components/Board';
+import { GiftGuide } from '../components/GiftGuide';
+import { EmptyNote } from '../components/ui';
+import { BOARD_HEROES } from '../lib/boardHeroes';
+import { BACKDROPS } from '../lib/backdrops.generated';
+import { OCCASION_PHOTOS, corporateFacts, giftReviews, numberWord, orList } from '../lib/board';
 import { NotFoundPage } from './NotFoundPage';
 
+/** The board's "Ready to gift" row, used until the owner tags products `hamper`. */
+const READY = ['teddy-hatbox-bouquet', 'blush-rose-hatbox', 'teddy-jar', 'carousel'];
+
+/** /gifting (Gifting board) and /gifting/:occasion (the same page, opened on one occasion's candles). */
 export const GiftingPage: React.FC = () => {
   const { occasion } = useParams();
   const [guideOpen, setGuideOpen] = useState(false);
-  const { products, loading } = useCatalog();
-  const { occasions, scentFamilies } = useTaxonomy();
+  const { products } = useCatalog();
+  const { occasions, collections } = useTaxonomy();
+  const { buildABox } = useStoreSettings();
+  const { page: corporatePage } = usePage('corporate');
+  const { page: contact } = usePage('contact');
+  const { reviews } = useApprovedReviews();
   const selected = occasion ? occasions.find((o) => o.slug === occasion) : undefined;
   useDocumentMeta(occasion ? (selected ? `${selected.name} gifts` : 'Page not found') : 'Gifting', selected?.description);
   if (occasion && !selected) return <NotFoundPage />;
 
-  const familyNames = Object.fromEntries(scentFamilies.map((f) => [f.slug, f.name]));
-  const live = withProducts(occasions, products, forOccasion);
-  const ready = hampers(products);
-  const occasionProducts = selected ? forOccasion(products, selected.slug) : [];
-  const heroImage = selected
-    ? tileImage(selected, occasionProducts)
-    : live[0]
-    ? tileImage(live[0], forOccasion(products, live[0].slug))
-    : ready.find((p) => p.image)?.image || giftingBackdrop;
+  const live = products.filter((p) => p.isActive !== false && !p.isHistorical);
+  const chosen = selected ? forOccasion(live, selected.slug) : [];
+  const tagged = hampers(live);
+  const ready = (tagged.length ? tagged : READY.map((id) => live.find((p) => p.id === id || p.slug === id)).filter((p): p is (typeof live)[number] => Boolean(p))).slice(0, 4);
+  const said = giftReviews(reviews);
+  const email = studioFromContact(contact?.body).email;
+  const facts = corporateFacts(corporatePage?.body, email);
+  const bouquets = collections.find((c) => c.slug === 'floral-bouquets');
 
   return (
     <>
-      <PageHero
-        image={heroImage}
+      <BoardHero
+        image={BOARD_HEROES.gifting}
         crumbs={[{ label: 'Home', to: paths.home() }, { label: 'Gifting', to: selected ? paths.gifting() : undefined }, ...(selected ? [{ label: selected.name }] : [])]}
-        eyebrow={selected ? 'Gifts for the occasion' : 'Shop by occasion'}
-        title={selected ? <HeroTitle script={selected.name} after="gifts" /> : <HeroTitle before="The art of" script="gifting" />}
-        sub={selected ? selected.description || undefined : 'Hand-wrapped candles and hampers for the moments that matter.'}
-        minHeight={540}
-      />
+        eyebrow="Shop by occasion"
+        {...(selected ? { script: selected.name, after: 'gifts' } : { before: 'The art of', script: 'gifting' })}
+        sub={selected?.description || 'Hand-wrapped candles and bouquets for the moments that matter: Christmas, birthdays, weddings, new homes and your team.'}
+      >
+        <div className="b-fade" style={{ animationDelay: '.8s', display: 'flex', flexWrap: 'wrap', gap: 14, marginTop: 32 }}>
+          <button type="button" className="b-btn pri" onClick={() => setGuideOpen(true)}>Ask the gift guide</button>
+          {buildABox && <Link to={paths.buildBox()} className="b-btn out">Build a gift box</Link>}
+        </div>
+      </BoardHero>
 
-      <section className="wrap" style={{ paddingTop: 40 }}>
-        <div className="glass" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 18, padding: '14px 18px', borderRadius: 32, background: 'rgba(92,22,34,.35)' }}>
-          <MatchAvatar />
-          <span style={{ flex: '1 1 240px' }}>
-            <strong>Not sure what to gift?</strong> <span style={{ color: 'var(--color-muted)' }}>Tell our gift guide who it's for.</span>
-          </span>
-          <Button variant="out" onClick={() => setGuideOpen(true)}>Ask the gift guide</Button>
+      {selected && (
+        <section aria-label={`${selected.name} gifts`}>
+          <div className="b-w" style={{ padding: '70px 0 0' }}>
+            {chosen.length ? (
+              <div className="b-g b-g4" style={{ gap: 28 }}>
+                {chosen.map((p) => <BoardCard key={p.id} product={p} />)}
+              </div>
+            ) : (
+              <EmptyNote>Gifts for {selected.name.toLowerCase()} are being chosen. Please check back soon.</EmptyNote>
+            )}
+          </div>
+        </section>
+      )}
+
+      <section aria-labelledby="h-occ">
+        <div className="b-w" style={{ padding: '100px 0' }}>
+          <BoardHead n="01" eyebrow="Occasions" before="Gifts for every" script="occasion" id="h-occ" />
+          <div className="b-p3 b-g b-g5" style={{ gap: 22 }}>
+            {occasions.map((o) => {
+              const corporate = o.slug === 'corporate';
+              const to = corporate ? `${paths.gifting()}#corporate` : forOccasion(live, o.slug).length ? paths.gifting(o.slug) : paths.shop();
+              return <ArchCard key={o.slug} occasion to={to} name={o.name} image={OCCASION_PHOTOS[o.slug]} cta={corporate ? 'Bulk orders →' : 'Shop gifts →'} />;
+            })}
+          </div>
         </div>
       </section>
 
-      {loading ? (
-        <p className="wrap" role="status" style={{ paddingTop: 60, paddingBottom: 110, color: 'var(--color-muted)' }}>Loading…</p>
-      ) : selected ? (
-        <section className="wrap" style={{ paddingTop: 80, paddingBottom: 110 }}>
-          {occasionProducts.length ? <ProductGrid products={occasionProducts} familyNames={familyNames} /> : <EmptyNote>Gifts for {selected.name.toLowerCase()} are being chosen. Please check back soon.</EmptyNote>}
-        </section>
-      ) : (
-        <>
-          {/* "For every occasion" mapping is not ready for launch (owner decision): Coming soon. */}
-          <section className="wrap" style={{ paddingTop: 80, paddingBottom: 100 }} aria-label="Gifts for every occasion">
-            <SectionHead eyebrow="Gifting" before="Gifts for every" script="occasion" />
-            <div className="hud" style={{ padding: 'clamp(24px, 4vw, 44px)', display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center', justifyContent: 'space-between' }}>
-              <p className="serif" style={{ margin: 0, fontSize: 30 }}>
-                Coming <span className="script" style={{ color: 'var(--color-rose)' }}>soon</span>
-              </p>
-              <p style={{ margin: 0, color: 'var(--color-muted)', maxWidth: 560 }}>Gift ideas by occasion are on their way. For corporate gifting, send us an enquiry.</p>
-              <Link to={paths.info('corporate')} className="btn btn-out">Corporate gifting enquiry</Link>
+      {ready.length > 0 && (
+        <section className="b-room" aria-labelledby="h-ready">
+          <SoftPhoto image={BACKDROPS.bP142} />
+          <div className="b-w" style={{ padding: '110px 0' }}>
+            <BoardHead n="02" eyebrow="Wrapped and ready" before="Ready to" script="gift" id="h-ready" action={bouquets && <Link to={paths.collection(bouquets.slug)} className="b-q">All {bouquets.name.toLowerCase()} →</Link>} />
+            <div className="b-g b-g4" style={{ gap: 28 }}>
+              {ready.map((p) => <BoardCard key={p.id} product={p} sizes={false} />)}
             </div>
-          </section>
-          {ready.length > 0 && (
-            <section style={{ background: 'var(--color-ink-2)', marginTop: 0 }}>
-              <div className="wrap" style={{ paddingTop: 100, paddingBottom: 110 }}>
-                <SectionHead eyebrow="Wrapped and ready to send" before="Ready" script="hampers" />
-                <ProductGrid products={ready} familyNames={familyNames} />
-              </div>
-            </section>
-          )}
+          </div>
+        </section>
+      )}
 
-        </>
+      {said.length > 0 && (
+        <section aria-labelledby="h-said">
+          <div className="b-w" style={{ padding: '100px 0' }}>
+            <BoardHead eyebrow="Gift-givers say" before="What they" script="said" id="h-said" action={<Link to={`${paths.journal()}#reviews`} className="b-q">All reviews →</Link>} />
+            <ReviewColumns reviews={said.slice(0, 6)} products={products} />
+          </div>
+        </section>
+      )}
+
+      <section id="corporate" aria-labelledby="h-corp">
+        <div className="b-w" style={{ padding: '100px 0' }}>
+          <div className="b-room b-split b-65" style={{ borderRadius: 32, padding: 'clamp(28px, 4.5vw, 64px)', gap: 56, alignItems: 'center' }}>
+            <SoftPhoto image={BACKDROPS.bP143} mask="none" still />
+            <div style={{ position: 'relative' }}>
+              <Eyebrow n="03">Corporate</Eyebrow>
+              <H2 id="h-corp" before="Gifts for your" script="team" />
+              <p className="b-lede" style={{ marginTop: 20 }}>Candles and boxes in bulk for festivals, onboarding and client thank-yous.</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginTop: 30 }}>
+                <Link to={`${paths.support()}#contact`} className="b-btn pri">Send an enquiry</Link>
+                {email && <a href={`mailto:${email}`} className="b-btn out">{email}</a>}
+              </div>
+            </div>
+            {facts.length > 0 && (
+              <div className="b-hud" style={{ position: 'relative', padding: 0 }}>
+                {facts.map((f, i) => (
+                  <div key={f.label} style={{ padding: '20px 26px', borderTop: i ? '1px solid rgba(244,237,231,.14)' : undefined }}>
+                    <span className="b-micro">{f.label}</span>
+                    <span className="b-serif b-num" style={{ display: 'block', fontSize: 24, overflowWrap: 'anywhere' }}>{f.value}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {buildABox && (
+        <BoardPortal
+          to={paths.buildBox()}
+          image={BOARD_HEROES.buildBox}
+          eyebrow="Continue · Build your own box"
+          before="Build your"
+          script="own box"
+          text={`Mix any ${orList(buildABox.sizes.map((s) => numberWord(s.count).toLowerCase()))} candles from every collection, wrapped by hand with your note.`}
+        />
       )}
       <GiftGuide open={guideOpen} setOpen={setGuideOpen} />
     </>

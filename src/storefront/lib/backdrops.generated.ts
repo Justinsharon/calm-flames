@@ -8,6 +8,24 @@ import bP111472Webp from '../../assets/backdrops/b-p1-1-1472.webp';
 import bP11640Jpg from '../../assets/backdrops/b-p1-1-640.jpg';
 import bP111280Jpg from '../../assets/backdrops/b-p1-1-1280.jpg';
 import bP111472Jpg from '../../assets/backdrops/b-p1-1-1472.jpg';
+import bP13640Avif from '../../assets/backdrops/b-p1-3-640.avif';
+import bP131280Avif from '../../assets/backdrops/b-p1-3-1280.avif';
+import bP131472Avif from '../../assets/backdrops/b-p1-3-1472.avif';
+import bP13640Webp from '../../assets/backdrops/b-p1-3-640.webp';
+import bP131280Webp from '../../assets/backdrops/b-p1-3-1280.webp';
+import bP131472Webp from '../../assets/backdrops/b-p1-3-1472.webp';
+import bP13640Jpg from '../../assets/backdrops/b-p1-3-640.jpg';
+import bP131280Jpg from '../../assets/backdrops/b-p1-3-1280.jpg';
+import bP131472Jpg from '../../assets/backdrops/b-p1-3-1472.jpg';
+import bP101x640Avif from '../../assets/backdrops/b-p10-1x-640.avif';
+import bP101x1280Avif from '../../assets/backdrops/b-p10-1x-1280.avif';
+import bP101x1472Avif from '../../assets/backdrops/b-p10-1x-1472.avif';
+import bP101x640Webp from '../../assets/backdrops/b-p10-1x-640.webp';
+import bP101x1280Webp from '../../assets/backdrops/b-p10-1x-1280.webp';
+import bP101x1472Webp from '../../assets/backdrops/b-p10-1x-1472.webp';
+import bP101x640Jpg from '../../assets/backdrops/b-p10-1x-640.jpg';
+import bP101x1280Jpg from '../../assets/backdrops/b-p10-1x-1280.jpg';
+import bP101x1472Jpg from '../../assets/backdrops/b-p10-1x-1472.jpg';
 import bP104545Avif from '../../assets/backdrops/b-p10-4-545.avif';
 import bP104545Webp from '../../assets/backdrops/b-p10-4-545.webp';
 import bP104545Jpg from '../../assets/backdrops/b-p10-4-545.jpg';
@@ -26,6 +44,15 @@ import bP1411472Webp from '../../assets/backdrops/b-p14-1-1472.webp';
 import bP141640Jpg from '../../assets/backdrops/b-p14-1-640.jpg';
 import bP1411280Jpg from '../../assets/backdrops/b-p14-1-1280.jpg';
 import bP1411472Jpg from '../../assets/backdrops/b-p14-1-1472.jpg';
+import bP141x640Avif from '../../assets/backdrops/b-p14-1x-640.avif';
+import bP141x1280Avif from '../../assets/backdrops/b-p14-1x-1280.avif';
+import bP141x1472Avif from '../../assets/backdrops/b-p14-1x-1472.avif';
+import bP141x640Webp from '../../assets/backdrops/b-p14-1x-640.webp';
+import bP141x1280Webp from '../../assets/backdrops/b-p14-1x-1280.webp';
+import bP141x1472Webp from '../../assets/backdrops/b-p14-1x-1472.webp';
+import bP141x640Jpg from '../../assets/backdrops/b-p14-1x-640.jpg';
+import bP141x1280Jpg from '../../assets/backdrops/b-p14-1x-1280.jpg';
+import bP141x1472Jpg from '../../assets/backdrops/b-p14-1x-1472.jpg';
 import bP142640Avif from '../../assets/backdrops/b-p14-2-640.avif';
 import bP1421280Avif from '../../assets/backdrops/b-p14-2-1280.avif';
 import bP1421472Avif from '../../assets/backdrops/b-p14-2-1472.avif';
@@ -35,6 +62,15 @@ import bP1421472Webp from '../../assets/backdrops/b-p14-2-1472.webp';
 import bP142640Jpg from '../../assets/backdrops/b-p14-2-640.jpg';
 import bP1421280Jpg from '../../assets/backdrops/b-p14-2-1280.jpg';
 import bP1421472Jpg from '../../assets/backdrops/b-p14-2-1472.jpg';
+import bP143640Avif from '../../assets/backdrops/b-p14-3-640.avif';
+import bP1431280Avif from '../../assets/backdrops/b-p14-3-1280.avif';
+import bP1431472Avif from '../../assets/backdrops/b-p14-3-1472.avif';
+import bP143640Webp from '../../assets/backdrops/b-p14-3-640.webp';
+import bP1431280Webp from '../../assets/backdrops/b-p14-3-1280.webp';
+import bP1431472Webp from '../../assets/backdrops/b-p14-3-1472.webp';
+import bP143640Jpg from '../../assets/backdrops/b-p14-3-640.jpg';
+import bP1431280Jpg from '../../assets/backdrops/b-p14-3-1280.jpg';
+import bP1431472Jpg from '../../assets/backdrops/b-p14-3-1472.jpg';
 import bP82640Avif from '../../assets/backdrops/b-p8-2-640.avif';
 import bP821280Avif from '../../assets/backdrops/b-p8-2-1280.avif';
 import bP821472Avif from '../../assets/backdrops/b-p8-2-1472.avif';
@@ -53,6 +89,12 @@ import bP841472Webp from '../../assets/backdrops/b-p8-4-1472.webp';
 import bP84640Jpg from '../../assets/backdrops/b-p8-4-640.jpg';
 import bP841280Jpg from '../../assets/backdrops/b-p8-4-1280.jpg';
 import bP841472Jpg from '../../assets/backdrops/b-p8-4-1472.jpg';
+import bP91x640Avif from '../../assets/backdrops/b-p9-1x-640.avif';
+import bP91x738Avif from '../../assets/backdrops/b-p9-1x-738.avif';
+import bP91x640Webp from '../../assets/backdrops/b-p9-1x-640.webp';
+import bP91x738Webp from '../../assets/backdrops/b-p9-1x-738.webp';
+import bP91x640Jpg from '../../assets/backdrops/b-p9-1x-640.jpg';
+import bP91x738Jpg from '../../assets/backdrops/b-p9-1x-738.jpg';
 import bP93640Avif from '../../assets/backdrops/b-p9-3-640.avif';
 import bP931280Avif from '../../assets/backdrops/b-p9-3-1280.avif';
 import bP931472Avif from '../../assets/backdrops/b-p9-3-1472.avif';
@@ -62,6 +104,12 @@ import bP931472Webp from '../../assets/backdrops/b-p9-3-1472.webp';
 import bP93640Jpg from '../../assets/backdrops/b-p9-3-640.jpg';
 import bP931280Jpg from '../../assets/backdrops/b-p9-3-1280.jpg';
 import bP931472Jpg from '../../assets/backdrops/b-p9-3-1472.jpg';
+import bP94640Avif from '../../assets/backdrops/b-p9-4-640.avif';
+import bP941140Avif from '../../assets/backdrops/b-p9-4-1140.avif';
+import bP94640Webp from '../../assets/backdrops/b-p9-4-640.webp';
+import bP941140Webp from '../../assets/backdrops/b-p9-4-1140.webp';
+import bP94640Jpg from '../../assets/backdrops/b-p9-4-640.jpg';
+import bP941140Jpg from '../../assets/backdrops/b-p9-4-1140.jpg';
 import bP95640Avif from '../../assets/backdrops/b-p9-5-640.avif';
 import bP951280Avif from '../../assets/backdrops/b-p9-5-1280.avif';
 import bP951472Avif from '../../assets/backdrops/b-p9-5-1472.avif';
@@ -83,6 +131,27 @@ import bRosewood640Webp from '../../assets/backdrops/b-rosewood-640.webp';
 import bRosewood854Webp from '../../assets/backdrops/b-rosewood-854.webp';
 import bRosewood640Jpg from '../../assets/backdrops/b-rosewood-640.jpg';
 import bRosewood854Jpg from '../../assets/backdrops/b-rosewood-854.jpg';
+import bWoodbowl640Avif from '../../assets/backdrops/b-woodbowl-640.avif';
+import bWoodbowl1200Avif from '../../assets/backdrops/b-woodbowl-1200.avif';
+import bWoodbowl640Webp from '../../assets/backdrops/b-woodbowl-640.webp';
+import bWoodbowl1200Webp from '../../assets/backdrops/b-woodbowl-1200.webp';
+import bWoodbowl640Jpg from '../../assets/backdrops/b-woodbowl-640.jpg';
+import bWoodbowl1200Jpg from '../../assets/backdrops/b-woodbowl-1200.jpg';
+import bX023640Avif from '../../assets/backdrops/b-x023-640.avif';
+import bX0231280Avif from '../../assets/backdrops/b-x023-1280.avif';
+import bX0231920Avif from '../../assets/backdrops/b-x023-1920.avif';
+import bX023640Webp from '../../assets/backdrops/b-x023-640.webp';
+import bX0231280Webp from '../../assets/backdrops/b-x023-1280.webp';
+import bX0231920Webp from '../../assets/backdrops/b-x023-1920.webp';
+import bX023640Jpg from '../../assets/backdrops/b-x023-640.jpg';
+import bX0231280Jpg from '../../assets/backdrops/b-x023-1280.jpg';
+import bX0231920Jpg from '../../assets/backdrops/b-x023-1920.jpg';
+import bX024640Avif from '../../assets/backdrops/b-x024-640.avif';
+import bX0241200Avif from '../../assets/backdrops/b-x024-1200.avif';
+import bX024640Webp from '../../assets/backdrops/b-x024-640.webp';
+import bX0241200Webp from '../../assets/backdrops/b-x024-1200.webp';
+import bX024640Jpg from '../../assets/backdrops/b-x024-640.jpg';
+import bX0241200Jpg from '../../assets/backdrops/b-x024-1200.jpg';
 import bX026640Avif from '../../assets/backdrops/b-x026-640.avif';
 import bX0261280Avif from '../../assets/backdrops/b-x026-1280.avif';
 import bX0261920Avif from '../../assets/backdrops/b-x026-1920.avif';
@@ -92,6 +161,21 @@ import bX0261920Webp from '../../assets/backdrops/b-x026-1920.webp';
 import bX026640Jpg from '../../assets/backdrops/b-x026-640.jpg';
 import bX0261280Jpg from '../../assets/backdrops/b-x026-1280.jpg';
 import bX0261920Jpg from '../../assets/backdrops/b-x026-1920.jpg';
+import bX029640Avif from '../../assets/backdrops/b-x029-640.avif';
+import bX0291200Avif from '../../assets/backdrops/b-x029-1200.avif';
+import bX029640Webp from '../../assets/backdrops/b-x029-640.webp';
+import bX0291200Webp from '../../assets/backdrops/b-x029-1200.webp';
+import bX029640Jpg from '../../assets/backdrops/b-x029-640.jpg';
+import bX0291200Jpg from '../../assets/backdrops/b-x029-1200.jpg';
+import bX033640Avif from '../../assets/backdrops/b-x033-640.avif';
+import bX0331280Avif from '../../assets/backdrops/b-x033-1280.avif';
+import bX0331920Avif from '../../assets/backdrops/b-x033-1920.avif';
+import bX033640Webp from '../../assets/backdrops/b-x033-640.webp';
+import bX0331280Webp from '../../assets/backdrops/b-x033-1280.webp';
+import bX0331920Webp from '../../assets/backdrops/b-x033-1920.webp';
+import bX033640Jpg from '../../assets/backdrops/b-x033-640.jpg';
+import bX0331280Jpg from '../../assets/backdrops/b-x033-1280.jpg';
+import bX0331920Jpg from '../../assets/backdrops/b-x033-1920.jpg';
 import bX034640Avif from '../../assets/backdrops/b-x034-640.avif';
 import bX0341280Avif from '../../assets/backdrops/b-x034-1280.avif';
 import bX0341920Avif from '../../assets/backdrops/b-x034-1920.avif';
@@ -101,6 +185,15 @@ import bX0341920Webp from '../../assets/backdrops/b-x034-1920.webp';
 import bX034640Jpg from '../../assets/backdrops/b-x034-640.jpg';
 import bX0341280Jpg from '../../assets/backdrops/b-x034-1280.jpg';
 import bX0341920Jpg from '../../assets/backdrops/b-x034-1920.jpg';
+import bX035640Avif from '../../assets/backdrops/b-x035-640.avif';
+import bX0351280Avif from '../../assets/backdrops/b-x035-1280.avif';
+import bX0351920Avif from '../../assets/backdrops/b-x035-1920.avif';
+import bX035640Webp from '../../assets/backdrops/b-x035-640.webp';
+import bX0351280Webp from '../../assets/backdrops/b-x035-1280.webp';
+import bX0351920Webp from '../../assets/backdrops/b-x035-1920.webp';
+import bX035640Jpg from '../../assets/backdrops/b-x035-640.jpg';
+import bX0351280Jpg from '../../assets/backdrops/b-x035-1280.jpg';
+import bX0351920Jpg from '../../assets/backdrops/b-x035-1920.jpg';
 import bX040640Avif from '../../assets/backdrops/b-x040-640.avif';
 import bX0401280Avif from '../../assets/backdrops/b-x040-1280.avif';
 import bX0401920Avif from '../../assets/backdrops/b-x040-1920.avif';
@@ -119,27 +212,96 @@ import bX0421920Webp from '../../assets/backdrops/b-x042-1920.webp';
 import bX042640Jpg from '../../assets/backdrops/b-x042-640.jpg';
 import bX0421280Jpg from '../../assets/backdrops/b-x042-1280.jpg';
 import bX0421920Jpg from '../../assets/backdrops/b-x042-1920.jpg';
-import bX024640Avif from '../../assets/backdrops/b-x024-640.avif';
-import bX0241200Avif from '../../assets/backdrops/b-x024-1200.avif';
-import bX024640Webp from '../../assets/backdrops/b-x024-640.webp';
-import bX0241200Webp from '../../assets/backdrops/b-x024-1200.webp';
-import bX024640Jpg from '../../assets/backdrops/b-x024-640.jpg';
-import bX0241200Jpg from '../../assets/backdrops/b-x024-1200.jpg';
-import bX029640Avif from '../../assets/backdrops/b-x029-640.avif';
-import bX0291200Avif from '../../assets/backdrops/b-x029-1200.avif';
-import bX029640Webp from '../../assets/backdrops/b-x029-640.webp';
-import bX0291200Webp from '../../assets/backdrops/b-x029-1200.webp';
-import bX029640Jpg from '../../assets/backdrops/b-x029-640.jpg';
-import bX0291200Jpg from '../../assets/backdrops/b-x029-1200.jpg';
-import bX033640Avif from '../../assets/backdrops/b-x033-640.avif';
-import bX0331280Avif from '../../assets/backdrops/b-x033-1280.avif';
-import bX0331920Avif from '../../assets/backdrops/b-x033-1920.avif';
-import bX033640Webp from '../../assets/backdrops/b-x033-640.webp';
-import bX0331280Webp from '../../assets/backdrops/b-x033-1280.webp';
-import bX0331920Webp from '../../assets/backdrops/b-x033-1920.webp';
-import bX033640Jpg from '../../assets/backdrops/b-x033-640.jpg';
-import bX0331280Jpg from '../../assets/backdrops/b-x033-1280.jpg';
-import bX0331920Jpg from '../../assets/backdrops/b-x033-1920.jpg';
+import tLavender400Avif from '../../assets/backdrops/t-lavender-400.avif';
+import tLavender800Avif from '../../assets/backdrops/t-lavender-800.avif';
+import tLavender400Webp from '../../assets/backdrops/t-lavender-400.webp';
+import tLavender800Webp from '../../assets/backdrops/t-lavender-800.webp';
+import tLavender400Jpg from '../../assets/backdrops/t-lavender-400.jpg';
+import tLavender800Jpg from '../../assets/backdrops/t-lavender-800.jpg';
+import tP15400Avif from '../../assets/backdrops/t-p1-5-400.avif';
+import tP15800Avif from '../../assets/backdrops/t-p1-5-800.avif';
+import tP15400Webp from '../../assets/backdrops/t-p1-5-400.webp';
+import tP15800Webp from '../../assets/backdrops/t-p1-5-800.webp';
+import tP15400Jpg from '../../assets/backdrops/t-p1-5-400.jpg';
+import tP15800Jpg from '../../assets/backdrops/t-p1-5-800.jpg';
+import tP102400Avif from '../../assets/backdrops/t-p10-2-400.avif';
+import tP102736Avif from '../../assets/backdrops/t-p10-2-736.avif';
+import tP102400Webp from '../../assets/backdrops/t-p10-2-400.webp';
+import tP102736Webp from '../../assets/backdrops/t-p10-2-736.webp';
+import tP102400Jpg from '../../assets/backdrops/t-p10-2-400.jpg';
+import tP102736Jpg from '../../assets/backdrops/t-p10-2-736.jpg';
+import tP112400Avif from '../../assets/backdrops/t-p11-2-400.avif';
+import tP112800Avif from '../../assets/backdrops/t-p11-2-800.avif';
+import tP112400Webp from '../../assets/backdrops/t-p11-2-400.webp';
+import tP112800Webp from '../../assets/backdrops/t-p11-2-800.webp';
+import tP112400Jpg from '../../assets/backdrops/t-p11-2-400.jpg';
+import tP112800Jpg from '../../assets/backdrops/t-p11-2-800.jpg';
+import tP121400Avif from '../../assets/backdrops/t-p12-1-400.avif';
+import tP121800Avif from '../../assets/backdrops/t-p12-1-800.avif';
+import tP121400Webp from '../../assets/backdrops/t-p12-1-400.webp';
+import tP121800Webp from '../../assets/backdrops/t-p12-1-800.webp';
+import tP121400Jpg from '../../assets/backdrops/t-p12-1-400.jpg';
+import tP121800Jpg from '../../assets/backdrops/t-p12-1-800.jpg';
+import tP41400Avif from '../../assets/backdrops/t-p4-1-400.avif';
+import tP41736Avif from '../../assets/backdrops/t-p4-1-736.avif';
+import tP41400Webp from '../../assets/backdrops/t-p4-1-400.webp';
+import tP41736Webp from '../../assets/backdrops/t-p4-1-736.webp';
+import tP41400Jpg from '../../assets/backdrops/t-p4-1-400.jpg';
+import tP41736Jpg from '../../assets/backdrops/t-p4-1-736.jpg';
+import tP51400Avif from '../../assets/backdrops/t-p5-1-400.avif';
+import tP51800Avif from '../../assets/backdrops/t-p5-1-800.avif';
+import tP51400Webp from '../../assets/backdrops/t-p5-1-400.webp';
+import tP51800Webp from '../../assets/backdrops/t-p5-1-800.webp';
+import tP51400Jpg from '../../assets/backdrops/t-p5-1-400.jpg';
+import tP51800Jpg from '../../assets/backdrops/t-p5-1-800.jpg';
+import tP52400Avif from '../../assets/backdrops/t-p5-2-400.avif';
+import tP52800Avif from '../../assets/backdrops/t-p5-2-800.avif';
+import tP52400Webp from '../../assets/backdrops/t-p5-2-400.webp';
+import tP52800Webp from '../../assets/backdrops/t-p5-2-800.webp';
+import tP52400Jpg from '../../assets/backdrops/t-p5-2-400.jpg';
+import tP52800Jpg from '../../assets/backdrops/t-p5-2-800.jpg';
+import tP61400Avif from '../../assets/backdrops/t-p6-1-400.avif';
+import tP61800Avif from '../../assets/backdrops/t-p6-1-800.avif';
+import tP61400Webp from '../../assets/backdrops/t-p6-1-400.webp';
+import tP61800Webp from '../../assets/backdrops/t-p6-1-800.webp';
+import tP61400Jpg from '../../assets/backdrops/t-p6-1-400.jpg';
+import tP61800Jpg from '../../assets/backdrops/t-p6-1-800.jpg';
+import tP62400Avif from '../../assets/backdrops/t-p6-2-400.avif';
+import tP62800Avif from '../../assets/backdrops/t-p6-2-800.avif';
+import tP62400Webp from '../../assets/backdrops/t-p6-2-400.webp';
+import tP62800Webp from '../../assets/backdrops/t-p6-2-800.webp';
+import tP62400Jpg from '../../assets/backdrops/t-p6-2-400.jpg';
+import tP62800Jpg from '../../assets/backdrops/t-p6-2-800.jpg';
+import tP63400Avif from '../../assets/backdrops/t-p6-3-400.avif';
+import tP63800Avif from '../../assets/backdrops/t-p6-3-800.avif';
+import tP63400Webp from '../../assets/backdrops/t-p6-3-400.webp';
+import tP63800Webp from '../../assets/backdrops/t-p6-3-800.webp';
+import tP63400Jpg from '../../assets/backdrops/t-p6-3-400.jpg';
+import tP63800Jpg from '../../assets/backdrops/t-p6-3-800.jpg';
+import tP73400Avif from '../../assets/backdrops/t-p7-3-400.avif';
+import tP73800Avif from '../../assets/backdrops/t-p7-3-800.avif';
+import tP73400Webp from '../../assets/backdrops/t-p7-3-400.webp';
+import tP73800Webp from '../../assets/backdrops/t-p7-3-800.webp';
+import tP73400Jpg from '../../assets/backdrops/t-p7-3-400.jpg';
+import tP73800Jpg from '../../assets/backdrops/t-p7-3-800.jpg';
+import tP83400Avif from '../../assets/backdrops/t-p8-3-400.avif';
+import tP83800Avif from '../../assets/backdrops/t-p8-3-800.avif';
+import tP83400Webp from '../../assets/backdrops/t-p8-3-400.webp';
+import tP83800Webp from '../../assets/backdrops/t-p8-3-800.webp';
+import tP83400Jpg from '../../assets/backdrops/t-p8-3-400.jpg';
+import tP83800Jpg from '../../assets/backdrops/t-p8-3-800.jpg';
+import tX022400Avif from '../../assets/backdrops/t-x022-400.avif';
+import tX022800Avif from '../../assets/backdrops/t-x022-800.avif';
+import tX022400Webp from '../../assets/backdrops/t-x022-400.webp';
+import tX022800Webp from '../../assets/backdrops/t-x022-800.webp';
+import tX022400Jpg from '../../assets/backdrops/t-x022-400.jpg';
+import tX022800Jpg from '../../assets/backdrops/t-x022-800.jpg';
+import tX038400Avif from '../../assets/backdrops/t-x038-400.avif';
+import tX038800Avif from '../../assets/backdrops/t-x038-800.avif';
+import tX038400Webp from '../../assets/backdrops/t-x038-400.webp';
+import tX038800Webp from '../../assets/backdrops/t-x038-800.webp';
+import tX038400Jpg from '../../assets/backdrops/t-x038-400.jpg';
+import tX038800Jpg from '../../assets/backdrops/t-x038-800.jpg';
 import type { Backdrop } from './backdrops';
 
 export const BACKDROPS = {
@@ -150,6 +312,22 @@ export const BACKDROPS = {
     src: bP111472Jpg,
     width: 1472,
     height: 1962
+  },
+  bP13: {
+    avif: [`${bP13640Avif} 640w`, `${bP131280Avif} 1280w`, `${bP131472Avif} 1472w`].join(', '),
+    webp: [`${bP13640Webp} 640w`, `${bP131280Webp} 1280w`, `${bP131472Webp} 1472w`].join(', '),
+    jpg: [`${bP13640Jpg} 640w`, `${bP131280Jpg} 1280w`, `${bP131472Jpg} 1472w`].join(', '),
+    src: bP131472Jpg,
+    width: 1472,
+    height: 1962
+  },
+  bP101x: {
+    avif: [`${bP101x640Avif} 640w`, `${bP101x1280Avif} 1280w`, `${bP101x1472Avif} 1472w`].join(', '),
+    webp: [`${bP101x640Webp} 640w`, `${bP101x1280Webp} 1280w`, `${bP101x1472Webp} 1472w`].join(', '),
+    jpg: [`${bP101x640Jpg} 640w`, `${bP101x1280Jpg} 1280w`, `${bP101x1472Jpg} 1472w`].join(', '),
+    src: bP101x1472Jpg,
+    width: 1472,
+    height: 1472
   },
   bP104: {
     avif: [`${bP104545Avif} 545w`].join(', '),
@@ -175,6 +353,14 @@ export const BACKDROPS = {
     width: 1472,
     height: 1418
   },
+  bP141x: {
+    avif: [`${bP141x640Avif} 640w`, `${bP141x1280Avif} 1280w`, `${bP141x1472Avif} 1472w`].join(', '),
+    webp: [`${bP141x640Webp} 640w`, `${bP141x1280Webp} 1280w`, `${bP141x1472Webp} 1472w`].join(', '),
+    jpg: [`${bP141x640Jpg} 640w`, `${bP141x1280Jpg} 1280w`, `${bP141x1472Jpg} 1472w`].join(', '),
+    src: bP141x1472Jpg,
+    width: 1472,
+    height: 1418
+  },
   bP142: {
     avif: [`${bP142640Avif} 640w`, `${bP1421280Avif} 1280w`, `${bP1421472Avif} 1472w`].join(', '),
     webp: [`${bP142640Webp} 640w`, `${bP1421280Webp} 1280w`, `${bP1421472Webp} 1472w`].join(', '),
@@ -182,6 +368,14 @@ export const BACKDROPS = {
     src: bP1421472Jpg,
     width: 1472,
     height: 2616
+  },
+  bP143: {
+    avif: [`${bP143640Avif} 640w`, `${bP1431280Avif} 1280w`, `${bP1431472Avif} 1472w`].join(', '),
+    webp: [`${bP143640Webp} 640w`, `${bP1431280Webp} 1280w`, `${bP1431472Webp} 1472w`].join(', '),
+    jpg: [`${bP143640Jpg} 640w`, `${bP1431280Jpg} 1280w`, `${bP1431472Jpg} 1472w`].join(', '),
+    src: bP1431472Jpg,
+    width: 1472,
+    height: 1962
   },
   bP82: {
     avif: [`${bP82640Avif} 640w`, `${bP821280Avif} 1280w`, `${bP821472Avif} 1472w`].join(', '),
@@ -199,6 +393,14 @@ export const BACKDROPS = {
     width: 1472,
     height: 1962
   },
+  bP91x: {
+    avif: [`${bP91x640Avif} 640w`, `${bP91x738Avif} 738w`].join(', '),
+    webp: [`${bP91x640Webp} 640w`, `${bP91x738Webp} 738w`].join(', '),
+    jpg: [`${bP91x640Jpg} 640w`, `${bP91x738Jpg} 738w`].join(', '),
+    src: bP91x738Jpg,
+    width: 738,
+    height: 924
+  },
   bP93: {
     avif: [`${bP93640Avif} 640w`, `${bP931280Avif} 1280w`, `${bP931472Avif} 1472w`].join(', '),
     webp: [`${bP93640Webp} 640w`, `${bP931280Webp} 1280w`, `${bP931472Webp} 1472w`].join(', '),
@@ -206,6 +408,14 @@ export const BACKDROPS = {
     src: bP931472Jpg,
     width: 1472,
     height: 2208
+  },
+  bP94: {
+    avif: [`${bP94640Avif} 640w`, `${bP941140Avif} 1140w`].join(', '),
+    webp: [`${bP94640Webp} 640w`, `${bP941140Webp} 1140w`].join(', '),
+    jpg: [`${bP94640Jpg} 640w`, `${bP941140Jpg} 1140w`].join(', '),
+    src: bP941140Jpg,
+    width: 1140,
+    height: 1894
   },
   bP95: {
     avif: [`${bP95640Avif} 640w`, `${bP951280Avif} 1280w`, `${bP951472Avif} 1472w`].join(', '),
@@ -230,6 +440,22 @@ export const BACKDROPS = {
     src: bRosewood854Jpg,
     width: 854,
     height: 1280
+  },
+  bWoodbowl: {
+    avif: [`${bWoodbowl640Avif} 640w`, `${bWoodbowl1200Avif} 1200w`].join(', '),
+    webp: [`${bWoodbowl640Webp} 640w`, `${bWoodbowl1200Webp} 1200w`].join(', '),
+    jpg: [`${bWoodbowl640Jpg} 640w`, `${bWoodbowl1200Jpg} 1200w`].join(', '),
+    src: bWoodbowl1200Jpg,
+    width: 1200,
+    height: 800
+  },
+  bX023: {
+    avif: [`${bX023640Avif} 640w`, `${bX0231280Avif} 1280w`, `${bX0231920Avif} 1920w`].join(', '),
+    webp: [`${bX023640Webp} 640w`, `${bX0231280Webp} 1280w`, `${bX0231920Webp} 1920w`].join(', '),
+    jpg: [`${bX023640Jpg} 640w`, `${bX0231280Jpg} 1280w`, `${bX0231920Jpg} 1920w`].join(', '),
+    src: bX0231920Jpg,
+    width: 1920,
+    height: 3413
   },
   bX024: {
     avif: [`${bX024640Avif} 640w`, `${bX0241200Avif} 1200w`].join(', '),
@@ -271,6 +497,14 @@ export const BACKDROPS = {
     width: 1920,
     height: 1920
   },
+  bX035: {
+    avif: [`${bX035640Avif} 640w`, `${bX0351280Avif} 1280w`, `${bX0351920Avif} 1920w`].join(', '),
+    webp: [`${bX035640Webp} 640w`, `${bX0351280Webp} 1280w`, `${bX0351920Webp} 1920w`].join(', '),
+    jpg: [`${bX035640Jpg} 640w`, `${bX0351280Jpg} 1280w`, `${bX0351920Jpg} 1920w`].join(', '),
+    src: bX0351920Jpg,
+    width: 1920,
+    height: 1926
+  },
   bX040: {
     avif: [`${bX040640Avif} 640w`, `${bX0401280Avif} 1280w`, `${bX0401920Avif} 1920w`].join(', '),
     webp: [`${bX040640Webp} 640w`, `${bX0401280Webp} 1280w`, `${bX0401920Webp} 1920w`].join(', '),
@@ -287,5 +521,124 @@ export const BACKDROPS = {
     width: 1920,
     height: 1726
   },
-
+  tLavender: {
+    avif: [`${tLavender400Avif} 400w`, `${tLavender800Avif} 800w`].join(', '),
+    webp: [`${tLavender400Webp} 400w`, `${tLavender800Webp} 800w`].join(', '),
+    jpg: [`${tLavender400Jpg} 400w`, `${tLavender800Jpg} 800w`].join(', '),
+    src: tLavender800Jpg,
+    width: 800,
+    height: 600
+  },
+  tP15: {
+    avif: [`${tP15400Avif} 400w`, `${tP15800Avif} 800w`].join(', '),
+    webp: [`${tP15400Webp} 400w`, `${tP15800Webp} 800w`].join(', '),
+    jpg: [`${tP15400Jpg} 400w`, `${tP15800Jpg} 800w`].join(', '),
+    src: tP15800Jpg,
+    width: 800,
+    height: 1422
+  },
+  tP102: {
+    avif: [`${tP102400Avif} 400w`, `${tP102736Avif} 736w`].join(', '),
+    webp: [`${tP102400Webp} 400w`, `${tP102736Webp} 736w`].join(', '),
+    jpg: [`${tP102400Jpg} 400w`, `${tP102736Jpg} 736w`].join(', '),
+    src: tP102736Jpg,
+    width: 736,
+    height: 736
+  },
+  tP112: {
+    avif: [`${tP112400Avif} 400w`, `${tP112800Avif} 800w`].join(', '),
+    webp: [`${tP112400Webp} 400w`, `${tP112800Webp} 800w`].join(', '),
+    jpg: [`${tP112400Jpg} 400w`, `${tP112800Jpg} 800w`].join(', '),
+    src: tP112800Jpg,
+    width: 800,
+    height: 1063
+  },
+  tP121: {
+    avif: [`${tP121400Avif} 400w`, `${tP121800Avif} 800w`].join(', '),
+    webp: [`${tP121400Webp} 400w`, `${tP121800Webp} 800w`].join(', '),
+    jpg: [`${tP121400Jpg} 400w`, `${tP121800Jpg} 800w`].join(', '),
+    src: tP121800Jpg,
+    width: 800,
+    height: 1033
+  },
+  tP41: {
+    avif: [`${tP41400Avif} 400w`, `${tP41736Avif} 736w`].join(', '),
+    webp: [`${tP41400Webp} 400w`, `${tP41736Webp} 736w`].join(', '),
+    jpg: [`${tP41400Jpg} 400w`, `${tP41736Jpg} 736w`].join(', '),
+    src: tP41736Jpg,
+    width: 736,
+    height: 981
+  },
+  tP51: {
+    avif: [`${tP51400Avif} 400w`, `${tP51800Avif} 800w`].join(', '),
+    webp: [`${tP51400Webp} 400w`, `${tP51800Webp} 800w`].join(', '),
+    jpg: [`${tP51400Jpg} 400w`, `${tP51800Jpg} 800w`].join(', '),
+    src: tP51800Jpg,
+    width: 800,
+    height: 1066
+  },
+  tP52: {
+    avif: [`${tP52400Avif} 400w`, `${tP52800Avif} 800w`].join(', '),
+    webp: [`${tP52400Webp} 400w`, `${tP52800Webp} 800w`].join(', '),
+    jpg: [`${tP52400Jpg} 400w`, `${tP52800Jpg} 800w`].join(', '),
+    src: tP52800Jpg,
+    width: 800,
+    height: 1066
+  },
+  tP61: {
+    avif: [`${tP61400Avif} 400w`, `${tP61800Avif} 800w`].join(', '),
+    webp: [`${tP61400Webp} 400w`, `${tP61800Webp} 800w`].join(', '),
+    jpg: [`${tP61400Jpg} 400w`, `${tP61800Jpg} 800w`].join(', '),
+    src: tP61800Jpg,
+    width: 800,
+    height: 1066
+  },
+  tP62: {
+    avif: [`${tP62400Avif} 400w`, `${tP62800Avif} 800w`].join(', '),
+    webp: [`${tP62400Webp} 400w`, `${tP62800Webp} 800w`].join(', '),
+    jpg: [`${tP62400Jpg} 400w`, `${tP62800Jpg} 800w`].join(', '),
+    src: tP62800Jpg,
+    width: 800,
+    height: 1466
+  },
+  tP63: {
+    avif: [`${tP63400Avif} 400w`, `${tP63800Avif} 800w`].join(', '),
+    webp: [`${tP63400Webp} 400w`, `${tP63800Webp} 800w`].join(', '),
+    jpg: [`${tP63400Jpg} 400w`, `${tP63800Jpg} 800w`].join(', '),
+    src: tP63800Jpg,
+    width: 800,
+    height: 1426
+  },
+  tP73: {
+    avif: [`${tP73400Avif} 400w`, `${tP73800Avif} 800w`].join(', '),
+    webp: [`${tP73400Webp} 400w`, `${tP73800Webp} 800w`].join(', '),
+    jpg: [`${tP73400Jpg} 400w`, `${tP73800Jpg} 800w`].join(', '),
+    src: tP73800Jpg,
+    width: 800,
+    height: 800
+  },
+  tP83: {
+    avif: [`${tP83400Avif} 400w`, `${tP83800Avif} 800w`].join(', '),
+    webp: [`${tP83400Webp} 400w`, `${tP83800Webp} 800w`].join(', '),
+    jpg: [`${tP83400Jpg} 400w`, `${tP83800Jpg} 800w`].join(', '),
+    src: tP83800Jpg,
+    width: 800,
+    height: 989
+  },
+  tX022: {
+    avif: [`${tX022400Avif} 400w`, `${tX022800Avif} 800w`].join(', '),
+    webp: [`${tX022400Webp} 400w`, `${tX022800Webp} 800w`].join(', '),
+    jpg: [`${tX022400Jpg} 400w`, `${tX022800Jpg} 800w`].join(', '),
+    src: tX022800Jpg,
+    width: 800,
+    height: 1000
+  },
+  tX038: {
+    avif: [`${tX038400Avif} 400w`, `${tX038800Avif} 800w`].join(', '),
+    webp: [`${tX038400Webp} 400w`, `${tX038800Webp} 800w`].join(', '),
+    jpg: [`${tX038400Jpg} 400w`, `${tX038800Jpg} 800w`].join(', '),
+    src: tX038800Jpg,
+    width: 800,
+    height: 800
+  }
 } satisfies Record<string, Backdrop>;

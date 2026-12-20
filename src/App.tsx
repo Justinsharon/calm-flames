@@ -15,6 +15,7 @@ import { StorefrontLayout } from './storefront/StorefrontLayout';
 // Pages are split per route so a product page loads only what it needs.
 const HomePage = lazy(() => import('./storefront/pages/HomePage').then((m) => ({ default: m.HomePage })));
 const CollectionPage = lazy(() => import('./storefront/pages/CollectionPage').then((m) => ({ default: m.CollectionPage })));
+const ShopPage = lazy(() => import('./storefront/pages/ShopPage').then((m) => ({ default: m.ShopPage })));
 const ProductPage = lazy(() => import('./storefront/pages/ProductPage').then((m) => ({ default: m.ProductPage })));
 const ScentPage = lazy(() => import('./storefront/pages/ScentPage').then((m) => ({ default: m.ScentPage })));
 const GiftingPage = lazy(() => import('./storefront/pages/GiftingPage').then((m) => ({ default: m.GiftingPage })));
@@ -52,7 +53,7 @@ export function StorefrontRoutes() {
         <Route path="build-a-box" element={<BuildBoxPage />} />
         <Route path="checkout" element={<CheckoutPage />} />
         <Route path="order/:id/confirmed" element={<ConfirmedPage />} />
-        <Route path="shop" element={<CollectionPage all />} />
+        <Route path="shop" element={<ShopPage />} />
         <Route path="info" element={<InfoAllPage />} />
         <Route path="sign-in" element={<SignInPage />} />
         <Route path="account" element={<AccountPage />} />

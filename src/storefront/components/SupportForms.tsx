@@ -17,17 +17,33 @@ const STATUS: Record<string, string> = {
   RECONCILIATION_REQUIRED: 'Being checked by our team'
 };
 
+type TrackResult = { status: string; paymentMethod?: string; trackingUrl: string | null; orderNumber: string; courier?: string | null; trackingEvents?: { at: string; status: string; location: string }[] };
+
+const STEPS = ['Order placed', 'Hand-packed', 'Shipped', 'Out for delivery', 'Delivered'];
+/** How far along the timeline an order is; -1 when it is off it (cancelled, returning, unpaid). */
+export function trackingStep(r: Pick<TrackResult, 'status' | 'trackingEvents'>): number {
+  if (r.status === 'DELIVERED') return 4;
+  if (r.status === 'SHIPPED') return (r.trackingEvents || []).some((e) => /out for delivery/i.test(e.status)) ? 3 : 2;
+  if (r.status === 'PROCESSING') return 1;
+  return ['CONFIRMED', 'RESERVED', 'PAYMENT_PENDING'].includes(r.status) ? 0 : -1;
+}
+/** The courier's most recent update, e.g. "In transit, Mumbai, 22 Nov". */
+const latest = (r: TrackResult) => {
+  const e = r.trackingEvents?.[r.trackingEvents.length - 1];
+  return e ? [e.status, e.location, e.at].filter(Boolean).join(', ') : '';
+};
+
 /** Order number + checkout phone; the server checks both and returns status + tracking link only. */
 export const TrackOrder: React.FC = () => {
   const [num, setNum] = useState('');
   const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
-  const [res, setRes] = useState<{ status: string; paymentMethod?: string; trackingUrl: string | null; orderNumber: string; courier?: string | null; trackingEvents?: { at: string; status: string; location: string }[] } | null>(null);
+  const [res, setRes] = useState<TrackResult | null>(null);
   const [err, setErr] = useState<string | null>(null);
   return (
-    <div className="hud" style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(28px, 5vw, 56px)', padding: 'clamp(24px, 5vw, 52px)', background: 'rgba(92,22,34,.3)' }}>
+    <div className="b-hud b-split b-track">
       <form
-        style={{ flex: '1 1 320px', display: 'flex', flexDirection: 'column', gap: 16 }}
+        style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
         onSubmit={async (e) => {
           e.preventDefault();
           setErr(null);
@@ -47,50 +63,52 @@ export const TrackOrder: React.FC = () => {
           }
         }}
       >
-        <p className="micro" style={{ margin: 0 }}>Order status</p>
-        <h2 className="h2x" style={{ fontSize: 'clamp(2.2rem, 5vw, 54px)' }}>
-          Track your <span className="script" style={{ fontSize: '1.15em' }}>order</span>
+        <p className="b-micro">Order status</p>
+        <h2 className="b-h2" id="h-tr" style={{ fontSize: 'clamp(2.2rem, 4vw, 54px)' }}>
+          Track your <span className="b-script">order</span>
         </h2>
-        <label className="lab">Order number<input className="in" value={num} onChange={(e) => setNum(e.target.value)} autoComplete="off" placeholder="TCF-" /></label>
-        <label className="lab">Phone used at checkout<input className="in" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="+91" /></label>
+        <label className="b-lab">Order number<input className="b-in" value={num} onChange={(e) => setNum(e.target.value)} autoComplete="off" placeholder="TCF-" /></label>
+        <label className="b-lab">Phone number<input className="b-in" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="+91" /></label>
         <div><Button type="submit" disabled={busy}>{busy ? 'Looking…' : 'Track order'}</Button></div>
       </form>
-      <div aria-live="polite" style={{ flex: '1 1 320px', minWidth: 0, minHeight: 220, border: '1px dashed rgba(244,237,231,.22)', borderRadius: 20, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 24, gap: 10 }}>
-        {err ? (
-          <p role="alert" style={{ margin: 0, color: '#F3B7AE' }}>{err}</p>
-        ) : res ? (
+      <div aria-live="polite" style={{ minWidth: 0, display: 'grid' }}>
+        {res ? (
           <>
-            <p className="serif" style={{ margin: 0, fontSize: 28 }}>
-              {res.orderNumber} · <span style={{ color: 'var(--color-rose)' }}>{res.paymentMethod === 'cod' && res.status === 'CONFIRMED' ? 'Confirmed · Pay on delivery' : STATUS[res.status] || res.status}</span>
+            <p className="b-serif b-num" style={{ margin: '0 0 22px', fontSize: 28 }}>
+              {res.orderNumber} · <span className="b-rose">{res.paymentMethod === 'cod' && res.status === 'CONFIRMED' ? 'Confirmed · Pay on delivery' : STATUS[res.status] || res.status}</span>
             </p>
-            {!!res.trackingEvents?.length && (
-              <ol aria-label="Parcel updates" style={{ listStyle: 'none', margin: 0, padding: 0, textAlign: 'left', fontSize: 13, display: 'flex', flexDirection: 'column', gap: 6, maxWidth: '100%' }}>
-                {res.trackingEvents.slice(-5).reverse().map((e, i) => (
-                  <li key={i}>
-                    <span style={{ fontWeight: i === 0 ? 700 : 400 }}>{e.status}</span>
-                    <span className="muted">{[e.location, e.at].filter(Boolean).length ? ` · ${[e.location, e.at].filter(Boolean).join(' · ')}` : ''}</span>
+            {trackingStep(res) >= 0 && (
+              <ol className="b-line">
+                {STEPS.map((s, i) => (
+                  <li key={s} className={i <= trackingStep(res) ? 'on' : undefined}>
+                    <strong>{s}</strong>
+                    {s === 'Shipped' && i <= trackingStep(res) && <span className="b-muted">{[res.courier || 'Shiprocket', latest(res)].filter(Boolean).join(' · ')}</span>}
                   </li>
                 ))}
               </ol>
             )}
             {res.trackingUrl ? (
-              <a href={res.trackingUrl} target="_blank" rel="noopener noreferrer" className="btn btn-out">Track parcel</a>
+              <a href={res.trackingUrl} target="_blank" rel="noopener noreferrer" className="b-btn out">Track parcel</a>
             ) : (
-              <span className="muted" style={{ fontSize: 14 }}>We'll add the courier tracking link when it ships.</span>
+              trackingStep(res) >= 0 && <span className="b-muted" style={{ fontSize: 14 }}>We'll add the courier tracking link when it ships.</span>
             )}
           </>
         ) : (
-          <span className="muted">Enter your order number and phone,<br />then press Track order.</span>
+          <div className="b-empty">{err ? <p role="alert" className="b-err">{err}</p> : <span>Enter your order number and phone,<br />then press Track order.</span>}</div>
         )}
       </div>
     </div>
   );
 };
 
+/** The board's topics; "Damaged item" is sent as a damaged-item request, the rest as call-backs. */
+const TOPICS = ['Order & delivery', 'Damaged item', 'Returns & refunds', 'Corporate gifting', 'Something else'];
+
 /** Call-back / damaged-item request with an optional photo. */
 export const SupportForm: React.FC = () => {
-  const [type, setType] = useState<'callback' | 'damaged'>('callback');
-  const [f, setF] = useState({ name: '', phone: '', email: '', orderNumber: '', preferredTime: '', message: '' });
+  const [topic, setTopic] = useState(TOPICS[0]);
+  const type = topic === 'Damaged item' ? 'damaged' : 'callback';
+  const [f, setF] = useState({ name: '', phone: '', orderNumber: '', message: '' });
   const [photo, setPhoto] = useState<File | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [state, setState] = useState<'idle' | 'busy' | 'sent'>('idle');
@@ -101,7 +119,7 @@ export const SupportForm: React.FC = () => {
     return (
       <div className="hud" role="status" style={{ padding: 'clamp(28px, 5vw, 44px)', maxWidth: 940, textAlign: 'center' }}>
         <p className="script" style={{ fontSize: 'clamp(44px, 9vw, 60px)', margin: 0, lineHeight: 1 }}>Thank you</p>
-        <p style={{ color: 'var(--color-muted)' }}>We've got your request and will call you back soon.</p>
+        <p style={{ color: 'var(--color-muted)' }}>We will call you back within one working day.</p>
         {photoNote && <p style={{ color: '#F3B7AE' }}>{photoNote}</p>}
       </div>
     );
@@ -119,7 +137,7 @@ export const SupportForm: React.FC = () => {
         if (!f.message.trim()) return setErr('Tell us how we can help.');
         setState('busy');
         try {
-          const d = await sendSupportRequest({ type, ...f, orderNumber: f.orderNumber.trim().toUpperCase() || undefined, email: f.email.trim() || undefined, withPhoto: Boolean(photo) });
+          const d = await sendSupportRequest({ type, ...f, message: `[${topic}] ${f.message.trim()}`, orderNumber: f.orderNumber.trim().toUpperCase() || undefined, withPhoto: Boolean(photo) });
           if (photo && d.uploadTicket) {
             try {
               await uploadSupportPhoto(d.id, d.uploadTicket, photo);
@@ -134,25 +152,24 @@ export const SupportForm: React.FC = () => {
         }
       }}
     >
-      <h3 className="serif" style={{ margin: '0 0 22px', fontWeight: 400, fontSize: 'clamp(28px, 5vw, 36px)' }}>
-        Request a <span className="script" style={{ color: 'var(--color-rose)' }}>call back</span>
+      <h3 className="serif" style={{ margin: '0 0 22px', fontWeight: 400, fontSize: 'clamp(28px, 5vw, 36px)', lineHeight: 1.1 }}>
+        Request a <span className="b-script">call back</span>
       </h3>
-      <div role="radiogroup" aria-label="What do you need?" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>
-        {([['callback', 'Call me back'], ['damaged', 'Damaged item']] as const).map(([v, l]) => (
-          <button key={v} type="button" role="radio" aria-checked={type === v} className={`chip${type === v ? ' on' : ''}`} onClick={() => setType(v)}>{l}</button>
-        ))}
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
-        <label className="lab">Name<input className="in" value={f.name} onChange={set('name')} autoComplete="name" maxLength={80} /></label>
-        <label className="lab">Phone<input className="in" type="tel" inputMode="tel" value={f.phone} onChange={set('phone')} autoComplete="tel" placeholder="+91" /></label>
-        <label className="lab">Email (optional)<input className="in" type="email" value={f.email} onChange={set('email')} autoComplete="email" /></label>
-        <label className="lab">Order number{type === 'damaged' ? '' : ' (optional)'}<input className="in" value={f.orderNumber} onChange={set('orderNumber')} placeholder="TCF-" /></label>
-        {type === 'callback' && <label className="lab">Best time to call (optional)<input className="in" value={f.preferredTime} onChange={set('preferredTime')} maxLength={60} placeholder="e.g. weekdays after 6 pm" /></label>}
-        <label className="lab" style={{ gridColumn: '1 / -1' }}>How can we help?<textarea className="in" rows={4} value={f.message} onChange={set('message')} maxLength={1000} /></label>
-        <label className="lab" style={{ gridColumn: '1 / -1' }}>
-          Photo (optional · JPG, PNG or WebP up to 5 MB)
+      <div className="b-form2">
+        <label className="b-lab">Name<input className="b-in" value={f.name} onChange={set('name')} autoComplete="name" placeholder="Your name" maxLength={80} /></label>
+        <label className="b-lab">Phone<input className="b-in" type="tel" inputMode="tel" value={f.phone} onChange={set('phone')} autoComplete="tel" placeholder="+91" /></label>
+        <label className="b-lab">Order number{type === 'damaged' ? '' : ' (optional)'}<input className="b-in" value={f.orderNumber} onChange={set('orderNumber')} placeholder="TCF-" /></label>
+        <label className="b-lab">
+          Topic
+          <select className="b-in" value={topic} onChange={(e) => setTopic(e.target.value)}>
+            {TOPICS.map((t) => <option key={t}>{t}</option>)}
+          </select>
+        </label>
+        <label className="b-lab" style={{ gridColumn: '1 / -1' }}>How can we help?<textarea className="b-in" rows={4} value={f.message} onChange={set('message')} maxLength={960} placeholder="Tell us a little more" /></label>
+        <label className="b-lab" style={{ gridColumn: '1 / -1' }}>
+          Photo (for damaged items)
           <input
-            className="in"
+            className="b-in"
             type="file"
             accept="image/jpeg,image/png,image/webp"
             style={{ paddingTop: 12 }}

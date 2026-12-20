@@ -221,7 +221,7 @@ export function createStorefrontHandler(opts: {
 
 const PAGE_MODULES: Partial<Record<RouteName, string>> = {
   home: 'src/storefront/pages/HomePage.tsx',
-  shop: 'src/storefront/pages/CollectionPage.tsx',
+  shop: 'src/storefront/pages/ShopPage.tsx',
   collection: 'src/storefront/pages/CollectionPage.tsx',
   product: 'src/storefront/pages/ProductPage.tsx',
   scent: 'src/storefront/pages/ScentPage.tsx',

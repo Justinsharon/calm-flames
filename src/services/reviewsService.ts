@@ -16,6 +16,8 @@ export interface ProductReview {
   city?: string;
   source?: 'owner-import';
   title?: string;
+  /** What the review is about, e.g. "Gift candle set" (owner-imported reviews). */
+  label?: string;
   body: string;
   status: ReviewStatus;
   createdAt: string;
@@ -30,6 +32,7 @@ const fromDoc = (id: string, d: any): ProductReview => ({
   city: typeof d.city === 'string' ? d.city : undefined,
   source: d.source === 'owner-import' ? 'owner-import' : undefined,
   title: d.title,
+  label: typeof d.label === 'string' && d.label.trim() ? d.label.trim() : undefined,
   body: d.body,
   status: d.status,
   createdAt: d.createdAt

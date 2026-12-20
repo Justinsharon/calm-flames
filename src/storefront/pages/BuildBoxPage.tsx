@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { GiftBox3D, type GiftBox3DHandle } from '../components/GiftBox3D';
-import { useNavigate } from 'react-router';
+import { GiftBox3D, ribbonColour, type GiftBox3DHandle } from '../components/GiftBox3D';
+import { Link } from 'react-router';
 import { useCatalog } from '../../context/CatalogContext';
 import { useStoreSettings } from '../../context/StoreSettingsContext';
 import { useCart } from '../../context/CartContext';
@@ -10,12 +10,13 @@ import { TAXONOMY_SEED_NAMES } from '../../lib/taxonomy';
 import type { BuildABoxSettings } from '../../lib/storeSettings';
 import { canAddToCart, formatInr } from '../../lib/storefront';
 import { paths } from '../../lib/routes';
-import { MAX_MESSAGE } from '../../lib/cartLines';
+import { MAX_MESSAGE, lineKey, type BoxLineInput } from '../../lib/cartLines';
 import { useDocumentMeta } from '../hooks/useMotion';
-import { PageHero } from '../components/PageHero';
-import { Button, EmptyNote } from '../components/ui';
+import { BoardPortal, Crumbs, Eyebrow, SoftPhoto } from '../components/Board';
+import { Picture } from '../components/Picture';
+import { EmptyNote } from '../components/ui';
 import { NotFoundPage } from './NotFoundPage';
-import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
+import { BOARD_HEROES } from '../lib/boardHeroes';
 import { ProductImage } from '../components/ProductImage';
 
 /**
@@ -101,7 +102,7 @@ export function boxEstimate(cfg: BuildABoxSettings, size: number, addOns: string
  * One row in "Add candles" (board BuildBox.dc.html): photo · name and collection · design/colour
  * choice where there is one · − count +. Fragrance is chosen once for the whole box (step 03).
  */
-const EntryRow: React.FC<{ entry: BoxEntry; count: number; full: boolean; onAdd: (slot: BoxSlot) => void; onRemove: () => void }> = ({ entry, count, full, onAdd, onRemove }) => {
+const EntryRow: React.FC<{ entry: BoxEntry; count: number; full: boolean; locked: boolean; onAdd: (slot: BoxSlot) => void; onRemove: () => void }> = ({ entry, count, full, locked, onAdd, onRemove }) => {
   const [designId, setDesignId] = useState(entry.designs[0].id);
   const p = entry.designs.find((d) => d.id === designId) || entry.designs[0];
   const vs = boxVariants(p);
@@ -112,28 +113,28 @@ const EntryRow: React.FC<{ entry: BoxEntry; count: number; full: boolean; onAdd:
   const collName = entry.collection ? TAXONOMY_SEED_NAMES.collections[entry.collection] || entry.collection : '';
   const name = entry.designs.length > 1 ? `${collName} · ${p.boxSize}` : p.name;
   return (
-    <li className={`pick-row${count ? ' on' : ''}`}>
+    <li className="b-pick">
       {img ? <ProductImage src={img} sizes="64px" maxWidth={400} fallbackWidths={[320]} /> : <span className="noimg" />}
-      <span className="pick-main">
-        <span className="serif pick-name">{name}</span>
-        <span className="micro pick-sub">{[collName, entry.designs.length > 1 ? null : p.boxSize].filter(Boolean).join(' · ')}</span>
+      <span style={{ minWidth: 0 }}>
+        <span className="b-serif" style={{ fontSize: 20, lineHeight: 1.2, display: 'block' }}>{name}</span>
+        <span className="b-micro" style={{ letterSpacing: '.14em' }}>{entry.designs.length > 1 ? `${entry.designs.length} designs` : collName}</span>
         {(entry.designs.length > 1 || vs.length > 1) && (
-          <span className="pick-opts">
+          <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {entry.designs.length > 1 && (
-              <select id={`${id}-design`} aria-label={`Design for ${name}`} className="in" value={designId} onChange={(e) => { setDesignId(e.target.value); const n = entry.designs.find((d) => d.id === e.target.value); setVariantId(n ? boxVariants(n)[0]?.id ?? null : null); }}>
+              <select id={`${id}-design`} aria-label={`Design for ${name}`} className="b-in" value={designId} onChange={(e) => { setDesignId(e.target.value); const n = entry.designs.find((d) => d.id === e.target.value); setVariantId(n ? boxVariants(n)[0]?.id ?? null : null); }}>
                 {entry.designs.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
             )}
             {vs.length > 1 && (
-              <select id={`${id}-option`} aria-label={`${p.optionLabel || 'Option'} for ${name}`} className="in" value={v?.id} onChange={(e) => setVariantId(e.target.value)}>
+              <select id={`${id}-option`} aria-label={`${p.optionLabel || 'Option'} for ${name}`} className="b-in" value={v?.id} onChange={(e) => setVariantId(e.target.value)}>
                 {vs.map((x) => <option key={x.id} value={x.id}>{x.option || x.size}</option>)}
               </select>
             )}
           </span>
         )}
       </span>
-      <span className="qty" role="group" aria-label={`${name} in the box`}>
-        <button type="button" onClick={onRemove} disabled={count === 0} aria-label={`Take one ${name} out of the box`}>−</button>
+      <span className="b-qty" role="group" aria-label={`${name} in the box`}>
+        <button type="button" onClick={onRemove} disabled={count === 0 || locked} aria-label={`Take one ${name} out of the box`}>−</button>
         <output aria-live="polite">{count}</output>
         <button type="button" disabled={full} onClick={() => onAdd({ productId: p.id, variantId: v?.id ?? null, fragrance: null })} aria-label={`Add ${p.name}${v?.option ? `, ${v.option}` : ''} to the box`}>+</button>
       </span>
@@ -145,8 +146,7 @@ export const BuildBoxPage: React.FC = () => {
   useDocumentMeta('Build your own box', 'Pick a box, then add candles from any collection. One price for the box, whichever candles you choose.');
   const { buildABox: cfg, loading: settingsLoading } = useStoreSettings();
   const { products, loading } = useCatalog();
-  const { addBox } = useCart();
-  const navigate = useNavigate();
+  const { addBox, lines, setQuantity, totalItems, quote } = useCart();
   const eligible = useMemo(() => boxEligibleProducts(products), [products]);
   const byId = useMemo(() => new Map(eligible.map((p) => [p.id, p])), [eligible]);
   const entries = useMemo(() => boxEntries(eligible), [eligible]);
@@ -160,6 +160,8 @@ export const BuildBoxPage: React.FC = () => {
   const [message, setMessage] = useState('');
   const [boxFragrance, setBoxFragrance] = useState('');
   const [closing, setClosing] = useState(false);
+  /** Cart line key of the box just wrapped (the page then offers the cart, or reopening). */
+  const [wrapped, setWrapped] = useState<string | null>(null);
   const boxRef = useRef<GiftBox3DHandle>(null);
 
   if (!cfg) return loading || settingsLoading ? <div style={{ minHeight: '80vh' }} /> : <NotFoundPage />;
@@ -169,7 +171,6 @@ export const BuildBoxPage: React.FC = () => {
   const chosen = filled.map((s) => byId.get(s.productId)!);
   const full = filled.length === current;
   const total = boxEstimate(cfg, current, addOns);
-  const step = !size ? 0 : !full ? 1 : 2;
   const inEntry = (e: BoxEntry) => (s: BoxSlot) => e.designs.some((d) => d.id === s.productId);
   const shown = filter ? entries.filter((e) => e.collection === filter) : entries;
 
@@ -186,7 +187,6 @@ export const BuildBoxPage: React.FC = () => {
       const i = p.map(inEntry(e)).lastIndexOf(true);
       return i < 0 ? p : [...p.slice(0, i), ...p.slice(i + 1)];
     });
-  const removeAt = (i: number) => setSlots((p) => [...p.slice(0, i), ...p.slice(i + 1)]);
   // One fragrance for the box (board): applied to each candle whose own list has it; the others
   // stay as listed on that candle. The server re-checks every slot's fragrance.
   const fragranceChoices = [...new Set(chosen.flatMap((p) => p.fragrances || []))].sort();
@@ -197,180 +197,169 @@ export const BuildBoxPage: React.FC = () => {
       const ok = boxFragrance && p && (v ? allowedFragrances(p, v) : p.fragrances || []).includes(boxFragrance);
       return { ...s, fragrance: ok ? boxFragrance : null };
     });
-  const slotText = (s: BoxSlot) => {
-    const p = byId.get(s.productId);
-    const v = p?.variants?.find((x) => x.id === s.variantId);
-    return [p?.name, v?.option, s.fragrance].filter(Boolean).join(' · ');
-  };
 
-  const hero = BOARD_HEROES.buildBox;
-  const sizeName = (n: number) => cfg.sizes.find((s) => s.count === n)?.name;
+  const sizeName = (n: number) => cfg.sizes.find((s) => s.count === n)?.name || `Box of ${n}`;
+  const line = (): Omit<BoxLineInput, 'kind' | 'quantity'> => ({ boxSize: current, ...boxLineContents(withFragrance(filled)), ribbon: ribbon || undefined, addOns, message: message.trim() || undefined });
+
+  const wrap = async () => {
+    // The lid closes with a bow first (instant without WebGL / with reduced motion).
+    setClosing(true);
+    await boxRef.current?.close();
+    addBox(line());
+    setWrapped(lineKey({ kind: 'box', ...line(), quantity: 1 }));
+    setClosing(false);
+  };
+  /** Takes the box back out of the cart and opens the lid, so a change never orders two boxes. */
+  const reopen = () => {
+    const l = lines.find((x) => x.key === wrapped);
+    if (l) setQuantity(l.key, l.quantity - 1);
+    setWrapped(null);
+    boxRef.current?.open();
+  };
+  const locked = closing || wrapped !== null;
 
   return (
     <>
-      <PageHero
-        image={hero}
-        crumbs={[{ label: 'Home', to: paths.home() }, { label: 'Build your own box' }]}
-        eyebrow="Three steps · wrapped by hand"
-        title={<>Build your own <span className="script">box</span></>}
-        sub="Pick a box, then add candles from any collection. Each one is placed in the box as you add it."
-        minHeight={480}
-      />
-
-      <section className="wrap" style={{ paddingTop: 48 }}>
-        <ol style={{ listStyle: 'none', padding: 0, margin: '0 0 40px', display: 'flex', flexWrap: 'wrap', gap: '14px 28px' }} aria-label="Steps">
-          {['Choose a box', 'Add candles', 'Wrap it'].map((t, i) => (
-            <li key={t} className={`step${step >= i ? ' on' : ''}`} aria-current={step === i ? 'step' : undefined}>
-              <b>{i + 1}</b>
-              {t}
-            </li>
-          ))}
-        </ol>
-
-        <h2 className="serif" style={{ fontSize: 'clamp(1.8rem, 3.4vw, 40px)', fontWeight: 400, margin: '0 0 20px' }}>
-          01 · Choose a <span className="script">box</span>
-        </h2>
-        <div role="radiogroup" aria-label="Box size" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
-          {cfg.sizes.map((s) => (
-            <button key={s.count} type="button" role="radio" aria-checked={current === s.count && size !== null} className="glass opt" onClick={() => chooseSize(s.count)} style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-              <span className="serif" style={{ fontSize: 44, lineHeight: 1 }}>{s.count}</span>
-              <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <span className="serif" style={{ fontSize: 22 }}>{s.name || `Box of ${s.count}`}</span>
-                <span style={{ fontWeight: 700 }}>{formatInr(s.price)}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="wrap" style={{ paddingTop: 64 }}>
-        <div className="two-col">
-          <div style={{ minWidth: 0 }}>
-            <h2 className="serif" style={{ fontSize: 'clamp(1.8rem, 3.4vw, 40px)', fontWeight: 400, margin: '0 0 20px' }}>
-              02 · Add <span className="script">candles</span>
-            </h2>
-            {collections.length > 1 && (
-              <div role="group" aria-label="Collection" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '0 0 20px' }}>
-                {['', ...collections].map((c) => (
-                  <button key={c || 'all'} type="button" aria-pressed={filter === c} className={`chip${filter === c ? ' on' : ''}`} onClick={() => setFilter(c)}>
-                    {c ? TAXONOMY_SEED_NAMES.collections[c] || c : 'All collections'}
-                  </button>
-                ))}
-              </div>
-            )}
-            {loading ? null : entries.length === 0 ? (
-              <EmptyNote>No candles are available for gift boxes right now.</EmptyNote>
-            ) : (
-              <ul className="glass pick-list">
-                {shown.map((e) => (
-                  <EntryRow key={e.key} entry={e} count={filled.filter(inEntry(e)).length} full={full} onAdd={add} onRemove={() => removeFrom(e)} />
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <aside className="glass box-aside" aria-label="Your box" style={{ padding: 28, display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <p className="eyebrow" style={{ margin: 0 }}>Your box{sizeName(current) ? ` · ${sizeName(current)}` : ''}</p>
+      <section className="b-room" style={{ overflow: 'clip' }} aria-labelledby="h-bb">
+        <SoftPhoto image={BOARD_HEROES.buildBox} mask="bot" />
+        <div className="b-w b-split b-75" style={{ padding: '120px 0 80px', gap: 40 }}>
+          <div className="b-stage">
+            <div className="b-glow" style={{ left: 0, top: 40, width: 700, height: 700, maxWidth: '100%' }} aria-hidden="true" />
+            <span className="b-ghost" style={{ left: 0, top: '2%', fontSize: 'min(260px, 30vw)' }} aria-hidden="true">Gift</span>
             <GiftBox3D
               ref={boxRef}
               count={current}
               items={chosen}
               ribbon={ribbon}
               note={message}
-              fallback={
-                <div className="box-stack" aria-hidden="true" style={{ height: '100%' }}>
-                  {chosen.slice(-3).map((p, i) => (p.image ? <ProductImage key={`${p.id}${i}`} className={`b${i + 1}`} src={p.image} sizes="(min-width: 900px) 20vw, 50vw" maxWidth={800} /> : null))}
-                </div>
-              }
+              fallback={<Picture image={BOARD_HEROES.buildBox} alt="Gift box of candles" className="still" sizes="(min-width: 960px) 660px, 100vw" />}
             />
-            <p className="serif" style={{ fontSize: 22, margin: 0 }} aria-live="polite">
-              {filled.length} / {current} chosen
-            </p>
-            <span className="bar" aria-hidden="true">
-              <span style={{ transform: `scaleX(${filled.length / current})` }} />
-            </span>
-            {filled.length > 0 && (
-              <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {filled.map((s, i) => (
-                  <li key={`${s.productId}-${i}`}>
-                    <button type="button" className="chip" onClick={() => removeAt(i)} aria-label={`Remove ${slotText(s)} from the box`}>
-                      {slotText(s)} ×
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <p className="sum-row" style={{ fontWeight: 700 }}>
-              <span>Box total</span>
-              <span>{total !== null ? formatInr(total) : '…'}</span>
-            </p>
-            <p style={{ margin: 0, color: 'var(--color-muted)', fontSize: 14 }}>One price for the box, whichever candles you choose.</p>
-          </aside>
-        </div>
-      </section>
+            <p className="b-micro hint" style={{ position: 'absolute', left: 0, top: 0, zIndex: 2 }}>Drag to turn the box</p>
+            <div className="b-hud" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '16px 22px', borderRadius: 22, display: 'flex', alignItems: 'center', gap: 18 }}>
+              <span className="b-serif b-num" style={{ fontSize: 26, whiteSpace: 'nowrap' }} aria-live="polite">{filled.length} / {current}</span>
+              <span className="b-bar" style={{ flex: 1 }} aria-hidden="true"><span style={{ width: `${(100 * filled.length) / current}%` }} /></span>
+              <span className="b-micro">{sizeName(current)}</span>
+            </div>
+          </div>
 
-      <section className="wrap" style={{ paddingTop: 64, paddingBottom: 110 }}>
-        <h2 className="serif" style={{ fontSize: 'clamp(1.8rem, 3.4vw, 40px)', fontWeight: 400, margin: '0 0 20px' }}>
-          03 · Wrap <span className="script">it</span>
-        </h2>
-        <div className="glass" style={{ padding: 'clamp(20px, 3vw, 36px)', display: 'flex', flexDirection: 'column', gap: 24 }}>
-          {cfg.ribbons.length > 0 && (
-            <div>
-              <p className="lab" id="ribbon-label" style={{ margin: '0 0 10px' }}>Ribbon</p>
-              <div role="radiogroup" aria-labelledby="ribbon-label" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {cfg.ribbons.map((r) => (
-                  <button key={r} type="button" role="radio" aria-checked={ribbon === r} className={`chip${ribbon === r ? ' on' : ''}`} onClick={() => setRibbon(ribbon === r ? '' : r)}>
-                    {r}
-                  </button>
-                ))}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
+            <div className="b-hud b-pad" style={{ padding: 32, display: 'flex', flexDirection: 'column', gap: 22 }}>
+              <div>
+                <Crumbs items={[{ label: 'Home', to: paths.home() }, { label: 'Build your own box' }]} />
+                <h1 id="h-bb" className="b-serif" style={{ margin: '12px 0 0', fontSize: 'clamp(2.6rem, 4vw, 58px)', lineHeight: 1 }}>
+                  Build your <span className="b-script" style={{ fontSize: '1.05em' }}>own box</span>
+                </h1>
+                <p className="b-muted" style={{ margin: '14px 0 0' }}>Pick a box, then add candles from any collection. Each one is placed in the box as you add it.</p>
               </div>
-            </div>
-          )}
-          {fragranceChoices.length > 0 && (
-            <label className="lab">
-              Fragrance for the box
-              <select className="in" value={boxFragrance} onChange={(e) => setBoxFragrance(e.target.value)}>
-                <option value="">Mixed (as listed on each candle)</option>
-                {fragranceChoices.map((f) => <option key={f} value={f}>{f}</option>)}
-              </select>
-            </label>
-          )}
-          <label className="lab">
-            Gift note (optional) · it appears inside the lid
-            <textarea className="in" rows={3} maxLength={MAX_MESSAGE} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="We'll handwrite it on a card." />
-          </label>
-          {cfg.addOns.length > 0 && (
-            <div>
-              <p className="lab" style={{ margin: '0 0 10px' }}>Add-ons</p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {cfg.addOns.map((a) => {
-                  const on = addOns.includes(a.name);
-                  return (
-                    <button key={a.name} type="button" aria-pressed={on} className={`chip${on ? ' on' : ''}`} onClick={() => setAddOns(on ? addOns.filter((x) => x !== a.name) : [...addOns, a.name])}>
-                      + {a.name} · {formatInr(a.price)}
+              <div>
+                <Eyebrow n="01" style={{ margin: '0 0 12px' }}>Choose a box</Eyebrow>
+                <div role="radiogroup" aria-label="Box size" className="b-g b-g3 keep" style={{ gap: 10 }}>
+                  {cfg.sizes.map((s) => (
+                    <button key={s.count} type="button" role="radio" aria-checked={current === s.count} disabled={locked} className={`b-hud b-opt${current === s.count ? ' on' : ''}`} style={{ padding: 16, borderRadius: 20 }} onClick={() => chooseSize(s.count)}>
+                      <span className="b-serif b-num" style={{ fontSize: 38, lineHeight: 1, display: 'block' }}>{s.count}</span>
+                      <span className="b-micro" style={{ display: 'block', margin: '6px 0 8px', letterSpacing: '.14em' }}>{s.name || 'candles'}</span>
+                      <span className="b-num" style={{ fontWeight: 700 }}>{formatInr(s.price)}</span>
                     </button>
-                  );
-                })}
+                  ))}
+                </div>
               </div>
             </div>
-          )}
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
-            <Button
-              disabled={!full || closing}
-              onClick={async () => {
-                // The lid closes with a bow first (instant without WebGL / with reduced motion).
-                setClosing(true);
-                await boxRef.current?.close();
-                addBox({ boxSize: current, ...boxLineContents(withFragrance(filled)), ribbon: ribbon || undefined, addOns, message });
-                navigate(paths.cart());
-              }}
-            >
-              {full ? `Add box to cart · ${total !== null ? formatInr(total) : ''}` : `Choose ${current - filled.length} more`}
-            </Button>
-            <span style={{ color: 'var(--color-muted)', fontSize: 14 }}>{[ribbon && `${ribbon} ribbon`, message.trim() && 'handwritten note'].filter(Boolean).join(' · ') || 'The lid closes when you add it to your cart.'}</span>
+
+            <div className="b-hud b-pad" style={{ padding: '28px 28px 18px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 14, marginBottom: 16 }}>
+                <Eyebrow n="02" style={{ margin: 0 }}>Add candles</Eyebrow>
+                {collections.length > 1 && (
+                  <select className="b-chip" aria-label="Collection" style={{ minWidth: 210 }} value={filter} onChange={(e) => setFilter(e.target.value)}>
+                    <option value="">All collections ▾</option>
+                    {collections.map((c) => <option key={c} value={c}>{TAXONOMY_SEED_NAMES.collections[c] || c}</option>)}
+                  </select>
+                )}
+              </div>
+              {loading ? null : entries.length === 0 ? (
+                <EmptyNote>No candles are available for gift boxes right now.</EmptyNote>
+              ) : (
+                <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                  {shown.map((e) => (
+                    <EntryRow key={e.key} entry={e} count={filled.filter(inEntry(e)).length} full={full || locked} locked={locked} onAdd={add} onRemove={() => removeFrom(e)} />
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="b-hud b-pad" style={{ padding: 28, display: 'flex', flexDirection: 'column', gap: 20 }}>
+              <Eyebrow n="03" style={{ margin: 0 }}>Wrap it</Eyebrow>
+              {cfg.ribbons.length > 0 && (
+                <div>
+                  <p className="b-lab" id="ribbon-label" style={{ margin: '0 0 10px' }}>Ribbon</p>
+                  <div role="radiogroup" aria-labelledby="ribbon-label" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {cfg.ribbons.map((r) => (
+                      <button key={r} type="button" role="radio" aria-checked={ribbon === r} disabled={locked} className={`b-chip${ribbon === r ? ' on' : ''}`} onClick={() => setRibbon(ribbon === r ? '' : r)}>
+                        <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: 8, background: ribbonColour(r), border: '1px solid rgba(0,0,0,.15)' }} />
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {fragranceChoices.length > 0 && (
+                <label className="b-lab">
+                  Fragrance for the box
+                  <select className="b-in" value={boxFragrance} disabled={locked} onChange={(e) => setBoxFragrance(e.target.value)}>
+                    <option value="">Mixed (as listed on each candle)</option>
+                    {fragranceChoices.map((f) => <option key={f} value={f}>{f}</option>)}
+                  </select>
+                </label>
+              )}
+              <label className="b-lab">
+                Gift note (optional) · it appears inside the lid
+                <input className="b-in" maxLength={MAX_MESSAGE} value={message} disabled={locked} onChange={(e) => setMessage(e.target.value)} placeholder="Happy housewarming, with love" />
+              </label>
+              {cfg.addOns.length > 0 && (
+                <div>
+                  <p className="b-lab" style={{ margin: '0 0 10px' }}>Add-ons</p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {cfg.addOns.map((a) => {
+                      const on = addOns.includes(a.name);
+                      return (
+                        <button key={a.name} type="button" aria-pressed={on} disabled={locked} className={`b-chip${on ? ' on' : ''}`} onClick={() => setAddOns(on ? addOns.filter((x) => x !== a.name) : [...addOns, a.name])}>
+                          + {a.name} · {formatInr(a.price)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+              <hr className="b-hair" />
+              {wrapped ? (
+                <div role="status" style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
+                  <p className="b-serif" style={{ margin: 0, fontSize: 26 }}>Wrapped and <span className="b-script">added</span> to your cart</p>
+                  <Link to={paths.cart()} className="b-btn pri" style={{ alignSelf: 'stretch' }}>View cart{total !== null ? ` · ${formatInr(total)}` : ''}</Link>
+                  <button type="button" className="b-q" onClick={reopen}>Open the box to change something</button>
+                </div>
+              ) : (
+                <>
+                  <p style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', margin: 0 }}>
+                    <span className="b-muted">Box total</span>
+                    <span className="b-serif b-num" style={{ fontSize: 36 }}>{total !== null ? formatInr(total) : '…'}</span>
+                  </p>
+                  <button type="button" className="b-btn pri" style={{ width: '100%' }} disabled={!full || closing} onClick={() => void wrap()}>
+                    {full ? `Add box to cart · ${total !== null ? formatInr(total) : ''}` : `Choose ${current - filled.length} more`}
+                  </button>
+                  <p className="b-muted" style={{ margin: 0, fontSize: 13 }}>One price for the box, whichever candles you choose. The lid closes when you add it to your cart.</p>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </section>
+      <BoardPortal
+        to={paths.cart()}
+        image={BOARD_HEROES.cart}
+        eyebrow="Continue · Your cart"
+        before="Your"
+        script="cart"
+        text={totalItems ? `${totalItems} item${totalItems === 1 ? '' : 's'} in your cart${quote ? `: ${formatInr(quote.total)}` : ''}.` : 'Your cart is empty for now.'}
+      />
     </>
   );
 };

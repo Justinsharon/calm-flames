@@ -129,13 +129,14 @@ service cloud.firestore {
     // settings/store: every field optional (unset = feature off). Detailed checks in
     // src/lib/storeSettings.ts; rules enforce types and non-negative money.
     function isValidStoreSettings(d) {
-      return d.keys().hasOnly(['freeShippingThreshold', 'shippingFee', 'codEnabled', 'codFee', 'codMaxOrder', 'codMinOrder', 'buildABox', 'updatedAt'])
+      return d.keys().hasOnly(['freeShippingThreshold', 'shippingFee', 'codEnabled', 'codFee', 'codMaxOrder', 'codMinOrder', 'buildABox', 'newsletterOffer', 'updatedAt'])
         && optNumber(d, 'freeShippingThreshold')
         && optNumber(d, 'shippingFee')
         && (!('codEnabled' in d) || d.codEnabled is bool)
         && optNumber(d, 'codFee')
         && optNumber(d, 'codMaxOrder')
         && optNumber(d, 'codMinOrder')
+        && (!('newsletterOffer' in d) || (d.newsletterOffer is string && d.newsletterOffer.size() <= 80))
         && (!('buildABox' in d) || (d.buildABox is map
               && d.buildABox.keys().hasOnly(['sizes', 'ribbons', 'addOns'])
               && d.buildABox.sizes is list && d.buildABox.sizes.size() <= 10

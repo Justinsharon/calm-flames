@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router';
 import { useAuth } from '../../context/AuthContext';
 import { useWishlist } from '../../context/WishlistContext';
@@ -10,11 +10,13 @@ import { paths } from '../../lib/routes';
 import { INDIAN_STATES } from '../../lib/checkoutForm';
 import { type AccountOrder, type SavedAddress, deleteAddress, getAddresses, getMyOrders, saveAddress } from '../../services/accountService';
 import { useDocumentMeta } from '../hooks/useMotion';
-import { ProductGrid } from '../components/ProductCard';
+import { BoardCard, BoardHead, BoardRoom, SoftPhoto } from '../components/Board';
+import { HeartButton } from '../components/Room';
+import { BACKDROPS } from '../lib/backdrops.generated';
 import { Button, ButtonLink, EmptyNote } from '../components/ui';
 import { readRecentlyViewed } from '../lib/recentlyViewed';
-import { BOARD_HEROES, COLLECTION_HEROES, HOME_SLIDES } from '../lib/boardHeroes';
-import { Room } from '../components/Room';
+import { BOARD_HEROES } from '../lib/boardHeroes';
+
 
 type Tab = 'favourites' | 'orders' | 'addresses';
 const TABS: { id: Tab; label: string }[] = [
@@ -42,9 +44,9 @@ const AddressForm: React.FC<{ initial?: SavedAddress; onDone: () => void; uid: s
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const field = (k: keyof typeof BLANK, label: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
-    <label className="lab">
+    <label className="b-lab">
       {label}
-      <input className="in" value={String(f[k] ?? '')} onChange={(e) => setF({ ...f, [k]: k === 'pincode' ? e.target.value.replace(/\D/g, '').slice(0, 6) : e.target.value })} {...extra} />
+      <input className="b-in" value={String(f[k] ?? '')} onChange={(e) => setF({ ...f, [k]: k === 'pincode' ? e.target.value.replace(/\D/g, '').slice(0, 6) : e.target.value })} {...extra} />
     </label>
   );
   return (
@@ -72,9 +74,9 @@ const AddressForm: React.FC<{ initial?: SavedAddress; onDone: () => void; uid: s
       {field('addressLine1', 'House, street and area', { autoComplete: 'address-line1' })}
       {field('addressLine2', 'Landmark, apartment (optional)', { autoComplete: 'address-line2' })}
       {field('city', 'City', { autoComplete: 'address-level2' })}
-      <label className="lab">
+      <label className="b-lab">
         State
-        <select className="in" value={f.state} onChange={(e) => setF({ ...f, state: e.target.value })}>
+        <select className="b-in" value={f.state} onChange={(e) => setF({ ...f, state: e.target.value })}>
           <option value="">Choose…</option>
           {INDIAN_STATES.map((s) => (
             <option key={s}>{s}</option>
@@ -98,8 +100,8 @@ export const AccountPage: React.FC = () => {
   const { user, profile, loading, signOut, isAdmin } = useAuth();
   const { wishlist } = useWishlist();
   const { getProductById } = useCatalog();
-  const { addToCart } = useCart();
-  const { scentFamilies } = useTaxonomy();
+  const { addToCart, lines } = useCart();
+  const { collections } = useTaxonomy();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const tab = (TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'favourites') as Tab;
@@ -107,8 +109,8 @@ export const AccountPage: React.FC = () => {
   const [addresses, setAddresses] = useState<SavedAddress[] | null>(null);
   const [editing, setEditing] = useState<SavedAddress | 'new' | null>(null);
   const { openAdmin } = useOutletContext<{ openAdmin: () => void }>();
-  const [note, setNote] = useState<string | null>(null);
-  const familyNames = useMemo(() => Object.fromEntries(scentFamilies.map((f) => [f.slug, f.name])), [scentFamilies]);
+  const collName = (slug?: string | null) => collections.find((c) => c.slug === slug)?.name || '';
+  const inCart = (id: string) => lines.some((l) => l.kind === 'product' && l.product.id === id);
 
   useEffect(() => {
     if (!loading && !user) navigate(paths.signIn('/account'), { replace: true });
@@ -128,28 +130,28 @@ export const AccountPage: React.FC = () => {
   const first = profile.fullName.split(/\s+/)[0] || 'there';
   const reloadAddresses = () => getAddresses(user.uid).then(setAddresses).catch(() => setAddresses([]));
 
-  const backdrop = favProducts.find((p) => p.image)?.image || recent.find((p) => p.image)?.image;
+  const allIn = buyable.length > 0 && buyable.every((p) => inCart(p.id));
   return (
     <>
-      <Room image={BOARD_HEROES.account} soft eager label="Your account">
-        <div className="wrap acct-head">
+      <BoardRoom image={BOARD_HEROES.account} label="Your account">
+        <div className="b-w acct-head">
           <span className="serif acct-av" aria-hidden="true">{first.charAt(0).toUpperCase()}</span>
           <div style={{ flex: '1 1 260px', minWidth: 0 }}>
-            <p className="micro" style={{ margin: '0 0 8px', overflowWrap: 'anywhere' }}>Signed in with Google · {profile.email}</p>
-            <h1 className="h1x" style={{ fontSize: 'clamp(2.6rem, 7vw, 84px)' }}>
-              Hello, <span className="script" style={{ fontSize: '1.15em', color: 'var(--color-rose)' }}>{first}</span>
+            <p className="b-micro" style={{ margin: '0 0 8px', overflowWrap: 'anywhere' }}>Signed in with Google · {profile.email}</p>
+            <h1 className="b-h1" style={{ fontSize: 'clamp(2.6rem, 7vw, 84px)' }}>
+              Hello, <span className="b-script" style={{ fontSize: '1.15em', color: 'var(--color-rose)' }}>{first}</span>
             </h1>
           </div>
           <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
             {isAdmin && <Button variant="out" onClick={openAdmin}>Admin</Button>}
-            <button type="button" className="q" onClick={() => signOut().then(() => navigate(paths.home()))}>
+            <button type="button" className="b-q" onClick={() => signOut().then(() => navigate(paths.home()))}>
               Sign out
             </button>
           </div>
         </div>
-      </Room>
+      </BoardRoom>
 
-      <section className="wrap" aria-label="Your account" style={{ paddingTop: 30, paddingBottom: 110 }}>
+      <section className="b-w" aria-label="Your account" style={{ paddingTop: 30, paddingBottom: 110 }}>
         <div role="tablist" aria-label="Your account" className="acct-tabs">
           {TABS.map((t) => (
             <button
@@ -159,7 +161,7 @@ export const AccountPage: React.FC = () => {
               type="button"
               aria-selected={tab === t.id}
               aria-controls={`panel-${t.id}`}
-              className={`tabb${tab === t.id ? ' on' : ''}`}
+              className={`b-tabb${tab === t.id ? ' on' : ''}`}
               onClick={() => setParams({ tab: t.id }, { replace: true })}
             >
               {t.label}
@@ -181,18 +183,29 @@ export const AccountPage: React.FC = () => {
                 <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 28 }}>
                   <p className="muted" style={{ margin: 0 }}>Saved to your account, on every device.</p>
                   {buyable.length > 0 && (
-                    <Button
-                      onClick={() => {
-                        buyable.forEach((p) => addToCart(p, 1, quickAddChoice(p)!));
-                        setNote(`${buyable.length} added to your cart.`);
-                      }}
-                    >
-                      Add all to cart
-                    </Button>
+                    <button type="button" className="b-btn pri" disabled={allIn} onClick={() => buyable.filter((p) => !inCart(p.id)).forEach((p) => addToCart(p, 1, quickAddChoice(p)!))}>
+                      {allIn ? 'All in cart ✓' : 'Add all to cart'}
+                    </button>
                   )}
                 </div>
-                {note && <p role="status" style={{ color: 'var(--color-muted)' }}>{note} <Link to={paths.cart()} className="lnk">View cart</Link></p>}
-                <ProductGrid products={favProducts} familyNames={familyNames} />
+                <div className="b-g b-g4" style={{ gap: '40px 28px' }}>
+                  {favProducts.map((p) => {
+                    const choice = quickAddChoice(p);
+                    return (
+                      <div key={p.id} style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
+                        <BoardCard product={p} sizes={false} note={collName(p.collection)} />
+                        <span className="b-heart"><HeartButton productId={p.id} productName={p.name} /></span>
+                        {inCart(p.id) ? (
+                          <Link to={paths.cart()} className="b-btn out b-sm">In cart ✓</Link>
+                        ) : choice ? (
+                          <button type="button" className="b-btn out b-sm" onClick={() => addToCart(p, 1, choice)}>Move to cart</button>
+                        ) : (
+                          <Link to={paths.product(p)} className="b-btn out b-sm">Choose options</Link>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </>
             ))}
 
@@ -212,7 +225,7 @@ export const AccountPage: React.FC = () => {
                         {o.summary ? ` · ${o.summary}` : ''}
                       </span>
                     </span>
-                    <span className="micro" style={{ margin: 0, color: 'var(--color-rose)' }}>{o.paymentMethod === 'cod' && o.status === 'CONFIRMED' ? 'Confirmed · Pay on delivery' : STATUS_LABEL[o.status] || o.status}</span>
+                    <span className="b-micro" style={{ margin: 0, color: 'var(--color-rose)' }}>{o.paymentMethod === 'cod' && o.status === 'CONFIRMED' ? 'Confirmed · Pay on delivery' : STATUS_LABEL[o.status] || o.status}</span>
                     <span className="num" style={{ fontWeight: 700 }}>{formatInr(o.total)}</span>
                     {o.trackingUrl ? (
                       <a href={o.trackingUrl} target="_blank" rel="noopener noreferrer" className="q">Track →</a>
@@ -241,7 +254,7 @@ export const AccountPage: React.FC = () => {
               <div className="grid-2" style={{ gap: 20 }}>
                 {addresses.map((a) => (
                   <div key={a.id} className="hud" style={{ padding: 28, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <p className="micro" style={{ margin: 0 }}>{[a.label, a.isDefault && 'Default'].filter(Boolean).join(' · ') || 'Address'}</p>
+                    <p className="b-micro" style={{ margin: 0 }}>{[a.label, a.isDefault && 'Default'].filter(Boolean).join(' · ') || 'Address'}</p>
                     <p style={{ margin: 0 }}>
                       {a.fullName}
                       <br />
@@ -275,15 +288,15 @@ export const AccountPage: React.FC = () => {
       </section>
 
       {recent.length > 0 && (
-        <Room image={recent.find((p) => p.image)?.image} soft label="Recently viewed">
-          <div className="wrap" style={{ paddingTop: 100, paddingBottom: 100 }}>
-            <p className="micro">Picked up where you left off</p>
-            <h2 className="h2x" style={{ marginBottom: 48 }}>
-              Recently <span className="script" style={{ fontSize: '1.15em' }}>viewed</span>
-            </h2>
-            <ProductGrid products={recent} familyNames={familyNames} />
+        <section className="b-room" aria-labelledby="h-recent">
+          <SoftPhoto image={BACKDROPS.tP41} />
+          <div className="b-w" style={{ padding: '100px 0' }}>
+            <BoardHead eyebrow="Picked up where you left off" before="Recently" script="viewed" id="h-recent" />
+            <div className="b-g b-g4" style={{ gap: 28 }}>
+              {recent.map((p) => <BoardCard key={p.id} product={p} square sizes={false} />)}
+            </div>
           </div>
-        </Room>
+        </section>
       )}
     </>
   );
