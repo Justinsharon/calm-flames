@@ -1,7 +1,7 @@
 import { findImageSet } from '../../lib/imageSets';
 import React from 'react';
 import type { Product } from '../../types';
-import { type ProductVariant, allowedFragrances, sizesOf } from '../../lib/variants';
+import { type ProductVariant, allowedFragrances, defaultVariant, sizesOf } from '../../lib/variants';
 import { resolveCallouts, type ResolvedCallout } from '../../lib/callouts';
 
 export interface VariantChoice {
@@ -10,10 +10,9 @@ export interface VariantChoice {
   fragrance: string;
 }
 
-/** First size that has a priced variant (else the first size), and its first option. */
+/** The product page opens on the first option (src/lib/variants.ts `defaultVariant`). */
 export function initialChoice(p: Product): VariantChoice {
-  const vs = p.variants || [];
-  const first = vs.find((v) => v.price !== null) || vs[0];
+  const first = defaultVariant(p);
   return { size: first?.size || '', option: first?.option ?? null, fragrance: '' };
 }
 
