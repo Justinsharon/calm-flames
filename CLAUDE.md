@@ -150,6 +150,13 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
   ({title, script, ghost, note}); both, plus `ingredients` and `pages/candle-care`, are filled from the boards by the importer
   create-only (`scripts/catalog/boardCallouts.ts`; `--board-copy` writes only those) and edited in Admin → Products. No callouts
   (or `[]`) = the Wax / Finish / Burn fallback. Size cards scale one shared picture by inches/cm, else weight (`sizeScales`).
+- **Phase 4K-5 — Every other page as the boards (on `phase-4k5-all-pages`):** Home, Shop all (`ShopPage`), collections, Scent,
+  Gifting, Build your own box, Cart, Checkout, Confirmed, Sign-in, Account, Support, Info, Journal, header and footer rebuilt
+  section by section. Board styles are `b-` classes in `src/storefront/board.css`, shared pieces in `components/Board.tsx`, site
+  copy, tile photos and pure helpers in `lib/board.ts` (never prices, counts or page text: those come from Firestore). Hidden until
+  the owner supplies data: signature blends, and the newsletter offer (`settings/store.newsletterOffer`, optional, ≤80 characters,
+  needs the new Firestore rules). Reviews carry an optional `label`; `pages/support-faq` holds the Support page's questions (else
+  `pages/faq`). Both, plus missing card notes, are filled create-only by `import:launch-pack -- --board-copy`.
 - **Phase 4 — Go live:** owner enters prices/photos/settings in Firebase; owner sets Razorpay env vars +
   webhook; test payment; enable checkout; deploy to Cloud Run; point thecalmflames.com.
 - **Later:** UI polish.
@@ -170,7 +177,7 @@ Target hosting: Google Cloud Run (same Google project as Firebase).
 - Go-live readiness (read-only): `npm run golive:check [-- --url https://…]`
 - COD order fix (Phase 4K-0, once): `npm run fix:cod-orders [-- --apply]` (dry run by default; idempotent)
 - Photo sizes (Phase 4K-2): `npm run images:backfill [-- --apply]` (dry run by default; idempotent) · `npm run import:launch-pack -- --images-only [--apply]`
-- Board wording (Phase 4K-4, once): `npm run import:launch-pack -- --board-copy [--apply]` (fills missing callouts/headings/ingredients only)
+- Board wording (Phase 4K-4, once): `npm run import:launch-pack -- --board-copy [--apply]` (fills missing callouts/headings/ingredients, and since 4K-5 review labels, card notes and support questions)
 - Maintenance sweep: `npm run expire-reservations` (also `POST /api/admin/maintenance/expire-reservations`)
 - Real checkout additionally requires `CHECKOUT_ENABLED=true` (Phase 4 only) and shipping set in `settings/store`.
 - Env: copy `.env.example` → `.env.local`.
